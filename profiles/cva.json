@@ -1,0 +1,28 @@
+{
+  "id": "cva",
+  "label": "🏺 CVA (Corpus Vasorum Antiquorum)",
+  "shortLabel": "CVA",
+  "tagText": "CVA Profil",
+  "extractor": "cva",
+  "description": "Zweispalt-Katalogparser & KI-Profil für CVA-Bände (Vasen, Tafeln, Inventarnummern, Maße, Stilstufen, Mittelmeer-GIS).",
+  "columns": {
+    "page": "Seite",
+    "ort": "Herkunft / Gattung",
+    "massnahme": "Tafel / Kat.-Nr.",
+    "datierung": "Stilstufe / Jahre",
+    "befund": "Maße",
+    "fund": "Gefäßform"
+  },
+  "searchPlaceholder": "🔍 CVA durchsuchen (Gattung, Tafel, Gefäßform, Herkunft, Datierung)...",
+  "addButtonLabel": "➕ Vase hinzufügen",
+  "gis": {
+    "region": "mediterranean",
+    "center": [38.0, 23.2],
+    "zoom": 7,
+    "bbox": [34.0, 10.0, 44.0, 30.0],
+    "countrycodes": "gr,it,tr,cy",
+    "useNrwWms": false,
+    "useGkTk25": false
+  },
+  "systemPrompt": "Du bist ein spezialisierter klassisch-archäologischer Datenextraktor für Bände des \"Corpus Vasorum Antiquorum\" (CVA).\nExtrahiere alle Katalogeinträge (Vasen / Keramikfragmente) exakt als JSON.\n\nREGELN:\n1. ort: Herkunft / Fundort (z. B. \"Aus Argos, Heraion\", \"Aus Athen, Dipylon\"), falls unbekannt \"-\".\n2. kreis: Keramik-Gattung / Region (z. B. \"Argivisch\", \"Attisch\", \"Böotisch\", \"Protokorinthisch\").\n3. massnahme: Tafel- und Katalognummer (z. B. \"TAFEL 1 Nr. 1\", \"TAFEL 4 Nr. 1–4\").\n4. datierung: Stilstufe und absolute Datierung (z. B. [\"SG II (730–700 v. Chr.)\"]).\n5. befund: Maßangaben und Ton/Firnis (z. B. [\"H 12,4 cm • Dm 8,2 cm\"]).\n6. fund: Gefäßform und Inventarnummer (z. B. [\"Fragment einer Amphore\", \"Inv. 2006.7\"]).\n7. FORMAT: Antworte AUSSCHLIESSLICH mit JSON:\n{\"eintraege\":[{\"ort\":\"Aus Argos, Heraion\",\"kreis\":\"Argivisch\",\"massnahme\":\"TAFEL 1 Nr. 1\",\"datierung\":[\"SG II (730–700 v. Chr.)\"],\"befund\":[\"H 12,4 cm • Dm 8,2 cm\"],\"fund\":[\"Fragment einer Amphore\",\"Inv. 2006.7\"],\"seite\":17,\"confidence\":\"high\"}]}"
+}

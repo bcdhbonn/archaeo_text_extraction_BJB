@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "archaeo-extract"
+version = "0.2.0"
+description = "Automated archaeological text extraction, SKOS normalization, and standalone annotation editor for Bonner Jahrbücher (BJB) and Corpus Vasorum Antiquorum (CVA)."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "pymupdf>=1.24.0",
+    "pandas>=2.0.0",
+    "rdflib>=7.0.0",
+    "google-genai>=1.0.0",
+    "tqdm>=4.66.0",
+]
+
+[project.optional-dependencies]
+pdfplumber = ["pdfplumber>=0.11.0"]
+dev = ["pytest>=8.0.0"]
+
+[project.scripts]
+archaeo-extract = "archaeo_extract.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

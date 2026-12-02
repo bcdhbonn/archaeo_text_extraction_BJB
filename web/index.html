@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archäologischer Pipeline & SKOS Annotations-Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>if (typeof pdfjsLib !== 'undefined') { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }</script>
+    <!-- Leaflet GIS Map Library + MarkerCluster -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <style>
+/* __INLINE_CSS:styles.css__ */
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation (UX Redesign: Clean, Grouped & Intuitive) -->
+    <header>
+        <div class="header-left">
+            <div class="header-title">
+                <h1>🏛️ ArchaeoExtract Editor</h1>
+                <span class="tag" id="headerProfileTag">BJB Profil</span>
+            </div>
+            
+            <div class="header-doc-picker" style="display:flex; gap:6px; align-items:center;">
+                <select id="profileSelect" onchange="setExtractionProfile(this.value)" title="Extraktionsprofil auswählen (BJB oder CVA)" style="font-weight:600;">
+                    <option value="bjb">🏛️ Profil: BJB</option>
+                    <option value="cva">🏺 Profil: CVA</option>
+                </select>
+                <select id="docSelect" onchange="loadSelectedDocument(this.value)" title="Dokument auswählen">
+                    <option value="">Lade Dokumente...</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="header-center">
+            <!-- Mode Switcher -->
+            <div class="mode-toggle-group" title="Modus wählen: Leere Hand-Annotation (Ground Truth) oder automatische Pipeline-Vorschau">
+                <button class="mode-btn active" id="btnModeManual" onclick="setAnnotationMode('manual')">✍️ Hand-Annotation</button>
+                <button class="mode-btn" id="btnModePipeline" onclick="setAnnotationMode('pipeline')">🤖 Pipeline-Vorschau</button>
+            </div>
+
+            <!-- Document Actions Dropdown -->
+            <div class="dropdown" id="dropdownDocMenu">
+                <button class="btn btn-dropdown" onclick="toggleDropdown('dropdownDocMenu')" title="Dokument oder PDF öffnen">
+                    <span>📂 Dokument</span>
+                    <span style="font-size: 9px; opacity: 0.7;">▼</span>
+                </button>
+                <div class="dropdown-menu">
+                    <button class="dropdown-item" onclick="closeAllDropdowns(); openPdfProcessingModal();">
+                        <span>📄</span>
+                        <div>
+                            <strong>PDF im Browser verarbeiten & KI</strong>
+                            <div style="font-size:11px; color:var(--text-muted);">Seiten wählen, Spalten-Erkennung, KI</div>
+                        </div>
+                    </button>
+                    <button class="dropdown-item" onclick="closeAllDropdowns(); openPasteTextModal();">
+                        <span>📋</span>
+                        <div>
+                            <strong>Text einfügen</strong>
+                            <div style="font-size:11px; color:var(--text-muted);">Direkt aus Zwischenablage</div>
+                        </div>
+                    </button>
+                    <button class="dropdown-item" onclick="closeAllDropdowns(); document.getElementById('fileUploadInput').click();">
+                        <span>📁</span>
+                        <div>
+                            <strong>Textdatei (.txt) öffnen</strong>
+                            <div style="font-size:11px; color:var(--text-muted);">Lokale Datei von Festplatte</div>
+                        </div>
+                    </button>
+                    <div class="dropdown-divider"></div>
+                    <button class="dropdown-item" onclick="closeAllDropdowns(); saveArchaeoProjectFile();">
+                        <span>💾</span>
+                        <div>
+                            <strong>Projekt speichern (.archaeo.json)</strong>
+                            <div style="font-size:11px; color:var(--text-muted);">Text, Tabelle, Pins & SKOS sichern</div>
+                        </div>
+                    </button>
+                    <button class="dropdown-item" onclick="closeAllDropdowns(); document.getElementById('projectFileInput').click();">
+                        <span>📂</span>
+                        <div>
+                            <strong>Projekt laden (.archaeo.json)</strong>
+                            <div style="font-size:11px; color:var(--text-muted);">Gespeichertes Projekt wiederherstellen</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+            <input type="file" id="fileUploadInput" accept=".txt,.pdf" style="display:none" onchange="handleLocalFileOpen(event)">
+            <input type="file" id="projectFileInput" accept=".json,.archaeo.json" style="display:none" onchange="handleArchaeoProjectLoad(event)">
+        </div>
+
+        <div class="header-right">
+            <!-- SKOS Source Button -->
+            <button class="btn-outline" id="headerSkosBtn" onclick="openSkosSourceModal()" title="Vokabular-Quelle umschalten (Lokale Datei / Server)">
+                <span id="skosStatusDot" class="skos-status-pulse" style="width:8px; height:8px; border-radius:50%; background:#10b981; display:inline-block;"></span>
+                <span id="skosStatusLabel" style="font-size:11.5px; font-weight:600;">📁 SKOS: Lokal</span>
+            </button>
+
+            <!-- LLM Settings Button -->
+            <button class="btn-outline" id="headerLlmBtn" onclick="openLlmSettingsModal()" title="KI-Modell & API-Keys (Claude / Gemini) verwalten">
+                <span id="llmModelDot" style="width:8px; height:8px; border-radius:50%; background:#0284c7; display:inline-block;"></span>
+                <span id="llmModelLabel" style="font-size:11.5px; font-weight:600;">🤖 Gemini 2.5</span>
+            </button>
+
+            <!-- Export Dropdown -->
+            <div class="dropdown" id="dropdownExportMenu">
+                <button class="btn btn-dropdown btn-success" onclick="toggleDropdown('dropdownExportMenu')" title="Tabelle exportieren">
+                    <span>📥 Export</span>
+                    <span style="font-size: 9px; opacity: 0.8;">▼</span>
+                </button>
+                <div class="dropdown-menu" style="right: 0; left: auto;">
+                    <button class="dropdown-item" onclick="closeAllDropdowns(); exportPipelineTableCSV();">
+                        <span>📊</span>
+                        <div>
+                            <strong>Tabelle als CSV</strong>
+                            <div style="font-size:11px; color:var(--text-muted);">Split_Fixed.csv Format für Pipeline</div>
+                        </div>
+                    </button>
+                    <button class="dropdown-item" onclick="closeAllDropdowns(); exportPipelineTableJSON();">
+                        <span>📄</span>
+                        <div>
+                            <strong>Tabelle als JSON</strong>
+                            <div style="font-size:11px; color:var(--text-muted);">Strukturierte Rohdaten</div>
+                        </div>
+                    </button>
+                    <div class="dropdown-divider"></div>
+                    <button class="dropdown-item" onclick="closeAllDropdowns(); copyPipelineTableTSV();">
+                        <span>📋</span>
+                        <div>
+                            <strong>Für Excel kopieren (TSV)</strong>
+                            <div style="font-size:11px; color:var(--text-muted);">Mit Strg+V in Excel einfügen</div>
+                        </div>
+                    </button>
+                    <div class="dropdown-divider"></div>
+                    <button class="dropdown-item" onclick="closeAllDropdowns(); exportQgisGeoJSON();">
+                        <span>🗺️</span>
+                        <div>
+                            <strong>QGIS GeoJSON Export (.geojson)</strong>
+                            <div style="font-size:11px; color:var(--text-muted);">Georeferenzierte Fundstellen (ETRS89 / WGS84)</div>
+                        </div>
+                    </button>
+                    <button class="dropdown-item" onclick="closeAllDropdowns(); exportCidocCrmJsonLd();">
+                        <span>🔗</span>
+                        <div>
+                            <strong>CIDOC-CRM JSON-LD (.jsonld)</strong>
+                            <div style="font-size:11px; color:var(--text-muted);">Linked Open Data (CRM + GeoSPARQL)</div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <button class="btn-icon" onclick="toggleTheme()" id="themeToggleBtn" title="Design wechseln (Dark/Light)">🌗</button>
+        </div>
+    </header>
+
+    <!-- Subheader Bar: Active Measure Workflow -->
+    <div class="subheader-bar">
+        <div class="active-measure-indicator">
+            <span style="color: var(--text-muted); font-size: 12px;">Aktive Zuordnung:</span>
+            <div class="active-measure-pill" id="activeMeasureDisplay" onclick="openNewMeasureModal()" title="Aktive Maßnahme anpassen">
+                <span>📍</span>
+                <span id="activeMeasureLabel">Maßnahme wählen...</span>
+            </div>
+            <button class="btn-primary" onclick="openNewMeasureModal()" style="font-size: 11.5px; padding: 4px 10px;" title="Neue Maßnahme anlegen">➕ Neu</button>
+            <button onclick="handleDirectMatchButtonClick()" style="font-size: 11.5px; padding: 4px 10px; background: #0284c7; color:#fff; border-color:#0369a1; font-weight:700;" title="Direkte 1:1 Thesaurus-Entsprechungen automatisch erkennen">⚡ Direkttreffer</button>
+            <button onclick="closeLastMeasure()" style="font-size: 11.5px; padding: 4px 10px; background: #d97706; color:#fff; border-color:#b45309; font-weight:700;" title="Maßnahme abschließen">✅ Abschließen</button>
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text-muted); cursor:pointer;" title="1:1 Begriffe automatisch hervorheben">
+                <input type="checkbox" id="chkAutoDirect" checked onchange="toggleAutoDirectMatch(this.checked)"> Auto-Direkt
+            </label>
+            <button class="btn-danger" onclick="resetManualAnnotations()" style="font-size: 11px; padding: 3px 8px;" title="Alle Annotationen zurücksetzen">🗑️ Reset</button>
+        </div>
+
+        <div class="category-legend">
+            <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 600;">Kategorien:</span>
+            <div class="cat-pill cat-datierung" onclick="setWorkingCategory('datierung')" title="Taste 1">🟨 Datierung <span class="key-hint">1</span></div>
+            <div class="cat-pill cat-befund" onclick="setWorkingCategory('befund')" title="Taste 2">🟥 Befund <span class="key-hint">2</span></div>
+            <div class="cat-pill cat-fund" onclick="setWorkingCategory('fund')" title="Taste 3">🟩 Fund <span class="key-hint">3</span></div>
+            <div class="cat-pill cat-ort" onclick="setWorkingCategory('ort')" title="Taste 4">🪨 Ort / Kreis <span class="key-hint">4</span></div>
+            <div class="cat-pill cat-aktivitaet" onclick="setWorkingCategory('aktivitaet')" title="Taste 5">🟦 Maßnahme <span class="key-hint">5</span></div>
+        </div>
+    </div>
+
+    <!-- Main Workspace Split Screen -->
+    <div class="workspace">
+        
+        <!-- Left Pane: Document Text View with Precise In-DOM Highlights -->
+        <div class="pane-text" id="paneText">
+            <div class="pane-header reading-toolbar">
+                <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
+                    <span id="docTitleDisplay" style="font-weight: 700; color: var(--text-main); text-overflow: ellipsis; white-space: nowrap; overflow: hidden;">Dokument</span>
+                    <span id="docStatsDisplay" style="font-size: 11.5px; color: var(--text-muted); white-space: nowrap;">(0 Wörter)</span>
+                </div>
+
+                <div class="reading-tools-group">
+                    <!-- Typography Font Switcher -->
+                    <div class="tool-btn-group" title="Schriftart wählen (Serif für wissenschaftliche Texte, Sans für OCR-Prüfung)">
+                        <button class="tool-btn active" id="btnFontSerif" onclick="setReadingFont('serif')">Serif</button>
+                        <button class="tool-btn" id="btnFontSans" onclick="setReadingFont('sans')">Sans</button>
+                    </div>
+
+                    <!-- Font Size Controls -->
+                    <div class="tool-btn-group">
+                        <button class="tool-btn" onclick="adjustFontSize(-1)" title="Schrift verkleinern">A−</button>
+                        <span id="fontSizeDisplay" style="font-size: 11px; padding: 0 4px; font-weight: 700; min-width: 24px; text-align: center;">16.5px</span>
+                        <button class="tool-btn" onclick="adjustFontSize(1)" title="Schrift vergrößern">A+</button>
+                    </div>
+
+                    <!-- Line Spacing Toggle -->
+                    <button class="tool-btn" id="btnLineSpacing" onclick="toggleLineSpacing()" title="Zeilenabstand umschalten (Komfort 1.84 / Kompakt 1.62)">↕️ Abstand</button>
+
+                    <!-- Reading Measure Width Toggle -->
+                    <button class="tool-btn" id="btnReadingWidth" onclick="toggleReadingWidth()" title="Lesebreite umschalten (Fokus 820px / 100% Vollbreite)">↔️ Breite</button>
+
+                    <!-- Clean & Reflow Button -->
+                    <button class="tool-btn" onclick="reflowCurrentDocumentText()" title="Text neu glätten, Absätze formatieren & Wörter trennen" style="color: var(--primary);">✨ Glätten</button>
+
+                    <!-- Original PDF Side Preview Toggle -->
+                    <button class="tool-btn" onclick="togglePdfSidePreview()" title="Gerenderte Original-PDF-Seite ein-/ausblenden">📄 PDF-Scan</button>
+                </div>
+            </div>
+
+            <!-- Collapsible Original PDF Page Preview -->
+            <div id="pdfSidePreviewPanel" style="display: none; flex-direction: column; align-items: center; background: #1e293b; border-bottom: 2px solid var(--border-color); max-height: 44vh; overflow: auto; padding: 8px;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px; color: #f8fafc; font-size: 12px;">
+                    <button class="btn-outline" onclick="renderPdfSidePreviewPage(pdfSidePreviewPage - 1)" style="padding: 2px 8px; font-size: 11px;">◀ Zurück</button>
+                    <span id="pdfSidePreviewLabel" style="font-weight: 700;">PDF-Seite 1</span>
+                    <button class="btn-outline" onclick="renderPdfSidePreviewPage(pdfSidePreviewPage + 1)" style="padding: 2px 8px; font-size: 11px;">Weiter ▶</button>
+                    <button class="btn-outline" onclick="togglePdfSidePreview()" style="padding: 2px 8px; font-size: 11px;">✕ Schließen</button>
+                </div>
+                <canvas id="pdfSidePreviewCanvas" style="max-width: 100%; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.4);"></canvas>
+            </div>
+
+            <div class="text-body-wrapper" id="textBodyWrapper">
+                <div class="text-body font-serif" id="textBody" onmouseup="handleDocumentTextSelection(event)"></div>
+            </div>
+        </div>
+
+        <!-- Draggable Resizer Divider -->
+        <div class="resizer" id="paneResizer" title="Breite anpassen"></div>
+
+        <!-- Right Pane: Pipeline Extraction Table -->
+        <div class="pane-sidebar" id="paneSidebar">
+            <div class="sidebar-tabs">
+                <div class="tab-btn active" id="tabBtnTable" onclick="switchSidebarTab('table')">
+                    📊 Tabelle (<span id="rowCountDisplay">0</span>)
+                </div>
+                <div class="tab-btn" id="tabBtnMap" onclick="switchSidebarTab('map')" style="color: #059669;">
+                    🗺️ GIS-Karte (<span id="mapPointCountDisplay">0</span>)
+                </div>
+                <div class="tab-btn" id="tabBtnCandidates" onclick="switchSidebarTab('candidates')" style="color:#7e22ce;">
+                    🟣 Neue Begriffe (<span id="candidateCountDisplay">0</span>)
+                </div>
+                <div class="tab-btn" id="tabBtnVocab" onclick="switchSidebarTab('vocab')">
+                    📚 SKOS-Vokabular
+                </div>
+            </div>
+
+            <!-- Tab 1: Extraction Table (Matching Pipeline CSV Exactly) -->
+            <div class="tab-content active" id="tabContentTable">
+                <div class="table-toolbar">
+                    <input type="text" class="search-box-input" id="tableSearchInput" placeholder="🔍 Tabelle durchsuchen (Ort, Fund, Befund, Datierung)..." oninput="filterTableRows(this.value)">
+                    <button class="btn-outline" id="btnReviewMode" onclick="toggleReviewMode()" style="font-size: 11px; white-space: nowrap;" title="Tastatur-Review aktivieren: J (weiter), K (zurück), V (geprüft)">🔍 Review-Modus</button>
+                    <button class="btn-success" id="btnAddMeasureRow" onclick="openNewMeasureModal()" style="font-size: 11.5px; white-space: nowrap;">➕ Maßnahme hinzufügen</button>
+                </div>
+
+                <div class="table-container">
+                    <table class="pipeline-table" id="pipelineTable">
+                        <thead>
+                            <tr>
+                                <th id="thColPage" style="width: 45px;">Seite</th>
+                                <th id="thColOrt" style="width: 110px;">Ort / Kreis</th>
+                                <th id="thColMassnahme" style="width: 80px;">Maßnahme</th>
+                                <th id="thColDatierung">Datierung</th>
+                                <th id="thColBefund">Befund</th>
+                                <th id="thColFund">Fund</th>
+                                <th style="width: 45px; text-align: center;">Aktion</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Populated with rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 4: 4-Tier Archaeological GIS Map Verification & QGIS Integration -->
+            <div class="tab-content" id="tabContentMap" style="padding: 0; gap: 0; height: 100%; overflow: hidden;">
+                <div class="map-toolbar" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--bg-card-subtle); border-bottom: 1px solid var(--border-color); gap: 6px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; flex-wrap: wrap;">
+                        <span>🗺️ GIS:</span>
+                        <span class="badge-tag" style="background:#dbeafe; color:#1e40af; font-size:10.5px;" id="tier0BadgeCount" title="Exakte Text-Koordinaten (Gauß-Krüger / TK25)">🔵 0 GK/TK</span>
+                        <span class="badge-tag" style="background:#dcfce7; color:#166534; font-size:10.5px;" id="tier1BadgeCount" title="Auto-verifiziert aus Gazetteer (Rheinland / CVA Pleiades)">🟢 0 Gazetteer</span>
+                        <span class="badge-tag" style="background:#fef9c3; color:#854d0e; font-size:10.5px;" id="tier2BadgeCount" title="Nominatim / GeoNames Treffer (regional begrenzt)">🟡 0 Online</span>
+                        <span class="badge-tag" style="background:#ffedd5; color:#c2410c; font-size:10.5px;" id="tier3BadgeCount" title="Gemini KI / Flurnamen (drag-and-drop)">🟠 0 KI/Flur</span>
+                    </div>
+                    <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                        <button type="button" class="btn-outline" id="btnBatchGeoref" onclick="runBatchGeoreferencing()" style="font-size: 11px; padding: 3px 8px;" title="Alle unverorteten Zeilen automatisch georeferenzieren (GK/TK25 → Gazetteer → Nominatim)">⚡ Auto-Georef</button>
+                        <button type="button" class="btn-outline" onclick="georeferenceActiveWithGemini()" style="font-size: 11px; padding: 3px 8px; border-color: #ea580c; color: #c2410c;" title="Aktive Maßnahme / Flurname per Gemini KI schätzen (Tier 3)">🤖 KI-Flur</button>
+                        <button type="button" class="btn-outline" onclick="centerMapOnRhineland()" style="font-size: 11px; padding: 3px 8px;" title="Auf alle Fundstellen zoomen">🔍 Übersicht</button>
+                        <button type="button" class="btn-primary" onclick="exportQgisGeoJSON()" style="font-size: 11px; padding: 3px 10px; background: #059669; border-color: #047857; font-weight: 700;" title="GeoJSON Layer inkl. Unsicherheitsradius & ETRS89 herunterladen">📥 QGIS Export</button>
+                    </div>
+                </div>
+                <!-- Notice Banner for Manual Mode without measures -->
+                <div id="mapManualEmptyNotice" style="display: none; padding: 6px 12px; background: #eff6ff; border-bottom: 1px solid #bfdbfe; font-size: 11.5px; color: #1e40af; align-items: center; justify-content: space-between; gap: 8px;">
+                    <span id="mapManualEmptyNoticeText">✍️ <strong>Hand-Annotation:</strong> Zeige Pipeline-Fundstellen als Orientierungshilfe.</span>
+                    <button type="button" class="btn-primary" onclick="setAnnotationMode('pipeline')" style="font-size: 10.5px; padding: 2px 8px; background: #2563eb; white-space: nowrap;">🤖 Zur Pipeline-Vorschau</button>
+                </div>
+                <div style="display: flex; gap: 6px; padding: 6px 12px; background: var(--bg-card); border-bottom: 1px solid var(--border-color); align-items: center; flex-wrap: wrap;">
+                    <input type="text" class="search-box-input" id="mapSearchInput" placeholder="🔍 Ort / Flurname / TK 5106 suchen..." onkeydown="if(event.key==='Enter') searchLocationNominatim(this.value)" style="margin: 0; font-size: 12px; padding: 4px 8px; flex: 1; min-width: 150px;">
+                    <button type="button" class="btn-outline" onclick="searchLocationNominatim(document.getElementById('mapSearchInput').value)" style="font-size: 11px; padding: 4px 8px; white-space: nowrap;">Suchen</button>
+                    <select id="mapEpochFilter" onchange="renderGisMarkers()" style="font-size: 11px; padding: 4px 6px; border: 1px solid var(--border-color); border-radius: 5px; background: var(--bg-card); color: var(--text-main); max-width: 155px;" title="Nach Epoche (BJB) oder Gattung (CVA) filtern">
+                        <option value="all">Alle Epochen / Gattungen</option>
+                    </select>
+                    <label style="display:inline-flex; align-items:center; gap:3px; font-size:11px; color:var(--text-muted); cursor:pointer; white-space:nowrap;" title="Unsicherheitsradien (Präzision) anzeigen">
+                        <input type="checkbox" id="chkShowUncertainty" checked onchange="renderGisMarkers()"> ⭕ Radien
+                    </label>
+                    <label style="display:inline-flex; align-items:center; gap:3px; font-size:11px; color:var(--text-muted); cursor:pointer; white-space:nowrap;" title="Pipeline-Fundstellen auf der Karte anzeigen">
+                        <input type="checkbox" id="chkShowPipelineRef" checked onchange="renderGisMarkers()"> Pipeline
+                    </label>
+                    <button type="button" class="btn-outline" onclick="document.getElementById('customOverlayInput').click()" style="font-size: 11px; padding: 3px 7px; white-space: nowrap;" title="Eigene GeoJSON- oder KML-Datei auf die Karte legen (auch per Drag&Drop)">➕ Overlay</button>
+                    <input type="file" id="customOverlayInput" accept=".geojson,.json,.kml" style="display:none" onchange="handleCustomOverlayUpload(event)">
+                </div>
+                <!-- Chronology Timeline Slider -->
+                <div style="display: flex; gap: 8px; padding: 5px 12px; background: var(--bg-card-subtle); border-bottom: 1px solid var(--border-color); align-items: center; font-size: 11px; flex-wrap: wrap;">
+                    <label style="display:inline-flex; align-items:center; gap:4px; font-weight:600; cursor:pointer; white-space:nowrap;">
+                        <input type="checkbox" id="chkTimelineActive" onchange="onTimelineSliderChange()"> ⏳ Zeitstrahl:
+                    </label>
+                    <input type="range" id="timelineMinYear" min="-1200" max="1900" step="25" value="-1000" oninput="onTimelineSliderChange()" style="flex:1; min-width:80px; accent-color:#0284c7;">
+                    <input type="range" id="timelineMaxYear" min="-1200" max="1900" step="25" value="1800" oninput="onTimelineSliderChange()" style="flex:1; min-width:80px; accent-color:#059669;">
+                    <span id="timelineRangeLabel" style="font-family: monospace; font-weight: 700; min-width: 145px; text-align: right; color: var(--primary);">1000 v. Chr. – 1800 n. Chr.</span>
+                </div>
+                <div id="leafletMapContainer" style="flex: 1; min-height: 250px; width: 100%; z-index: 10;"></div>
+                <div style="padding: 6px 12px; font-size: 11px; color: var(--text-muted); background: var(--bg-card-subtle); border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                    <span>📍 <em>Pinpoint:</em> Marker ziehen zum Präzisieren • Layer oben rechts: <strong>NRW LiDAR (DGM)</strong> & <strong>Hist. Karte</strong>.</span>
+                    <span id="mapSelectedCoordsDisplay" style="font-family: monospace; font-size: 10.5px;"></span>
+                </div>
+            </div>
+
+            <!-- Tab 3: Non-SKOS Candidates Table -->
+            <div class="tab-content" id="tabContentCandidates">
+                <div class="table-toolbar" style="justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                    <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">
+                        🟣 Begriffe ohne SKOS-Entsprechung (Vokabular-Erweiterung)
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <button class="btn-primary" onclick="exportNonSkosCandidatesCSV()" style="font-size: 11px; padding: 4px 8px; background:#7e22ce; border-color:#6b21a8;">📥 Liste CSV Export</button>
+                        <button onclick="copyNonSkosCandidatesTSV()" style="font-size: 11px; padding: 4px 8px;">📋 TSV Kopieren</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="pipeline-table" id="candidatesTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 45px;">Seite</th>
+                                <th style="width: 120px;">Ort / Maßnahme</th>
+                                <th style="width: 95px;">Kategorie</th>
+                                <th>Neuer Begriff / Notiz</th>
+                                <th style="width: 45px; text-align: center;">Aktion</th>
+                            </tr>
+                        </thead>
+                        <tbody id="candidatesTableBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab 2: SKOS Vocab Explorer -->
+            <div class="tab-content" id="tabContentVocab">
+                <!-- Source Info Bar -->
+                <div class="vocab-source-bar" style="display:flex; align-items:center; justify-content:space-between; padding:6px 10px; background:var(--bg-card-subtle); border:1px solid var(--border-color); border-radius:6px; font-size:11.5px; margin-bottom:8px;">
+                    <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
+                        <span id="tabVocabSourceDot" style="width:8px; height:8px; border-radius:50%; background:#10b981; flex-shrink:0;"></span>
+                        <strong id="tabVocabSourceTitle" style="white-space:nowrap;">📁 Lokale Datei</strong>
+                        <span id="tabVocabSourceSub" style="color:var(--text-muted); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">(arch_vocab_rhineland.ttl)</span>
+                    </div>
+                    <div style="display:flex; gap:5px; flex-shrink:0;">
+                        <button type="button" class="btn-outline" onclick="openSkosSourceModal()" style="font-size:11px; padding:2px 8px;">⚙️ Quelle anpassen</button>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" class="search-box-input" id="vocabSearchInput" placeholder="🔍 SKOS-Vokabular durchsuchen..." oninput="renderVocabExplorer(this.value)">
+                </div>
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                    <span class="cat-pill active" id="vcatAll" onclick="setVocabFilter('all', this)">Alle (<span id="vocabTotalCount">0</span>)</span>
+                    <span class="cat-pill cat-datierung" onclick="setVocabFilter('Datierung', this)">Datierung</span>
+                    <span class="cat-pill cat-befund" onclick="setVocabFilter('Befund', this)">Befund</span>
+                    <span class="cat-pill cat-fund" onclick="setVocabFilter('Fund', this)">Fund</span>
+                </div>
+                <div id="vocabCardList" style="overflow-y:auto; max-height:480px;"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Floating SKOS Suggestion Popover -->
+    <div id="suggestionPopover">
+        <div class="popover-header">
+            <div class="popover-header-title">
+                <span>💡 SKOS-Vorschläge für</span>
+                <span class="sel-badge" id="popoverTextBadge">«Wort»</span>
+            </div>
+            <button class="popover-close" onclick="closeSuggestionPopover()" title="Schließen (Esc)">✕</button>
+        </div>
+
+        <div class="popover-target-info">
+            <span>Zuordnung zu Maßnahme:</span>
+            <strong id="popoverMeasureTarget">Bergheim (25)</strong>
+        </div>
+
+        <div class="popover-search-wrap">
+            <input type="text" class="popover-search-input" id="popoverSearchInput" placeholder="🔍 SKOS-Begriff filtern oder tippen..." oninput="handlePopoverSearchInput(this.value)">
+        </div>
+
+        <div class="popover-suggestions" id="popoverSuggestionsList">
+            <!-- Populated dynamically with ranked SKOS suggestions -->
+        </div>
+
+        <div class="popover-footer">
+            <div class="popover-actions-left">
+                <button onclick="markAsNewMeasureFromSelection()" title="Taste M" style="background:#e0f2fe; color:#0369a1; font-weight:700; border-color:#7dd3fc;">📍 Neue Maßnahme</button>
+                <button onclick="openNonSkosModalForSelection()" title="Als neuen archäologischen Begriff ohne SKOS erfassen" style="background:#f3e8ff; color:#7e22ce; border-color:#d8b4fe; font-weight:700;">🟣 Ohne SKOS</button>
+                <button onclick="confirmCustomType('ort')" title="Taste O">🪨 Ort</button>
+                <button onclick="confirmCustomType('freitext')" title="Taste F">✏️ Freitext</button>
+            </div>
+            <span class="popover-hint">Enter = #1 • 1-5 = Wahl • Esc = Zu</span>
+        </div>
+    </div>
+
+    <!-- Modal: Neuer Begriff & 1-Klick SKOS Konzept-Vorschlag -->
+    <div class="modal-backdrop" id="nonSkosModal">
+        <div class="modal-content" style="max-width: 490px;">
+            <div class="modal-header" style="background:#faf5ff; border-bottom:1px solid #e9d5ff;">
+                <h3 style="color:#6b21a8; margin:0; font-size:15px; display:flex; align-items:center; gap:6px;">
+                    <span>📖</span> 1-Klick SKOS Konzept-Vorschlag
+                </h3>
+                <button class="btn-icon" onclick="closeNonSkosModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Begriff im Text (<code style="color:#7e22ce;">skos:prefLabel</code>):</label>
+                    <input type="text" class="form-input" id="nonSkosTermInput" oninput="updateProposalLabel(this.value)">
+                </div>
+                <div class="form-group">
+                    <label>Archäologische Kategorie:</label>
+                    <div style="display:flex; gap:10px; margin-top:5px; font-size:12.5px;">
+                        <label style="cursor:pointer; display:flex; align-items:center; gap:4px;"><input type="radio" name="nonSkosCat" value="Befund" checked onchange="updateBroaderSuggestions()"> 🟥 Befund</label>
+                        <label style="cursor:pointer; display:flex; align-items:center; gap:4px;"><input type="radio" name="nonSkosCat" value="Fund" onchange="updateBroaderSuggestions()"> 🟩 Fund</label>
+                        <label style="cursor:pointer; display:flex; align-items:center; gap:4px;"><input type="radio" name="nonSkosCat" value="Datierung" onchange="updateBroaderSuggestions()"> 🟨 Datierung</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label style="display:flex; justify-content:space-between;">
+                        <span>Übergeordnetes SKOS-Konzept (<code style="color:#7e22ce;">skos:broader</code>):</span>
+                        <span style="font-size:11px; color:var(--text-muted);">Empfohlen</span>
+                    </label>
+                    <input type="text" class="form-input" id="nonSkosBroaderInput" list="broaderConceptList" placeholder="z. B. Grube, Keramik, Eisenzeit, Gebäude...">
+                    <datalist id="broaderConceptList"></datalist>
+                </div>
+                <div class="form-group">
+                    <label>Zugeordnete Maßnahme:</label>
+                    <input type="text" class="form-input" id="nonSkosMeasureDisplay" readonly style="background:var(--bg-card-subtle); color:var(--text-muted);">
+                </div>
+                <div class="form-group" style="background:var(--bg-card-subtle); padding:10px; border-radius:6px; border:1px solid var(--border-color);">
+                    <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; font-weight:600; font-size:12px; margin:0;">
+                        <input type="checkbox" id="chkAutoRescanDocument" checked style="margin-top:2px;">
+                        <div>
+                            <span>🔄 Gesamtes Dokument sofort nach diesem Begriff durchsuchen</span>
+                            <div style="font-weight:400; font-size:11px; color:var(--text-muted); margin-top:2px;">
+                                Findet alle weiteren Stellen im Bericht und annotiert sie automatisch.
+                            </div>
+                        </div>
+                    </label>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>Notiz / Begründung (optional):</label>
+                    <input type="text" class="form-input" id="nonSkosNoteInput" placeholder="z. B. Neuer Typus, Lokale Ausprägung...">
+                </div>
+            </div>
+            <div class="modal-footer" style="justify-content: space-between; gap: 8px;">
+                <button type="button" class="btn-outline" onclick="closeNonSkosModal()">Abbrechen</button>
+                <div style="display: flex; gap: 6px;">
+                    <button type="button" class="btn-outline" onclick="confirmSaveNonSkosCandidate(false)" title="Nur in Kandidatenliste vormerken">🟣 Als Kandidat</button>
+                    <button type="button" class="btn-primary" onclick="confirmSaveNonSkosCandidate(true)" style="background:#7e22ce; border-color:#6b21a8; font-weight:700;">💡 In SKOS aufnehmen & Scannen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: New Measure / Ort Modal -->
+    <div class="modal-backdrop" id="newMeasureModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📍 Neue Maßnahme / Fundort anlegen</h3>
+                <button class="btn-icon" onclick="closeNewMeasureModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Fundort (Ort):</label>
+                    <input type="text" class="form-input" id="modalOrtInput" placeholder="z. B. Bergheim oder Thorr">
+                </div>
+                <div class="form-group">
+                    <label>Landkreis (optional):</label>
+                    <input type="text" class="form-input" id="modalKreisInput" placeholder="z. B. Rhein-Erft-Kreis">
+                </div>
+                <div class="form-group">
+                    <label>Maßnahme-ID / Fundstellennummer:</label>
+                    <input type="text" class="form-input" id="modalMassnahmeInput" placeholder="z. B. 25 oder 1 oder NW97/1025">
+                </div>
+                <div class="form-group">
+                    <label>Seitenzahl (Berichtsseite):</label>
+                    <input type="text" class="form-input" id="modalPageInput" placeholder="z. B. 599">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeNewMeasureModal()">Abbrechen</button>
+                <button class="btn-primary" onclick="confirmSaveNewMeasure()">Maßnahme anlegen & aktivieren</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Paste Text Modal -->
+    <div class="modal-backdrop" id="pasteTextModal">
+        <div class="modal-content" style="width: 640px;">
+            <div class="modal-header">
+                <h3>📋 Text direkt einfügen & Fundstellen automatisch erkennen</h3>
+                <button class="btn-icon" onclick="closePasteTextModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Dokumenttitel (z. B. LVR 2010 oder Eigener Jahrgang):</label>
+                    <input type="text" class="form-input" id="pasteDocTitle" placeholder="z. B. LVR 2010">
+                </div>
+                <div class="form-group">
+                    <label>Textinhalt hier einfügen (Strg+V):</label>
+                    <textarea class="form-input" id="pasteDocContent" rows="12" style="font-family:'Lora',serif; font-size:13px; line-height:1.6;" placeholder="Fügen Sie hier Ihren Berichtstext ein (z. B. aus PDF, OCR oder Notizen)..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closePasteTextModal()">Abbrechen</button>
+                <button class="btn-success" onclick="confirmPasteText()">✅ In Editor laden & Fundstellen erkennen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden File Input for Custom Local SKOS Vocab (.json or .ttl) -->
+    <input type="file" id="vocabFileInput" accept=".json,.ttl,.txt" style="display:none" onchange="handleLocalVocabFileLoad(event)">
+
+    <!-- Modal: SKOS Source / Server Settings Modal -->
+    <div class="modal-backdrop" id="skosSourceModal">
+        <div class="modal-content" style="width: 600px;">
+            <div class="modal-header">
+                <h3>⚙️ SKOS-Vokabular Quelle & Server-Einstellungen</h3>
+                <button class="btn-icon" onclick="closeSkosSourceModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div style="font-size: 12.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 6px;">
+                    Wählen Sie aus, woher der Editor die kontrollierten archäologischen Vokabulare bezieht. Wenn der Server nicht erreichbar oder noch nicht aktualisiert ist, nutzen Sie einfach die lokale Datei.
+                </div>
+
+                <!-- Option 1: Local File -->
+                <div class="skos-option-card selected" id="cardOptionLocal" onclick="selectSkosSourceRadio('local')">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; cursor: pointer;">
+                            <input type="radio" name="skosSourceRadio" id="radioSkosLocal" value="local" checked onchange="selectSkosSourceRadio('local')">
+                            📁 Lokale Vokabular-Datei (Offline / Manuell)
+                        </label>
+                        <span class="badge-tag" id="badgeLocalStatus" style="font-size: 11px; background:#dcfce7; color:#166534;">Aktiv</span>
+                    </div>
+                    <div style="margin-left: 24px; margin-top: 6px; font-size: 12px; color: var(--text-muted);">
+                        Nutzt die lokale Datei <code id="localFileNameDisplay" style="background:var(--bg-card-subtle); padding:2px 5px; border-radius:4px;">arch_vocab_rhineland.ttl / vocabularies.json</code> (<span id="localConceptCountDisplay">0</span> Begriffe). Vollständig offline und sofort verfügbar.
+                    </div>
+                    <div style="margin-left: 24px; margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button type="button" class="btn-primary" onclick="event.stopPropagation(); document.getElementById('vocabFileInput').click();" style="font-size: 11.5px; padding: 4px 10px;">
+                            📂 Eigene Vokabular-Datei laden (.ttl / .json)
+                        </button>
+                        <button type="button" class="btn-outline" onclick="event.stopPropagation(); resetToDefaultLocalVocab();" style="font-size: 11.5px; padding: 4px 10px;" title="Zurück zum eingebetteten Standard">
+                            🔄 Auf Standard zurücksetzen
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Option 2: SKOSMOS Server -->
+                <div class="skos-option-card" id="cardOptionServer" onclick="selectSkosSourceRadio('server')" style="margin-top: 10px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; cursor: pointer;">
+                            <input type="radio" name="skosSourceRadio" id="radioSkosServer" value="server" onchange="selectSkosSourceRadio('server')">
+                            🌐 SKOSMOS Server (Online REST API)
+                        </label>
+                        <span class="badge-tag" id="badgeServerStatus" style="font-size: 11px; background: #e0f2fe; color: #0369a1;">Online</span>
+                    </div>
+                    <div style="margin-left: 24px; margin-top: 6px; font-size: 12px; color: var(--text-muted);">
+                        Sucht live im BCDH Skosmos-Thesaurus über die REST-API.
+                    </div>
+                    <div style="margin-left: 24px; margin-top: 10px;">
+                        <label style="font-size: 11.5px; font-weight: 600; display: block; margin-bottom: 4px;">Server REST-Endpoint URL:</label>
+                        <div style="display: flex; gap: 6px;">
+                            <input type="text" class="form-input" id="skosServerUrlInput" value="https://vocabs.bcdh.uni-bonn.de/rest/v1/LVR_Fundansprachen" style="font-family: monospace; font-size: 11.5px;" onclick="event.stopPropagation()">
+                            <button type="button" class="btn-outline" onclick="event.stopPropagation(); testServerConnection();" style="white-space: nowrap; font-size: 11.5px;">🔌 Testen</button>
+                        </div>
+                        <div id="serverTestFeedback" style="font-size: 11.5px; margin-top: 6px; padding: 6px 10px; border-radius: 4px; display: none;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="justify-content: flex-end;">
+                <button type="button" class="btn-primary" onclick="closeSkosSourceModal()">Fertig</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: PDF Processing & Ingestion Modal -->
+    <div class="modal-backdrop" id="pdfProcessingModal">
+        <div class="modal-content" style="width: 700px; max-height: 90vh; display: flex; flex-direction: column;">
+            <div class="modal-header">
+                <h3>📄 PDF im Browser verarbeiten & analysieren</h3>
+                <button class="btn-icon" onclick="closePdfProcessingModal()">✕</button>
+            </div>
+            <div class="modal-body" style="overflow-y: auto; max-height: calc(90vh - 130px); gap: 14px;">
+                
+                <!-- PDF File Selector -->
+                <div style="padding: 12px; border: 2px dashed var(--border-strong); border-radius: 8px; background: var(--bg-card-subtle); display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                    <div>
+                        <div style="font-weight: 700; font-size: 13.5px;" id="pdfModalFileName">Keine PDF-Datei ausgewählt</div>
+                        <div style="font-size: 11.5px; color: var(--text-muted);" id="pdfModalFileInfo">Wählen Sie eine PDF aus (z. B. BJB Jahresbericht)</div>
+                    </div>
+                    <button type="button" class="btn-primary" onclick="document.getElementById('pdfModalFileInput').click()" style="font-size: 12px; padding: 6px 14px; white-space: nowrap;">
+                        📂 PDF auswählen
+                    </button>
+                    <input type="file" id="pdfModalFileInput" accept=".pdf" style="display:none" onchange="handlePdfSelectedForModal(event)">
+                </div>
+
+                <!-- Section: Page Selection ("Seiten markieren") -->
+                <div class="form-group" id="pdfPageSelectionGroup" style="display: none;">
+                    <label style="font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: space-between;">
+                        <span>📑 Seiten markieren / auswählen:</span>
+                        <span style="font-weight: 400; font-size: 11px; color: var(--text-muted);" id="pdfSelectedPageCountLabel">0 Seiten gewählt</span>
+                    </label>
+                    <div style="display: flex; gap: 8px; align-items: center; margin-top: 4px;">
+                        <input type="text" class="form-input" id="pdfPageRangeInput" placeholder="z. B. 1-10 oder Buchseiten wie 598-620" value="1-10" oninput="handlePdfRangeInput(this.value)" style="flex: 1; font-family: monospace; font-size: 12.5px;">
+                        <button type="button" class="btn-outline" onclick="setPdfRangePreset('all')" style="font-size: 11px; padding: 4px 8px;">Alle</button>
+                        <button type="button" class="btn-outline" onclick="setPdfRangePreset('1-5')" style="font-size: 11px; padding: 4px 8px;">1-5</button>
+                        <button type="button" class="btn-outline" onclick="setPdfRangePreset('1-10')" style="font-size: 11px; padding: 4px 8px;">1-10</button>
+                        <button type="button" class="btn-outline" onclick="setPdfRangePreset('1-20')" style="font-size: 11px; padding: 4px 8px;">1-20</button>
+                    </div>
+
+                    <div style="margin-top: 6px; display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted);">
+                        <label style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
+                            <input type="checkbox" id="chkDetectBookPages" checked onchange="updatePdfPageSelectionFromRange()">
+                            📖 Buchseitenzahlen (z. B. 598) automatisch auf PDF-Seiten umrechnen
+                        </label>
+                    </div>
+
+                    <!-- Visual Tile Checklist for Pages -->
+                    <div style="margin-top: 8px;">
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Klicken zum An-/Abwählen einzelner Seiten:</div>
+                        <div id="pdfPageTilesGrid" style="display: flex; flex-wrap: wrap; gap: 5px; max-height: 120px; overflow-y: auto; padding: 6px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px;">
+                            <!-- Populated with page badges -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section: Column Layout ("Ein- und zweispaltig") -->
+                <div class="form-group" id="pdfColumnLayoutGroup" style="display: none;">
+                    <label style="font-weight: 700; font-size: 13px;">📐 Spalten-Layout der PDF:</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 6px;">
+                        <div class="skos-option-card selected" id="cardColLayoutAuto" onclick="setPdfColumnLayout('auto')">
+                            <div style="font-weight: 700; font-size: 12px; display: flex; align-items: center; gap: 5px;">
+                                <input type="radio" name="pdfColRadio" id="radioColAuto" value="auto" checked onchange="setPdfColumnLayout('auto')">
+                                ⚡ Auto (Empfohlen)
+                            </div>
+                            <div style="font-size: 10.5px; color: var(--text-muted); margin-left: 18px; margin-top: 3px; line-height: 1.35;">
+                                Erkennt Spaltenschnitt automatisch. Verhindert das Zerschneiden von Wörtern.
+                            </div>
+                        </div>
+
+                        <div class="skos-option-card" id="cardColLayout2" onclick="setPdfColumnLayout('2col')">
+                            <div style="font-weight: 700; font-size: 12px; display: flex; align-items: center; gap: 5px;">
+                                <input type="radio" name="pdfColRadio" id="radioCol2" value="2col" onchange="setPdfColumnLayout('2col')">
+                                📑 2-spaltig
+                            </div>
+                            <div style="font-size: 10.5px; color: var(--text-muted); margin-left: 18px; margin-top: 3px; line-height: 1.35;">
+                                Liest Spalte links vor Spalte rechts (Standard für 2-spaltige Fundchroniken).
+                            </div>
+                        </div>
+
+                        <div class="skos-option-card" id="cardColLayout1" onclick="setPdfColumnLayout('1col')">
+                            <div style="font-weight: 700; font-size: 12px; display: flex; align-items: center; gap: 5px;">
+                                <input type="radio" name="pdfColRadio" id="radioCol1" value="1col" onchange="setPdfColumnLayout('1col')">
+                                📄 1-spaltig
+                            </div>
+                            <div style="font-size: 10.5px; color: var(--text-muted); margin-left: 18px; margin-top: 3px; line-height: 1.35;">
+                                Für seitenbreite Texte (z. B. BJB 1984 oder Einzelberichte).
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+                        <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); cursor: pointer;">
+                            <input type="checkbox" id="chkPdfDehyphenate" checked>
+                            ✂️ Silbentrennung am Zeilenende zusammenfügen (z. B. <code>röm-\nisch</code> → <code>römisch</code>)
+                        </label>
+                        <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #0369a1; font-weight: 600; cursor: pointer;">
+                            <input type="checkbox" id="chkPdfVisionMode">
+                            👁️ Multimodal Vision-Modus (Seiten als Scan-Bild an Gemini senden – ideal für Fraktur, Tabellen & schlechte Scans)
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Section: Action Mode (Text Only vs AI Extraction) -->
+                <div class="form-group" id="pdfActionModeGroup" style="display: none; border-top: 1px solid var(--border-color); padding-top: 10px;">
+                    <label style="font-weight: 700; font-size: 13px;">🤖 Verarbeitungsmethode:</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px;">
+                        <div class="skos-option-card selected" id="cardActionTextOnly" onclick="setPdfActionMode('text')">
+                            <div style="font-weight: 700; font-size: 12.5px; display: flex; align-items: center; gap: 6px;">
+                                <input type="radio" name="pdfActionRadio" id="radioActionText" value="text" checked onchange="setPdfActionMode('text')">
+                                📖 Nur Text laden
+                            </div>
+                            <div style="font-size: 11px; color: var(--text-muted); margin-left: 20px; margin-top: 4px;">
+                                Extrahiert den reinen bereinigten Text sofort in den Editor (sekundenschnell, ohne KI/API-Key).
+                            </div>
+                        </div>
+
+                        <div class="skos-option-card" id="cardActionAi" onclick="setPdfActionMode('ai')">
+                            <div style="font-weight: 700; font-size: 12.5px; display: flex; align-items: center; gap: 6px;">
+                                <input type="radio" name="pdfActionRadio" id="radioActionAi" value="ai" onchange="setPdfActionMode('ai')">
+                                🤖 KI-Extraktion starten
+                            </div>
+                            <div style="font-size: 11px; color: var(--text-muted); margin-left: 20px; margin-top: 4px;">
+                                Extrahiert Maßnahmen, Befunde, Funde & Datierungen mit <strong id="pdfActiveModelNameDisplay">Gemini 2.5 Flash</strong> direkt in die Tabelle.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <button class="btn-outline" onclick="closePdfProcessingModal()">Abbrechen</button>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-primary" id="btnRunPdfExtraction" onclick="runPdfProcessing()" disabled style="font-weight: 700;">
+                        🚀 Ausführen
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: LLM API Keys & Model Settings Modal -->
+    <div class="modal-backdrop" id="llmSettingsModal">
+        <div class="modal-content" style="width: 650px;">
+            <div class="modal-header">
+                <h3>🔑 KI-Modelle & API-Keys (Claude & Gemini)</h3>
+                <button class="btn-icon" onclick="closeLlmSettingsModal()">✕</button>
+            </div>
+            <div class="modal-body" style="gap: 14px;">
+                <div style="font-size: 12.5px; color: var(--text-muted); line-height: 1.5;">
+                    Wählen Sie aus, welche KI zur automatischen Erkennung archäologischer Fundstellen und SKOS-Annotationen verwendet werden soll. Die API-Keys werden lokal und persistent in Ihrem Browser gespeichert.
+                </div>
+
+                <!-- Provider Selector Cards -->
+                <div style="display: flex; gap: 10px;">
+                    <div class="skos-option-card selected" id="cardProviderGemini" onclick="selectLlmProvider('gemini')" style="flex: 1;">
+                        <div style="font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: space-between;">
+                            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="radio" name="providerRadio" id="radioProviderGemini" value="gemini" checked onchange="selectLlmProvider('gemini')">
+                                🔷 Google Gemini
+                            </label>
+                            <span class="badge-tag" id="geminiKeyStatusBadge" style="font-size: 10px;">Geprüft</span>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-left: 20px; margin-top: 3px;">
+                            Sehr schnell, Standard mit Gemini 2.5 Flash.
+                        </div>
+                    </div>
+
+                    <div class="skos-option-card" id="cardProviderClaude" onclick="selectLlmProvider('claude')" style="flex: 1;">
+                        <div style="font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: space-between;">
+                            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                                <input type="radio" name="providerRadio" id="radioProviderClaude" value="claude" onchange="selectLlmProvider('claude')">
+                                🔶 Anthropic Claude
+                            </label>
+                            <span class="badge-tag" id="claudeKeyStatusBadge" style="font-size: 10px;">Fehlt</span>
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-left: 20px; margin-top: 3px;">
+                            Claude 3.5 Sonnet: Hohe Textgenauigkeit.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Google Gemini Settings Box -->
+                <div id="geminiSettingsBox" style="padding: 12px; background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: 8px;">
+                    <div style="font-weight: 700; font-size: 12.5px; margin-bottom: 8px; color: #0284c7;">
+                        🔷 Google Gemini Konfiguration
+                    </div>
+                    <div class="form-group" style="margin-bottom: 8px;">
+                        <label style="font-size: 11.5px; font-weight: 600;">Modell:</label>
+                        <select class="form-input" id="selGeminiModel">
+                            <option value="gemini-2.5-flash">gemini-2.5-flash (Standard - Schnell & bewährt)</option>
+                            <option value="gemini-2.5-pro">gemini-2.5-pro (Starkes Reasoning für schwierige Altberichte)</option>
+                            <option value="gemini-2.0-flash">gemini-2.0-flash (Fallback)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size: 11.5px; font-weight: 600;">Google Gemini API-Key:</label>
+                        <div style="display: flex; gap: 6px;">
+                            <input type="password" class="form-input" id="inputGeminiApiKey" placeholder="AIzaSy... oder aus google_API.txt" style="font-family: monospace; font-size: 12px;">
+                            <button type="button" class="btn-outline" onclick="togglePasswordVisibility('inputGeminiApiKey')" title="Ein-/Ausblenden">👁️</button>
+                            <button type="button" class="btn-primary" onclick="testGeminiApiKey()" style="white-space: nowrap; font-size: 11.5px;">🔌 Testen</button>
+                        </div>
+                        <div id="geminiTestFeedback" style="font-size: 11px; margin-top: 4px; display: none;"></div>
+                    </div>
+                </div>
+
+                <!-- Anthropic Claude Settings Box -->
+                <div id="claudeSettingsBox" style="padding: 12px; background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: 8px; display: none;">
+                    <div style="font-weight: 700; font-size: 12.5px; margin-bottom: 8px; color: #d97706;">
+                        🔶 Anthropic Claude Konfiguration
+                    </div>
+                    <div class="form-group" style="margin-bottom: 8px;">
+                        <label style="font-size: 11.5px; font-weight: 600;">Modell:</label>
+                        <select class="form-input" id="selClaudeModel">
+                            <option value="claude-3-5-sonnet-20241022">claude-3-5-sonnet-20241022 (Beste Textanalyse & Struktur)</option>
+                            <option value="claude-3-5-haiku-20241022">claude-3-5-haiku-20241022 (Sehr schnell & kostengünstig)</option>
+                            <option value="claude-3-opus-20240229">claude-3-opus-20240229</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-size: 11.5px; font-weight: 600;">Anthropic Claude API-Key:</label>
+                        <div style="display: flex; gap: 6px;">
+                            <input type="password" class="form-input" id="inputClaudeApiKey" placeholder="sk-ant-api03-..." style="font-family: monospace; font-size: 12px;">
+                            <button type="button" class="btn-outline" onclick="togglePasswordVisibility('inputClaudeApiKey')" title="Ein-/Ausblenden">👁️</button>
+                            <button type="button" class="btn-primary" onclick="testClaudeApiKey()" style="white-space: nowrap; font-size: 11.5px;">🔌 Testen</button>
+                        </div>
+                        <div id="claudeTestFeedback" style="font-size: 11px; margin-top: 4px; display: none;"></div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button class="btn-outline" onclick="closeLlmSettingsModal()">Abbrechen</button>
+                <button class="btn-primary" onclick="saveLlmSettings()">💾 Einstellungen speichern</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: AI Extraction Live Progress -->
+    <div class="modal-backdrop" id="aiProgressModal">
+        <div class="modal-content" style="width: 540px; text-align: center;">
+            <div class="modal-header" style="justify-content: center;">
+                <h3 id="aiProgressTitle">🤖 KI-Extraktion läuft...</h3>
+            </div>
+            <div class="modal-body" style="gap: 12px; padding: 20px;">
+                <div id="aiProgressStatusText" style="font-size: 13.5px; font-weight: 600; color: var(--text-main);">
+                    Initialisiere KI-Modell...
+                </div>
+                <!-- Progress Bar -->
+                <div style="width: 100%; height: 14px; background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: 10px; overflow: hidden;">
+                    <div id="aiProgressBarFill" style="width: 0%; height: 100%; background: linear-gradient(90deg, #0284c7, #8b5cf6); transition: width 0.3s ease;"></div>
+                </div>
+                <div id="aiProgressCounter" style="font-size: 12px; color: var(--text-muted);">
+                    Seite 0 von 0 verarbeitet
+                </div>
+                <div id="aiProgressLog" style="max-height: 120px; overflow-y: auto; font-family: monospace; font-size: 11.5px; background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px; text-align: left;">
+                    <!-- Live progress entries -->
+                </div>
+            </div>
+            <div class="modal-footer" style="justify-content: center;">
+                <button class="btn-danger" onclick="cancelAiExtraction()">✕ Abbrechen</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="appToast">Meldung</div>
+
+    <!-- JavaScript Application -->
+    <!-- Modal: Declarative Profile Manager (Import / Create Custom JSON Profiles) -->
+    <div class="modal-backdrop" id="profileManagerModal">
+        <div class="modal-card" style="width: 640px; max-width: 95vw;">
+            <div class="modal-header">
+                <h3>🧩 Extraktions-Profile verwalten (JSON)</h3>
+                <button class="btn-icon" onclick="closeProfileManagerModal()">✕</button>
+            </div>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="font-size: 12px; color: var(--text-muted);">
+                    Passe ein bestehendes Profil an oder ändere die <code>id</code> (z. B. <code>germania</code>, <code>fmrd</code>, <code>cil</code>), um sofort ein neues Publikationsprofil anzulegen.
+                </div>
+                <textarea id="profileJsonEditor" style="width: 100%; height: 320px; font-family: Consolas, monospace; font-size: 11.5px; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-card-subtle); color: var(--text-main);"></textarea>
+                <input type="file" id="profileFileImportInput" accept=".json" style="display:none" onchange="handleProfileFileImport(event)">
+            </div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <div style="display: flex; gap: 6px;">
+                    <button type="button" class="btn-outline" onclick="document.getElementById('profileFileImportInput').click()">📂 JSON laden</button>
+                    <button type="button" class="btn-outline" onclick="exportActiveProfileJson()">📥 Exportieren</button>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="btn-outline" onclick="closeProfileManagerModal()">Abbrechen</button>
+                    <button type="button" class="btn-primary" onclick="saveCustomProfileFromModal()">💾 Profil speichern & aktivieren</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+// __INLINE_JS:js/state_and_skos.js__
+// __INLINE_JS:js/llm.js__
+// __INLINE_JS:js/profiles.js__
+// __INLINE_JS:js/pdf_engine.js__
+// __INLINE_JS:js/reader_and_annotations.js__
+// __INLINE_JS:js/import_export.js__
+// __INLINE_JS:js/gis_map.js__
+// __INLINE_JS:js/workbench_pro.js__
+    </script>
+</body>
+</html>

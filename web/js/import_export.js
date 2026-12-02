@@ -1,0 +1,316 @@
+        // ==========================================
+        // EXPORT FUNCTIONS (PIPELINE CSV MATCHING)
+        // ==========================================
+
+        function exportPipelineTableCSV() {
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            if (!docData) return;
+            if (!docData.manual_table_rows) initManualTableRows(docData);
+
+            // Commit ALL pending annotations before export!
+            if (currentAnnotationMode === 'manual') {
+                commitAllPendingAnnotations();
+            }
+
+            const rowsToExport = (currentAnnotationMode === 'manual') 
+                ? docData.manual_table_rows 
+                : (docData.table_rows || []);
+
+            if (!rowsToExport || rowsToExport.length === 0) {
+                showToast("Keine Daten zum Exportieren vorhanden.", "error");
+                return;
+            }
+
+            // UTF-8 BOM for German Excel
+            let csv = "\uFEFFSeitenzahl;ort;kreis;massnahme_id;datierung_norm;befunde_norm;funde_norm;autor\n";
+
+            for (let r of rowsToExport) {
+                const dStr = (r.datierung && r.datierung.length > 0) ? r.datierung.join(', ').replace(/"/g, '""') : '-';
+                const bStr = (r.befunde && r.befunde.length > 0) ? r.befunde.join(', ').replace(/"/g, '""') : '-';
+                const fStr = (r.funde && r.funde.length > 0) ? r.funde.join(', ').replace(/"/g, '""') : '-';
+                const page = String(r.page || '-').replace(/"/g, '""');
+                const ort = String(r.ort || '-').replace(/"/g, '""');
+                const kreis = String(r.kreis || '-').replace(/"/g, '""');
+                const mid = String(r.massnahme || '').replace(/"/g, '""');
+                const autor = String(r.autor || '-').replace(/"/g, '""');
+
+                csv += `"${page}";"${ort}";"${kreis}";"${mid}";"${dStr}";"${bStr}";"${fStr}";"${autor}"\n`;
+            }
+
+            const docTag = (activeDocKey || 'Extraktion').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const suffix = currentAnnotationMode === 'manual' ? 'GroundTruth' : 'Pipeline';
+            downloadFileBlob(csv, `${docTag}_${suffix}_Split_Fixed.csv`, 'text/csv;charset=utf-8;');
+            showToast(`📥 Tabelle erfolgreich als CSV exportiert (${rowsToExport.length} Maßnahmen)!`, "success");
+        }
+
+        function exportPipelineTableJSON() {
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            if (!docData) return;
+            if (!docData.manual_table_rows) initManualTableRows(docData);
+
+            const rowsToExport = (currentAnnotationMode === 'manual') 
+                ? docData.manual_table_rows 
+                : (docData.table_rows || []);
+
+            const jsonStr = JSON.stringify(rowsToExport, null, 2);
+            const docTag = (activeDocKey || 'Extraktion').replace(/[^a-zA-Z0-9_-]/g, '_');
+            downloadFileBlob(jsonStr, `${docTag}_Pipeline_Table.json`, 'application/json');
+            showToast("📄 JSON-Export erfolgreich!", "success");
+        }
+
+        function copyPipelineTableTSV() {
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            if (!docData) return;
+            if (!docData.manual_table_rows) initManualTableRows(docData);
+
+            const rowsToExport = (currentAnnotationMode === 'manual') 
+                ? docData.manual_table_rows 
+                : (docData.table_rows || []);
+
+            let tsv = "Seite\tOrt\tKreis\tMaßnahme\tDatierung\tBefund\tFund\n";
+            rowsToExport.forEach(r => {
+                tsv += `${r.page}\t${r.ort}\t${r.kreis}\t${r.massnahme}\t${r.datierung.join(', ')}\t${r.befunde.join(', ')}\t${r.funde.join(', ')}\n`;
+            });
+
+            navigator.clipboard.writeText(tsv).then(() => {
+                showToast("📋 Tabelle in Zwischenablage kopiert! Mit Strg+V direkt in Excel einfügen.", "success");
+            });
+        }
+
+        function downloadFileBlob(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        // ==========================================
+        // TEXT IMPORT & AUTO-SEGMENTATION ENGINE
+        // ==========================================
+
+        function openPasteTextModal() {
+            document.getElementById('pasteDocTitle').value = `Import ${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+            document.getElementById('pasteDocContent').value = '';
+            document.getElementById('pasteTextModal').style.display = 'flex';
+            document.getElementById('pasteDocContent').focus();
+        }
+
+        function closePasteTextModal() {
+            document.getElementById('pasteTextModal').style.display = 'none';
+        }
+
+        function confirmPasteText() {
+            const rawText = document.getElementById('pasteDocContent').value.trim();
+            if (!rawText) {
+                alert("Bitte fügen Sie Text in das Feld ein!");
+                return;
+            }
+            const title = document.getElementById('pasteDocTitle').value.trim() || 'Eingefügter Bericht';
+            closePasteTextModal();
+            loadParsedTextIntoEditor(title, rawText);
+        }
+
+        // Automatic segmenter for any text file or pasted text
+        function autoSegmentTextIntoMeasures(rawText, docTitle) {
+            const gazPlaces = new Set();
+            for (let p in GAZETTEER_DATA) {
+                gazPlaces.add(p.toLowerCase());
+            }
+
+            const lines = rawText.split('\n');
+            let currPage = '1';
+            let currOrt = '';
+            let currKreis = '';
+            const tableRows = [];
+            const spans = [];
+            let charCursor = 0;
+            let sectionCount = 0;
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                const lineTrim = line.trim();
+                const lineStartOffset = charCursor;
+                charCursor += line.length + 1; // + 1 for \n
+
+                if (!lineTrim) continue;
+
+                // Check for page markers e.g. "--- SEITE 300 ---" or "300 Ausgrabungen"
+                const mPage = lineTrim.match(/--- SEITE\s+(\d+)\s*---/i) || lineTrim.match(/\b(3\d{2}|4\d{2}|5\d{2}|6\d{2})\s+Ausgrabungen/i);
+                if (mPage) {
+                    currPage = mPage[1];
+                    continue;
+                }
+
+                // Check for sub-measures like "1. (1394/014)..." or "2. (NW 2008/1088)..."
+                const mSub = lineTrim.match(/^([0-9]+)\.\s*(?:\(([^)]+)\))?(?:\(([^)]+)\))?/);
+                if (mSub && currOrt) {
+                    sectionCount++;
+                    const rowId = `row_${sectionCount}`;
+                    let mid = mSub[1];
+                    if (mSub[2]) mid += ` (${mSub[2]})`;
+                    if (mSub[3]) mid += ` (${mSub[3]})`;
+
+                    tableRows.push({
+                        id: rowId,
+                        page: currPage,
+                        ort: currOrt,
+                        kreis: currKreis || '-',
+                        massnahme: mid,
+                        datierung: [],
+                        befunde: [],
+                        funde: [],
+                        autor: '-'
+                    });
+
+                    spans.push({
+                        start: lineStartOffset,
+                        end: lineStartOffset + Math.min(lineTrim.length, 45),
+                        category: 'aktivitaet',
+                        text: lineTrim.substring(0, 45),
+                        row_id: rowId,
+                        skos: `📍 Maßnahme: ${currOrt} (${mid})`
+                    });
+                    continue;
+                }
+
+                // Check for main place line: e.g. "Aachen, Städteregion Aachen (0767/016)(NW 2010/1015)..." or "Bergheim,Rhein-Erft-Kr."
+                const mMain = lineTrim.match(/^([A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)*)(?:,\s*([^(\n]+))?(?:\s*\(([^)\n]+)\))?(?:\s*\(([^)\n]+)\))?/);
+                if (mMain) {
+                    const candOrt = mMain[1];
+                    if (gazPlaces.has(candOrt.toLowerCase()) || (candOrt.length >= 4 && (lineTrim.includes('Kr.') || lineTrim.includes('Kreis') || lineTrim.includes('Städteregion')))) {
+                        currOrt = candOrt;
+                        currKreis = (mMain[2] || '').trim();
+                        let mid = '';
+                        if (mMain[3]) mid += mMain[3];
+                        if (mMain[4]) mid += ` (${mMain[4]})`;
+
+                        sectionCount++;
+                        const rowId = `row_${sectionCount}`;
+
+                        tableRows.push({
+                            id: rowId,
+                            page: currPage,
+                            ort: currOrt,
+                            kreis: currKreis || '-',
+                            massnahme: mid || '-',
+                            datierung: [],
+                            befunde: [],
+                            funde: [],
+                            autor: '-'
+                        });
+
+                        spans.push({
+                            start: lineStartOffset,
+                            end: lineStartOffset + Math.min(lineTrim.length, 45),
+                            category: 'aktivitaet',
+                            text: lineTrim.substring(0, 45),
+                            row_id: rowId,
+                            skos: `📍 Maßnahme: ${currOrt}${mid ? ' (' + mid + ')' : ''}`
+                        });
+                    }
+                }
+            }
+
+            if (tableRows.length === 0) {
+                tableRows.push({
+                    id: 'row_1',
+                    page: '1',
+                    ort: docTitle || 'Fundstelle 1',
+                    kreis: '-',
+                    massnahme: '1',
+                    datierung: [],
+                    befunde: [],
+                    funde: [],
+                    autor: '-'
+                });
+            }
+
+            return { table_rows: tableRows, spans: spans };
+        }
+
+        // Ingest parsed text into application
+        function loadParsedTextIntoEditor(docKey, rawText) {
+            const cleanedText = cleanAndReflowText(rawText);
+            const parsed = autoSegmentTextIntoMeasures(cleanedText, docKey);
+
+            EMBEDDED_DOCS[docKey] = {
+                title: docKey,
+                raw_text: cleanedText,
+                spans: parsed.spans,
+                table_rows: parsed.table_rows
+            };
+
+            const select = document.getElementById('docSelect');
+            let opt = Array.from(select.options).find(o => o.value === docKey);
+            if (!opt) {
+                opt = document.createElement('option');
+                opt.value = docKey;
+                opt.innerText = docKey;
+                select.appendChild(opt);
+            }
+            select.value = docKey;
+            loadSelectedDocument(docKey);
+
+            showToast(`✓ «${docKey}» mit ${parsed.table_rows.length} erkannten Maßnahmen geladen!`, 'success');
+        }
+
+        // Local file loader (Supports .txt and .pdf in browser!)
+        function handleLocalFileOpen(evt) {
+            const file = evt.target.files[0];
+            if (!file) return;
+
+            const fname = file.name;
+
+            // PDF in-browser loading via PDF.js modal
+            if (fname.toLowerCase().endsWith('.pdf')) {
+                openPdfProcessingModal();
+                handlePdfSelectedForModal({ target: { files: [file] } });
+                evt.target.value = '';
+                return;
+            }
+
+            // Standard TXT File Loader
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target.result;
+                loadParsedTextIntoEditor(fname.replace('.txt', ''), text);
+            };
+            reader.readAsText(file, "utf-8");
+            evt.target.value = '';
+        }
+
+        // Tab switcher
+        function switchSidebarTab(tabKey) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            if (tabKey === 'table') {
+                document.getElementById('tabBtnTable').classList.add('active');
+                document.getElementById('tabContentTable').classList.add('active');
+            } else if (tabKey === 'map') {
+                document.getElementById('tabBtnMap').classList.add('active');
+                document.getElementById('tabContentMap').classList.add('active');
+                initLeafletMap();
+                renderGisMarkers();
+                if (leafletMapInstance) leafletMapInstance.invalidateSize();
+                setTimeout(() => {
+                    initLeafletMap();
+                    renderGisMarkers();
+                    if (leafletMapInstance) leafletMapInstance.invalidateSize();
+                }, 120);
+            } else if (tabKey === 'candidates') {
+                document.getElementById('tabBtnCandidates').classList.add('active');
+                document.getElementById('tabContentCandidates').classList.add('active');
+                renderCandidatesTable();
+            } else {
+                document.getElementById('tabBtnVocab').classList.add('active');
+                document.getElementById('tabContentVocab').classList.add('active');
+                renderVocabExplorer('');
+            }
+        }
+

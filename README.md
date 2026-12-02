@@ -1,6 +1,6 @@
-# 🏛️ ArchaeoExtract-Rhineland
+# 🏛️ ArchaeoExtract
 
-**Automated Text Mining, SKOS Normalization & Tiered GIS Georeferencing for the *Bonner Jahrbücher* (BJB)**
+**Konsolidierte Text-Extraktion, SKOS-Normalisierung, 3-Tier-GIS-Georeferenzierung & Standalone-Annotations-Editor für archäologische Publikationen (*Bonner Jahrbücher* & *Corpus Vasorum Antiquorum*)**
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Gemini 2.5](https://img.shields.io/badge/AI-Gemini%202.5-orange.svg)](https://ai.google.dev/)
@@ -9,70 +9,96 @@
 
 ---
 
-## 📌 Archaeologist's Overview
+## 📌 Überblick & Profile
 
-**ArchaeoExtract-Rhineland** is a domain-tailored AI assistant and interactive web application designed to help archaeologists extract, review, and georeference excavation reports from the *Bonner Jahrbücher* (BJB).
+**ArchaeoExtract** unterstützt wählbare Extraktionsprofile in CLI und Browser-Editor:
 
-It automatically turns unstructured OCR reports into structured excavation records:
-* 🟨 **Chronologies (`Datierung`)**: Roman emperors (*Augustus*, *Caligula*), cultural phases (*Michelsberger Kultur*, *Hallstatt C*), and century spans.
-* 🟥 **Features (`Befund`)**: Immovable structures (*Wasserleitung*, *Fundamentplatte*, *Pfostengrube*, *Villa rustica*).
-* 🟩 **Artifacts (`Fund`)**: Movable finds (*Terra Sigillata*, *Niederbieber 67b*, *Sesterz*, *Mahlstein*).
-* 🗺️ **Locations (`Ort / GIS`)**: Automatic 3-tier georeferencing linked to interactive maps and QGIS export.
+* 🏛️ **Profil `bjb` (*Bonner Jahrbücher*)**: KI-gestützte Extraktion archäologischer Fundberichte (`Datierung`, `Befund`, `Fund`, `Ort / Kreis`, `Maßnahme`) mit automatischer SKOS-Normalisierung und 3-Tier-GIS-Georeferenzierung.
+* 🏺 **Profil `cva` (*Corpus Vasorum Antiquorum*)**: Regelbasierter Zweispalt-Katalogparser (sowie KI-Profil im Browser) für Vasenkataloge (`Gattung`, `Tafel`, `Katalognr.`, `Gefäßform`, `Inv.-Nr.`, `Herkunft`, `Maße`, `Ton/Firnis`, `Dekor`, `Stilstufe`).
 
 ---
 
-## 🔗 Data Sources & Repositories
-
-* **Digitized BJB Excavation Reports**: [Heidelberg University Library BJB Archive](https://journals.ub.uni-heidelberg.de/index.php/bjb/index)
-* **Controlled SKOS Vocabularies**: [BCDH HECTOR Editor SKOS Vocabularies](https://github.com/bcdhbonn/hector-editor-skos) (*Rhineland Archaeological Graph Authority*)
-
----
-
-## ⚡ Quickstart Guide
+## ⚡ Quickstart
 
 ### 1. Installation
-Install required Python packages:
-
 ```bash
-pip install pandas google-genai rdflib pdfplumber tqdm
+pip install -r requirements.txt
+# Optional als editierbares Paket (stellt den Befehl `archaeo-extract` bereit):
+pip install -e .
 ```
 
-Set your Google Gemini API key:
-```bash
-# PowerShell
+Gemini API-Key setzen (für KI-Extraktion):
+```powershell
 $env:GOOGLE_API_KEY="YOUR_GEMINI_API_KEY"
 ```
 
-### 2. Run Extraction on BJB Volume
-Extract excavation reports from any volume (e.g., `1984.pdf`):
+### 2. Einheitliche CLI (`python -m archaeo_extract`)
+```powershell
+# Verfügbare Profile anzeigen
+$env:PYTHONPATH="src"; python -m archaeo_extract profiles
 
-```bash
-python Extraction_pipline_BJB.py 1984.pdf
+# BJB-Band extrahieren (Profil: bjb)
+$env:PYTHONPATH="src"; python -m archaeo_extract extract 1984.pdf --profile bjb --start 1 --end 20
+
+# CVA-Band extrahieren (Profil: cva)
+$env:PYTHONPATH="src"; python -m archaeo_extract extract docs/043832385.pdf --profile cva --start 17 --end 25
+
+# Nur bereinigten PDF-Text extrahieren
+$env:PYTHONPATH="src"; python -m archaeo_extract read-pdf 1984.pdf --start 598 --end 605
+
+# SKOS vocabularies.json aus arch_vocab_rhineland.ttl neu erzeugen
+$env:PYTHONPATH="src"; python -m archaeo_extract build-vocab
+
+# Standalone-HTML-Editor neu bauen
+$env:PYTHONPATH="src"; python -m archaeo_extract build-editor
 ```
 
-### 3. Launch Annotation Editor
-Rebuild and open the interactive standalone editor:
+Alle bisherigen Skripte (`Extraction_pipline_BJB.py`, `read_pdf.py`, `test_cva_extraction.py`, `build_vocab_json.py`, `build_standalone_editor.py`) funktionieren als dünne Wrapper weiterhin unverändert.
 
-```bash
-python build_standalone_editor.py
-```
-
-Then open **[`annotation_editor.html`](annotation_editor.html)** in your web browser.
+### 3. Standalone-Editor im Browser öffnen
+Nach `python build_standalone_editor.py` einfach **[`annotation_editor.html`](annotation_editor.html)** per Doppelklick im Browser öffnen (kein lokaler Server nötig). Im Header lässt sich direkt zwischen **`🏛️ Profil: BJB`** und **`🏺 Profil: CVA`** umschalten.
 
 ---
 
-## 🛠️ Archaeologist Workflows in the Editor
+## 🗂️ Projektstruktur
 
-1. **📄 Interactive Reader View**: Inspect full report text alongside color-coded entity badges (`Datierung`, `Befund`, `Fund`).
-2. **📖 1-Click SKOS Concept Proposal**: Highlight any unmapped term in the text to propose a new SKOS concept, select a `skos:broader` parent concept, and instantly re-scan the entire document.
-3. **🗺️ 3-Tier GIS Map Verification**:
-   - 🟢 **Tier 1 (Gazetteer)**: Auto-verified coordinates from Rhineland Gazetteer.
-   - 🟡 **Tier 2 (GeoNames)**: Candidate search results with 1-click verification.
-   - 🟠 **Tier 3 (Gemini AI)**: Estimated pins for local field names (*"Merzenicher Heide"*) with drag-and-drop pinpointing.
-4. **📥 QGIS Export**: Click **`[ 📥 QGIS GeoJSON Export ]`** to download ready-to-use spatial layers (`.geojson`) for QGIS or ArcGIS.
+```text
+src/archaeo_extract/
+├── config.py             # Pfade & Umgebungsvariablen (ARCHAEO_PDF_DIR, GOOGLE_API_KEY)
+├── pdf_reader.py         # Zentrale PyMuPDF-Engine (1-/2-Spalten & Multi-Band-Lesereihenfolge)
+├── ocr_cleaner.py        # Einheitliche OCR-Bereinigung, Silbentrennung & Absatz-Reflow
+├── skos.py               # SKOS-TTL-Parser, Konzept-Resolver & Postprocessing
+├── editor_builder.py     # Bündelt web/ + Daten in eine Standalone annotation_editor.html
+├── cli.py                # Einheitliche CLI (extract, read-pdf, build-vocab, build-editor)
+└── extractors/
+    ├── base.py           # Basis-Interface für Extraktionsprofile
+    ├── bjb.py            # BJB-Profil (Gemini 2.5 + SKOS)
+    └── cva.py            # CVA-Profil (Zweispalt-Katalogparser)
+
+web/
+├── index.html            # HTML-Grundgerüst des Editors
+├── styles.css            # Stylesheet
+└── js/
+    ├── state_and_skos.js # Vokabular-Index & Skosmos-Server-Integration
+    ├── llm.js            # Multi-LLM-Verwaltung (Gemini 2.5 / Claude 3.5)
+    ├── profiles.js       # Profil-Umschalter (BJB / CVA) inkl. Spalten & CVA-Prompt
+    ├── pdf_engine.js     # In-Browser PDF.js-Verarbeitung & KI-Extraktion
+    ├── reader_and_annotations.js
+    ├── import_export.js
+    └── gis_map.js        # 3-Tier-GIS-Karte & QGIS GeoJSON Export
+
+tests/
+└── test_core.py          # Automatisierte Unit- & Integrationstests
+```
 
 ---
 
-## 📚 Technical Documentation
+## 🧪 Tests ausführen
+```powershell
+python tests/test_core.py
+```
 
-For complete developer specifications, regex OCR algorithms, and pipeline architecture, please read the **[Technical Wiki (WIKI.md)](WIKI.md)**.
+## 📚 Weiterführende Dokumentation
+* **[Technical Wiki (WIKI.md)](WIKI.md)**
+* **Digitalisierte BJB-Bände**: [UB Heidelberg BJB-Archiv](https://journals.ub.uni-heidelberg.de/index.php/bjb/index)
+* **SKOS-Vokabulare**: [BCDH HECTOR Editor SKOS](https://github.com/bcdhbonn/hector-editor-skos)

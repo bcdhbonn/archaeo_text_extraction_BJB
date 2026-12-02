@@ -1,0 +1,32 @@
+{
+  "cva": [
+    {
+      "inv_nr": "2006.7",
+      "gattung": "Argivisch",
+      "tafel": "TAFEL 1",
+      "gefaessform": "Fragment einer Amphore oder Oinochoe",
+      "datierung_stufe": "FG–SG",
+      "herkunft_fundort": "Aus Argos, Heraion"
+    },
+    {
+      "inv_nr": "2006.18",
+      "gattung": "Argivisch",
+      "tafel": "TAFEL 1",
+      "gefaessform": "Fragment eines Kraters",
+      "datierung_stufe": "SG II"
+    },
+    {
+      "inv_nr": "2148 a",
+      "gattung": "Argivisch",
+      "tafel": "TAFEL 3",
+      "datierung_stufe": "SG II"
+    },
+    {
+      "inv_nr": "2699",
+      "gattung": "Attisch",
+      "tafel": "TAFEL 5",
+      "gefaessform": "Standardpyxis mit Deckel",
+      "datierung_stufe": "MG I"
+    }
+  ]
+}

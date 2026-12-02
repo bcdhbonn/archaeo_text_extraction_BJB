@@ -1,0 +1,28 @@
+{
+  "id": "bjb",
+  "label": "🏛️ BJB (Bonner Jahrbücher)",
+  "shortLabel": "BJB",
+  "tagText": "BJB Profil",
+  "extractor": "bjb",
+  "description": "KI-gestützte Extraktion archäologischer Fundberichte mit SKOS-Normalisierung (Rheinland / NRW).",
+  "columns": {
+    "page": "Seite",
+    "ort": "Ort / Kreis",
+    "massnahme": "Maßnahme",
+    "datierung": "Datierung",
+    "befund": "Befund",
+    "fund": "Fund"
+  },
+  "searchPlaceholder": "🔍 Tabelle durchsuchen (Ort, Fund, Befund, Datierung)...",
+  "addButtonLabel": "➕ Maßnahme hinzufügen",
+  "gis": {
+    "region": "rheinland",
+    "center": [50.9375, 6.9603],
+    "zoom": 9,
+    "bbox": [50.0, 5.8, 52.1, 8.2],
+    "countrycodes": "de",
+    "useNrwWms": true,
+    "useGkTk25": true
+  },
+  "systemPrompt": "Du bist ein spezialisierter archäologischer Datenextraktor für Ausgrabungsberichte der Bonner Jahrbücher (BJB).\nExtrahiere alle archäologischen Maßnahmen, Fundstellen, Datierungen, Befunde und Funde exakt als JSON.\n\nREGELN:\n1. ORT & KREIS: Fundort (Gemeinde/Stadt, z. B. Bergheim, Thorr), ggf. Landkreis (z. B. Rhein-Erft-Kreis). NIEMALS TS-Töpfereien (Rheinzabern, La Graufesenque) als Fundort!\n2. MASSNAHME: Fundstellen- oder Maßnahmennummer (z. B. 1., 25, NW97/102) – keine Flurnamen.\n3. NEGATIVE BEFUNDE & REZENTE AUFSCHLÜSSE: Moderne Eingriffe (Kabelgraben, Baugrube, Acker, Begehung) sind KEINE archäologischen Befunde!\n4. KLASSENTRENNUNG: Gräber/Brandgräber sind Befunde (immobil), Münzen/Keramik/Fibeln sind Funde (mobil).\n5. SKOS-NORMALISIERUNG: Passende Begriffe aus der Vokabularliste bevorzugen und \"(SKOS)\" anhängen.\n6. FORMAT: Antworte AUSSCHLIESSLICH mit JSON:\n{\"eintraege\":[{\"ort\":\"Ortsname\",\"kreis\":\"Kreisname\",\"massnahme\":\"1.\",\"datierung\":[\"Römische Zeit (SKOS)\"],\"befund\":[\"Grube (SKOS)\"],\"fund\":[\"Terra Sigillata (SKOS)\"],\"seite\":599,\"confidence\":\"high\"}]}"
+}

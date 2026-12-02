@@ -2,15 +2,26 @@ google_API.txt
 *.key
 .env
 __pycache__/
+*.pyc
 *.log
 *.tmp
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Large source PDFs (keep locally, never commit to Git)
+*.pdf
 
 # Generated Extraction Results & Data Artifacts
 results/
 output/
 LVR_*_Split_Fixed.csv
 LVR_*_cleaned_text.txt
+LVR_*_cleaned.txt
 LVR_*_raw_text.txt
 LVR_*_Highlighted_Preview.html
 OCR_Review_Preview.html
 progress.html
+cva_test_extracted.csv
+cva_test_extracted.json
