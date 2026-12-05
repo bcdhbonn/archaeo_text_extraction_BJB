@@ -4,7 +4,7 @@
 
         let currentLlmProvider = localStorage.getItem('llm_provider') || 'gemini'; // 'gemini' | 'claude'
         const _storedGeminiModel = localStorage.getItem('llm_gemini_model');
-        let currentGeminiModel = (!_storedGeminiModel || _storedGeminiModel === 'gemini-3.8-flash' || _storedGeminiModel === 'gemini-1.5-flash') ? 'gemini-2.5-flash' : _storedGeminiModel;
+        let currentGeminiModel = (!_storedGeminiModel || _storedGeminiModel === 'gemini-1.5-flash') ? 'gemini-3.5-flash' : _storedGeminiModel;
         let currentClaudeModel = localStorage.getItem('llm_claude_model') || 'claude-3-5-sonnet-20241022';
         let geminiApiKey = localStorage.getItem('llm_gemini_key') || (typeof INJECTED_DEFAULT_GEMINI_KEY !== 'undefined' && INJECTED_DEFAULT_GEMINI_KEY ? INJECTED_DEFAULT_GEMINI_KEY : '');
         let claudeApiKey = localStorage.getItem('llm_claude_key') || (typeof INJECTED_DEFAULT_CLAUDE_KEY !== 'undefined' && INJECTED_DEFAULT_CLAUDE_KEY ? INJECTED_DEFAULT_CLAUDE_KEY : '');
@@ -12,9 +12,9 @@
         function initLlmSettings() {
             currentLlmProvider = localStorage.getItem('llm_provider') || 'gemini';
             const savedGemini = localStorage.getItem('llm_gemini_model');
-            currentGeminiModel = (!savedGemini || savedGemini === 'gemini-3.8-flash' || savedGemini === 'gemini-1.5-flash') ? 'gemini-2.5-flash' : savedGemini;
-            if (savedGemini === 'gemini-3.8-flash' || savedGemini === 'gemini-1.5-flash') {
-                localStorage.setItem('llm_gemini_model', 'gemini-2.5-flash');
+            currentGeminiModel = (!savedGemini || savedGemini === 'gemini-1.5-flash') ? 'gemini-3.5-flash' : savedGemini;
+            if (savedGemini === 'gemini-1.5-flash') {
+                localStorage.setItem('llm_gemini_model', 'gemini-3.5-flash');
             }
             currentClaudeModel = localStorage.getItem('llm_claude_model') || 'claude-3-5-sonnet-20241022';
 

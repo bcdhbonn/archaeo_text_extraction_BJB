@@ -20,17 +20,75 @@ from typing import Any
 import pandas as pd
 
 from .chronology import parse_chronology_span
+from .complexes import parse_measure_complexes
 from .config import get_gazetteer_path, get_project_root, get_vocab_json_path
+from .cva_iconography import extract_cva_iconography, scan_cva_iconography_spans
 from .ocr_cleaner import clean_ocr_text, reflow_paragraphs
 from .profiles import load_all_profiles
-from .skos import GLOBAL_CONCEPT_PATTERNS, SkosVocabulary
+from .skos import GLOBAL_CONCEPT_PATTERNS, SkosVocabulary, detect_massnahme_art
 
 _STOPWORDS: set[str] = {
     "in", "im", "an", "am", "er", "es", "en", "oder", "und", "mit", "von", "aus",
     "der", "die", "das", "dem", "den", "zu", "zur", "zum", "2", "3", "1", "4", "5", "t",
     "au", "ar", "s", "dp", "fol", "d", "av", "rv", "ric", "ric²", "ric3", "ric4", "ric5",
     "av.", "rv.", "g", "mm", "ca", "v.", "chr.", "rom", "typ", "var", "nr.", "nr",
+    "zeit", "rest", "reste", "stück", "stücke", "stelle", "fund", "funde", "befund", "befunde",
 }
+
+# Everyday non-specific words excluded from the automatic full-1,877-SKOS scanner
+_FULL_SKOS_STOPWORDS: set[str] = {
+    "zeit", "rest", "stelle", "teil", "lage", "form", "spur", "seite", "ende", "mitte",
+    "anfang", "fläche", "raum", "höhe", "tiefe", "breite", "länge", "ort", "stadt", "dorf",
+    "feld", "berg", "wald", "bach", "fluss", "bau", "werk", "fund", "befund", "objekt",
+    "gegenstand", "material", "struktur", "anlage", "bereich", "zone", "ebene", "linie",
+    "punkt", "gruppe", "komplex", "zeitraum", "periode", "epoche", "phase", "stufe",
+    "alter", "datierung", "rand", "wand", "boden", "band", "weg", "haus", "stein",
+    "holz", "erde", "sand", "kies", "lehm", "kalk", "ton", "wasser", "feuer", "metall",
+    "kern", "spitze", "kante", "platte", "block", "balken", "brett", "stab", "ring",
+    "haken", "nagel", "draht", "blech", "rohr", "deckel", "henkel", "fuß", "hals",
+    "schulter", "bauch", "körper", "kopf", "arm", "bein", "hand", "auge", "tier", "mensch",
+    "frau", "mann", "kind", "name", "jahr", "monat", "tag", "nacht", "licht", "farbe",
+    "größe", "menge", "zahl", "maß", "gewicht", "wert", "art", "weise", "zustand",
+    "erhaltung", "verbreitung", "herkunft", "funktion", "nutzung", "verwendung",
+    "unbekannt", "unbestimmt", "sonstige", "andere", "allgemein", "neu", "alt", "jung",
+    "groß", "klein", "hoch", "tief", "lang", "kurz", "breit", "schmal", "dick", "dünn",
+    "hell", "dunkel", "rot", "blau", "grün", "gelb", "weiß", "schwarz", "braun", "grau",
+    "baugrube", "kabelgraben", "leitungsgraben", "acker", "begehung", "baustelle", "verfüllung",
+}
+
+
+def _compile_full_skos_scanners(vocab: SkosVocabulary) -> list[tuple[str, re.Pattern[str], dict[str, str]]]:
+    """Compile one fast alternation regex per SKOS category covering ALL prefLabels & altLabels."""
+    cat_map = (("Datierung", "datierung"), ("Befund", "befund"), ("Fund", "fund"))
+    scanners: list[tuple[str, re.Pattern[str], dict[str, str]]] = []
+
+    for vocab_cat, span_cat in cat_map:
+        label_to_pref: dict[str, str] = {}
+        for item in vocab.data.get(vocab_cat, []):
+            pref = item.get("term", "").strip()
+            if not pref:
+                continue
+            candidates = [pref, re.sub(r"\s*\([^)]*\)", "", pref).strip()] + list(item.get("alt") or [])
+            for cand in candidates:
+                c = cand.strip()
+                c_low = c.lower()
+                if len(c_low) < 4 or c_low in _STOPWORDS or c_low in _FULL_SKOS_STOPWORDS:
+                    continue
+                # Skip overly generic single-word prefixes or numeric strings
+                if c_low.isdigit():
+                    continue
+                label_to_pref.setdefault(c_low, pref)
+
+        if not label_to_pref:
+            continue
+        # Longest terms first so specific concepts ('Brandgräberfeld') win over shorter prefixes
+        ordered = sorted(label_to_pref.keys(), key=len, reverse=True)
+        big_pat = re.compile(
+            r"(?<![A-Za-zäöüÄÖÜß0-9])(" + "|".join(re.escape(lbl) for lbl in ordered) + r")(?:e|en|er|es|em|n|s)?(?![A-Za-zäöüÄÖÜß0-9])",
+            re.IGNORECASE,
+        )
+        scanners.append((span_cat, big_pat, label_to_pref))
+    return scanners
 
 
 def load_gazetteer(gaz_path: Path | None = None) -> dict[str, dict[str, Any]]:
@@ -100,9 +158,11 @@ def _process_bjb_document(
             row_sections.append((search_cursor, row_id, idx, row))
 
     spans: list[dict[str, Any]] = []
+    section_texts_by_row: dict[str, str] = {}
     for i, (sec_start, row_id, _, row) in enumerate(row_sections):
         sec_end = row_sections[i + 1][0] if i + 1 < len(row_sections) else len(raw_text)
         sec_text = raw_text[sec_start:sec_end]
+        section_texts_by_row[row_id] = sec_text
 
         ort_str = str(row.get("ort", "")).strip()
         mid_str = str(row.get("massnahme_id", "")).strip()
@@ -156,7 +216,8 @@ def _process_bjb_document(
                 })
 
     for pat_str, cat, skos_raw in GLOBAL_CONCEPT_PATTERNS:
-        word_pat = re.compile(r"(?<![a-zA-ZäöüÄÖÜß0-9])(?:" + pat_str + r")", re.IGNORECASE)
+        # Enforce right word boundary so 'Hütte' never slices 'Hüttenlehmfragmente' and 'Pfostenbau' never slices 'Pfostenbauten'
+        word_pat = re.compile(r"(?<![a-zA-ZäöüÄÖÜß0-9])(?:" + pat_str + r")(?![a-zA-ZäöüÄÖÜß0-9])", re.IGNORECASE)
         for match in word_pat.finditer(raw_text):
             st, en = match.span()
             if re.search(r"\b(keine|kein|ohne|keinerlei)\s+$", raw_text[:st], re.IGNORECASE):
@@ -172,6 +233,69 @@ def _process_bjb_document(
                 "skos": skos_label, "skos_type": skos_type,
             })
 
+    # Case-sensitive archaeological pottery shard abbreviations (RS, WS, BS, TS)
+    for abbr, skos_lbl in (("RS", "Randscherbe"), ("WS", "Wandscherbe"), ("BS", "Bodenbruchstück"), ("TS", "Terra Sigillata")):
+        abbr_pat = re.compile(r"(?<![A-Za-zäöüÄÖÜß0-9])" + abbr + r"(?![A-Za-zäöüÄÖÜß0-9])")
+        for match in abbr_pat.finditer(raw_text):
+            st, en = match.span()
+            spans.append({
+                "start": st, "end": en, "category": "fund",
+                "text": raw_text[st:en], "row_id": "",
+                "skos": f"{skos_lbl} (SKOS)", "skos_type": "direct",
+            })
+
+    # Pass 2b: Full HECTOR SKOS Vocabulary Scanner across ALL 1,877 concepts (prefLabel + altLabel + German inflections)
+    for span_cat, big_pat, label_to_pref in _compile_full_skos_scanners(vocab):
+        for match in big_pat.finditer(raw_text):
+            st, en = match.span()
+            if re.search(r"\b(keine|kein|ohne|keinerlei)\s+$", raw_text[:st], re.IGNORECASE):
+                continue
+            base_key = match.group(1).lower()
+            pref_label = label_to_pref.get(base_key, match.group(0))
+            spans.append({
+                "start": st, "end": en, "category": span_cat,
+                "text": raw_text[st:en], "row_id": "",
+                "skos": f"{pref_label} (SKOS)", "skos_type": "direct",
+            })
+
+    # Pass 3: Place & Toponym Scanner (table places + Gazetteer + "Stadtteil / Ortsteil / Richtung / westlich von ...")
+    place_candidates: set[str] = set()
+    for _, row in df.iterrows():
+        for col in ("ort", "kreis"):
+            val = str(row.get(col, "")).strip()
+            if val and val not in ("-", "nan", "None") and len(val) >= 3:
+                place_candidates.add(val)
+    gaz = load_gazetteer()
+    for g_entry in gaz.values():
+        p_name = g_entry.get("place", "").strip()
+        if len(p_name) >= 4:
+            place_candidates.add(p_name)
+
+    for pname in sorted(place_candidates, key=len, reverse=True):
+        pat = re.compile(r"(?<![a-zA-ZäöüÄÖÜß0-9])" + re.escape(pname) + r"(?![a-zA-ZäöüÄÖÜß0-9])")
+        for m in pat.finditer(raw_text):
+            spans.append({
+                "start": m.start(), "end": m.end(), "category": "ort",
+                "text": raw_text[m.start() : m.end()], "row_id": "",
+                "skos": f"Ort: {pname}", "skos_type": "direct",
+            })
+
+    # Also detect local districts/micro-toponyms introduced by spatial prepositions (e.g., "Stadtteil Rheindahlen", "Ortsteil Mülfort", "östlich von Genhausen")
+    topo_re = re.compile(
+        r"\b(?:Stadtteil|Ortsteil|Gemarkung|östlich\s+von|westlich\s+von|nördlich\s+von|südlich\s+von|Richtung|über|nach)\s+([A-ZÄÖÜ][a-zäöüß]{3,}(?:-[A-ZÄÖÜ][a-zäöüß]+)?)\b"
+    )
+    _TOPO_EXCLUDE = {"Straße", "Niers", "Rhein", "Nord", "Süd", "West", "Ost", "Bagger", "Graben", "Acker", "Trasse", "Bahnlinie", "Niersniederung"}
+    for m in topo_re.finditer(raw_text):
+        topo = m.group(1)
+        if topo in _TOPO_EXCLUDE:
+            continue
+        st, en = m.span(1)
+        spans.append({
+            "start": st, "end": en, "category": "ort",
+            "text": topo, "row_id": "",
+            "skos": f"Ort/Ortsteil: {topo}", "skos_type": "broader",
+        })
+
     cat_order = {"datierung": 5, "befund": 4, "fund": 3, "aktivitaet": 2, "ort": 1}
     spans.sort(key=lambda s: (s["start"], -cat_order.get(s["category"], 0), -(s["end"] - s["start"])))
 
@@ -184,21 +308,42 @@ def _process_bjb_document(
 
     table_rows = []
     for idx, row in df.iterrows():
+        row_id = f"row_{idx}"
+        sec_txt = section_texts_by_row.get(row_id, "")
         dat_str = str(row.get("datierung_norm", "-"))
         st_yr, en_yr = parse_chronology_span(dat_str)
-        table_rows.append({
-            "id": f"row_{idx}",
+        raw_mart = str(row.get("massnahme_art", "") or "").strip()
+        m_art = raw_mart if (raw_mart and raw_mart not in ("-", "nan", "None")) else detect_massnahme_art(sec_txt or str(row.get("evidence_quote", "")))
+
+        cx_data = parse_measure_complexes(sec_txt, vocab)
+        if cx_data and cx_data.get("aggregated_dating"):
+            dat_str = cx_data["aggregated_dating"]
+            if cx_data.get("aggregated_start_year") is not None:
+                st_yr = cx_data["aggregated_start_year"]
+            if cx_data.get("aggregated_end_year") is not None:
+                en_yr = cx_data["aggregated_end_year"]
+
+        row_obj: dict[str, Any] = {
+            "id": row_id,
             "page": str(row.get("Seitenzahl", "-")),
             "ort": str(row.get("ort", "-")),
             "kreis": str(row.get("kreis", "-")),
             "massnahme": str(row.get("massnahme_id", "-")),
+            "massnahme_art": m_art,
             "datierung": dat_str,
             "befunde": str(row.get("befunde_norm", "-")),
             "funde": str(row.get("funde_norm", "-")),
             "autor": str(row.get("autor", "-")),
             "start_year": st_yr,
             "end_year": en_yr,
-        })
+        }
+        if cx_data:
+            row_obj["subcomplexes"] = cx_data["subcomplexes"]
+            row_obj["phase_summary"] = cx_data["phase_summary"]
+            row_obj["total_graves"] = cx_data["total_graves"]
+            row_obj["total_uncertain_complexes"] = cx_data["total_uncertain_complexes"]
+            row_obj["total_items"] = cx_data["total_items"]
+        table_rows.append(row_obj)
 
     return {
         "profile": "bjb",
@@ -225,15 +370,23 @@ def _process_cva_document(json_path: Path, txt_path: Path | None = None) -> dict
     for idx, r in enumerate(records):
         dat_str = " ".join(x for x in (r.get("datierung_stufe", ""), r.get("datierung_jahre", "")) if x) or "-"
         st_yr, en_yr = parse_chronology_span(dat_str)
+        ico_src = " ".join(str(r.get(k, "") or "") for k in ("gefaessform", "dekor", "text_auszug"))
+        ico = extract_cva_iconography(ico_src)
         table_rows.append({
             "id": f"cva_{idx}",
             "page": str(r.get("seitenzahl", "-")),
             "ort": r.get("herkunft_fundort") or "-",
             "kreis": r.get("gattung") or "-",
             "massnahme": f"{r.get('tafel', '')} Nr. {r.get('katalognr', '')}".strip(),
+            "tafel": str(r.get("tafel", "")).strip(),
+            "katalognr": str(r.get("katalognr", "")).strip(),
             "datierung": dat_str,
             "befunde": r.get("masse") or "-",
             "funde": r.get("gefaessform") or "-",
+            "formen": ico["formen"],
+            "figuren": ico["figuren"],
+            "motive": ico["motive"],
+            "zonen": ico["zonen"],
             "autor": f"Inv. {r['inv_nr']}" if r.get("inv_nr") else "-",
             "start_year": st_yr,
             "end_year": en_yr,
@@ -265,7 +418,10 @@ def _process_cva_document(json_path: Path, txt_path: Path | None = None) -> dict
                     "skos_type": "direct",
                 })
 
-    cat_order = {"aktivitaet": 5, "datierung": 4, "fund": 3, "ort": 2}
+    # Add CVA iconography spans (Formen, Figuren & Motive) across the full catalog text
+    spans.extend(scan_cva_iconography_spans(raw_text))
+
+    cat_order = {"aktivitaet": 6, "befund": 5, "datierung": 4, "fund": 3, "ort": 2}
     spans.sort(key=lambda s: (s["start"], -cat_order.get(s["category"], 0), -(s["end"] - s["start"])))
     filtered_spans: list[dict[str, Any]] = []
     last_end = 0
@@ -274,12 +430,22 @@ def _process_cva_document(json_path: Path, txt_path: Path | None = None) -> dict
             filtered_spans.append(s)
             last_end = s["end"]
 
+    # Embed annotated CVA photographic plates if present
+    cva_plates: list[dict[str, Any]] = []
+    plates_json = json_path.parent / "cva_plates_annotated.json"
+    if plates_json.is_file():
+        try:
+            cva_plates = json.loads(plates_json.read_text(encoding="utf-8"))
+        except Exception:
+            cva_plates = []
+
     return {
         "profile": "cva",
         "title": f"CVA: {json_path.stem.replace('_extracted', '')}",
         "raw_text": raw_text,
         "spans": filtered_spans,
         "table_rows": table_rows,
+        "cva_plates": cva_plates,
     }
 
 

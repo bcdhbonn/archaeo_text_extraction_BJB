@@ -7198,6 +7198,84 @@
       "alt": [],
       "category": "Befund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_53ac9493"
+    },
+    {
+      "term": "Bodenverfärbung",
+      "alt": [
+        "Verfärbung"
+      ],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/bodenverfaerbung"
+    },
+    {
+      "term": "Kulturschicht",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kulturschicht"
+    },
+    {
+      "term": "Brandschicht",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/brandschicht"
+    },
+    {
+      "term": "Fundschicht",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/fundschicht"
+    },
+    {
+      "term": "Planierschicht",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/planierschicht"
+    },
+    {
+      "term": "Pflaster",
+      "alt": [
+        "Pflasterung",
+        "Belag"
+      ],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/pflaster"
+    },
+    {
+      "term": "Kiesstickung",
+      "alt": [
+        "Stickung"
+      ],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kiesstickung"
+    },
+    {
+      "term": "Quarzitbelag",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/quarzitbelag"
+    },
+    {
+      "term": "Pfostenloch",
+      "alt": [
+        "Pfostenlöcher"
+      ],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/pfostenloch"
+    },
+    {
+      "term": "Kleinfestung",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kleinfestung"
+    },
+    {
+      "term": "Handelsstation",
+      "alt": [
+        "Handelsplatz",
+        "Handelsposten"
+      ],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/handelsstation"
     }
   ],
   "Fund": [
@@ -11456,6 +11534,72 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/Werkzeug_und_Geraet"
+    },
+    {
+      "term": "Weinamphore",
+      "alt": [
+        "Weinamphoren"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/weinamphore"
+    },
+    {
+      "term": "Soßenamphore",
+      "alt": [
+        "Saucenamphore",
+        "Garumamphore",
+        "Fischsoßenamphore"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/sossenamphore"
+    },
+    {
+      "term": "Kochtopf",
+      "alt": [
+        "Kochtöpfe"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kochtopf"
+    },
+    {
+      "term": "Halterner Kochtopf",
+      "alt": [
+        "Halterner Kochtöpfe"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/halterner_kochtopf"
+    },
+    {
+      "term": "Schrägrandbecher",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/schraegrandbecher"
+    },
+    {
+      "term": "Rauhwandige Ware",
+      "alt": [
+        "Rauwandige Ware",
+        "rauhwandige Keramik"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/rauhwandige_ware"
+    },
+    {
+      "term": "Feine Ware",
+      "alt": [
+        "Feinware"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/feine_ware"
+    },
+    {
+      "term": "Scheibenware",
+      "alt": [
+        "Drehscheibenware",
+        "Drehscheibenkeramik"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/scheibenware"
     }
   ]
 }

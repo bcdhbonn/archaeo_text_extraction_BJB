@@ -128,7 +128,7 @@ Available both in the Python batch engine (`src/archaeo_extract/gis.py`) and off
 | **🟠 Tier 3** | **Gemini KI Flurnamen-Georeferencing** (`🤖 KI-Flur`) | Model-estimated radius | Draggable pin + reasoning; dragging upgrades to Tier 0 (`± 25 m`) |
 
 ### Archaeological Map & Export Features
-- **Official Geobasis NRW WMS Layers**: Free **NRW LiDAR (DGM1 Schummerung)** and **Historische Karte NRW (Preußische Neuaufnahme TK25)** directly in the Leaflet layer switcher.
+- **Official Geobasis NRW WMS Layers**: Free **NRW LiDAR (DGM1 Schummerung)** directly in the Leaflet layer switcher.
 - **Marker Clustering** (`Leaflet.markercluster`), **Uncertainty Circles** (`⭕ Radien`), **Epoch/Genre Filter**, **Chronology Timeline Slider** (`⏳ Zeitstrahl`), and **Drag & Drop GeoJSON/KML Overlays** (`➕ Overlay`).
 - **QGIS GeoJSON** (WGS84 + `etrs89_e`/`etrs89_n`, `uncertainty_m`, `tier_num`, `pleiades_uri`) & **CIDOC-CRM JSON-LD** (`crm:E27_Site` / `crm:E22_Human-Made_Object`, `crm:E52_Time-Span`, `geo:asWKT`).
 
@@ -169,6 +169,54 @@ $env:PYTHONPATH="src"; python -m archaeo_extract learn projekt.archaeo.json
 $env:PYTHONPATH="src"; python -m archaeo_extract build-vocab
 $env:PYTHONPATH="src"; python -m archaeo_extract build-editor
 
-# Run automated unit & integration test suite (21 tests)
+# Build dense SKOS embeddings (gemini-embedding-001) & test hybrid linking
+$env:PYTHONPATH="src"; python -m archaeo_extract build-embeddings
+$env:PYTHONPATH="src"; python -m archaeo_extract link-term "Halterner Kochtopf"
+
+# Build & query the local SQLite Spatial Knowledge Graph
+$env:PYTHONPATH="src"; python -m archaeo_extract kg-build
+$env:PYTHONPATH="src"; python -m archaeo_extract kg-query "Welche römischen Brandgräber liegen im Umkreis von 30 km um Kempen?"
+
+# Run automated unit & integration test suite (24 tests)
 python tests/test_core.py
 ```
+
+---
+
+## 9. Neue Architektur-Module (Dezember 2026)
+
+### 3-Ebenen-Hierarchie für komplexe Fundstellen (`src/archaeo_extract/complexes.py`)
+Mehrteilige Berichte (z. B. Brandgräberfelder wie *Kempen Ni97/0264* mit 8 Gräbern + 3 unsicheren Fundkomplexen) werden verlustfrei in drei Ebenen gegliedert:
+1. **Maßnahme (Parent):** 1 GIS-Pin, `massnahme_art`, Gesamtbefund, automatisch als Min–Max-Spanne aus allen Teilkomplexen aggregierte Laufzeit (`1. Hälfte 2. Jh. – 3. Jh. n. Chr.`) sowie Belegungsphasen-Zählung.
+2. **Teilkomplex / Befund (Child):** `Grab 1..N`, `St.`, `Fdnr.`, eigene Komplex-Datierung, Unsicherheits-Flag (`?`) und strukturierte Anthropologie (`weight_g`, `age`, `sex`, `note`).
+3. **Fundstück (Item):** SKOS-Typ, Typologie (`Drag. 18/31`, `Hofh. 122`, `Haltern 98a`), Warenart, Beigabenrolle (`Urne`, `Primärbeigabe`, `Sekundärbeigabe`, `Leichenbrand`), Brandzustand, Scherbenzählung (`RS/WS/BS`) und Maße (`Rdm./Bdm./H.`).
+- **UI & Export:** Kompaktes Akkordeon in den Site Cards inkl. „Nur sichere“-Filter, Detail-Tooltips, Klick-Sprung ins Dokument und normalisierter **`⚱️ Teilkomplexe / Gräber (CSV)`**-Export (1 Zeile pro Grab/Komplex mit `parent_massnahme_id`).
+
+### Interaktiver Maßnahmen-Kontext-Graph (`src/archaeo_extract/relations.py`, `web/js/measure_graph.js`)
+- Jede Fundstelle (und jedes einzelne Grab) besitzt einen **`🕸️ Graph`**-Button, der einen 4-Spalten-SVG-Graphen (`Ort/Maßnahme → Befunde/Gräber → Funde & Anthropologie → Datierung`) mit typisierten Kanten (`TEIL_VON`, `URNE_IN`, `PRIMÄRBEIGABE`, `SEKUNDÄRBEIGABE`, `GEFUNDEN_IN`, `DATIERT_DURCH`) öffnet.
+- Enthält einen **Teilkomplex-Filter**, eine 2-Satz-Synthese, **`🧠 Mit Gemini 3.5 vertiefen`** (Live-Extraktion via `gemini-3.5-flash`) und Graph-JSON-Export.
+
+### CVA Text-Ikonografie & Multimodale Tafel-Vision (`cva_iconography.py`, `cva_vision.py`, `web/js/cva_plates.js`)
+- **Text-Ikonografie:** Automatische Erkennung und farbliche Hervorhebung von **Gefäßformen** (`Krater`, `Skyphos`, `Vogelrhyton`, …), **Figuren** (`Pferd`, `Wasservogel`, `Krieger`, …), **Motiven/Ornamenten** (`Mäander`, `Zickzack`, `Raute`, `Dreieck`, `Konzentrische Kreise`, `Schachbrett`, …) und **Bildzonen** (`AS`, `IS`, `Metope`, …).
+- **Multimodale Tafel-Vision:** Rendert fotografische CVA-Tafeln (`TAFEL 1–3`, PDF S. 123–125 aus `docs/043832385.pdf`) und erkennt per **`gemini-3.5-flash` Vision** (gegroundet mit dem deutschen Katalogtext) 2D-Bounding-Boxes (`[ymin, xmin, ymax, xmax]`) für `form`, `figur` und `motiv`.
+- **Interaktiver Tafel-Viewer (`🖼️ Tafel`):** Zeigt das Tafelbild mit farbcodierten SVG-Boxen, Layer-Toggles, Katalog-Nr.-Filter, manuellem **`✏️ Box zeichnen`** per Drag-and-Drop und JSON-Export.
+
+### Hybrid Dense SKOS Embeddings & Spatial Knowledge Graph (`embeddings.py`, `knowledge_graph.py`)
+- **Dense Embeddings:** Vektorindex (`vocab_embeddings.npz`, gitignored) über alle SKOS-Konzepte mit `gemini-embedding-001` und Reciprocal Rank Fusion (`HybridSkosLinker`).
+- **Spatial Knowledge Graph:** Lokale SQLite-Datenbank (`archaeo_kg.db`, gitignored) mit `haversine_km()`, Cross-Volume-Fundstellen-Deduplizierung (`sites`, `observations`, `relations`) und Natural-Language-to-SQL (`kg-query`).
+
+---
+
+## 10. Änderungsprotokoll (Changelog)
+
+### 2026-12-05 — Hierarchische Gräberfeld-Modellierung, CVA Vision, Kontext-Graph & UX-Redesign
+- **CVA Vision & Ikonografie:** Neue Module `cva_iconography.py`, `cva_vision.py`, `web/js/cva_plates.js`; Live-Vision-Test auf `TAFEL 1–3` (56 Bounding Boxes: 31 Formen, 19 Motive, 6 Figuren) + 184 Text-Ikonografie-Spans; Modal-CSS-Fix (`.modal-backdrop.open`, `.modal-card`).
+- **3-Ebenen-Hierarchie (`complexes.py`):** Vollständige Zerlegung komplexer Fundstellen (*Kempen Ni97/0264*: 8 Gräber + 3 unsichere Fundkomplexe, 49 Fundstücke, Anthropologie, Beigabenrollen, aufwärts aggregierte Laufzeit `100–300 n. Chr.`, normalisierter Gräber-CSV-Export, GIS-Phasen-Popup).
+- **Maßnahmen-Kontext-Graph (`relations.py`, `web/js/measure_graph.js`):** 4-Spalten-SVG-Relationengraph mit Teilkomplex-Filter, Gemini-3.5-Vertiefung und JSON-Export.
+- **Cutting-Edge AI/NLP:** Standardmodell auf `gemini-3.5-flash` umgestellt; Async-Parallelisierung mit automatischer Flash→Pro-Eskalation; `embeddings.py` (`gemini-embedding-001` + RRF); `knowledge_graph.py` (SQLite Spatial KG).
+- **Archäologische QA & Vokabular (`arch_vocab_rhineland.ttl`, `skos.py`, `ocr_cleaner.py`, `bjb.py`):**
+  - 9 stratigraphische Befund-Konzepte (`Bodenverfärbung`, `Kulturschicht`, `Brandschicht`, `Fundschicht`, `Planierschicht`, `Pflaster`, `Kiesstickung`, `Quarzitbelag`, `Pfostenloch`), neue `Maßnahmenart`-Hierarchie (10 Typen) sowie 10 frührömische Keramik-/Befestigungs-/Siedlungskonzepte (`Weinamphore`, `Soßenamphore`, `Kochtopf`, `Halterner Kochtopf`, `Schrägrandbecher`, `Rauhwandige Ware`, `Feine Ware`, `Scheibenware`, `Kleinfestung`, `Handelsstation`) symmetrisch (`broader` ↔ `narrower`) ins SKOS-TTL eingehängt (`Datierung: 574`, `Befund: 608`, `Fund: 714`).
+  - Inline-Soft-Hyphen-Fix (`U+00AD`), `l. Jhs.` → `1. Jhs.`, `spätlatenezeitlich` (ASCII), `TS-`-Präfix-Entfaltung, `Chenet 320`, Anschnitt-Ortsrettung (`Aachen-Laurensberg`), TS-Töpfer-Guard (*Art des Severus* ≠ Kaiser *Septimius Severus*), `detect_massnahme_art`-Fix gegen laufende Seitentitel (`Ausgrabungen, Funde und Befunde`).
+  - Gazetteer (`gaz_rheinland.csv`) auf 112 geprüfte NRW-Koordinaten bereinigt (40/40 = 100 % LVR-1999-Abdeckung).
+- **UX-Überarbeitung (`web/`):** Monochrome Oberfläche, `Pipeline-Vorschau` als Default mit ausgeblendetem Manual-Subheader, Site Cards als Default-Ansicht (`🃏 Karten` | `📊 Tabelle`), `Strg+K` Command Palette, 1-Klick `🏷️ SKOS-Export` → `.ttl` für externen HECTOR SKOS Editor, `keine Funde`/`keine Befunde` Leerzustände, Live-Scroll ↔ GIS `Auto-FlyTo`.
+- **Qualitätssicherung:** Testsuite auf **24/24 Unit-Tests** in `tests/test_core.py` erweitert; Live-Tests auf LVR 1999, BJB 1984 (8/8 Maßnahmen) und CVA S. 50–65 (49 Einträge in 0,1 s).

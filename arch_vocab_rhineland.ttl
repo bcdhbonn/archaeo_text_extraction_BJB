@@ -70,6 +70,8 @@
     skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gefaess_behaelter> ;
     skos:definition "Eine Amphore ist ein Transportgefäß und Vorratsgefäß der Antike, das zwei Henkel, einen engen Hals und einen bauchigen, ovalen Körper besitzt. Die meisten Amphoren wurden aus Ton hergestellt. Viele antike Amphoren haben einen spitzen Fuß und konnten dadurch nur in dafür vorgesehenen Halterungen aufrecht gelagert werden. In ihnen wurde beispielsweise  Olivenöl, Wein oder Garum aufbewahrt."@de ;
     skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/sossenamphore>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/weinamphore> ;
     skos:prefLabel "Amphore"@de ;
     skos:scopeNote "Viele antike Amphoren haben einen spitzen Fuß und konnten dadurch nur in dafür vorgesehenen Halterungen aufrecht gelagert werden. In ihnen wurde beispielsweise  Olivenöl, Wein oder Garum aufbewahrt."@de .
 
@@ -546,6 +548,7 @@
     skos:editorialNote "Verwendet für das Trinkgefäß. Für andere Behälter, die die Form eines Bechers haben, benutze spezifischere Begriffe, etwa Eierbecher, Würfelbecher, Messbecher."@de ;
     skos:exactMatch <https://data.cultureelerfgoed.nl/term/id/abr/2/8b1b9747-c642-401c-a7bb-4dd637a9f6f0> ;
     skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/schraegrandbecher> ;
     skos:prefLabel "Becher"@de .
 
 <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/befestigungselement> a skos:Concept ;
@@ -10609,6 +10612,7 @@ Für den Bewirtungsbetrieb, der vorrangig Speisen anbietet, siehe Restaurant."""
     skos:editorialNote "Benutzt für vor- und frühgeschichtliche Funde. Für Kochgefäße in Topfform benutze Kochtopf, für Pflanzgefäße benutze Blumentopf."@de ;
     skos:exactMatch <https://data.cultureelerfgoed.nl/term/id/abr/2/6cad8945-75f9-4a26-8007-d8f05db2c79f> ;
     skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kochtopf> ;
     skos:prefLabel "Topf (Behälter)"@de .
 
 <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/tor_architektur> a skos:Concept ;
@@ -11207,7 +11211,8 @@ Für den Bewirtungsbetrieb, der vorrangig Speisen anbietet, siehe Restaurant."""
         <http://www.wikidata.org/entity/Q486972>,
         <https://d-nb.info/gnd/4054858-2> ;
     skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
-    skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland/concept_ecfb37ff> ;
+    skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland/concept_ecfb37ff>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/handelsstation> ;
     skos:prefLabel "Siedlung"@de,
         "settlement"@en,
         "woonplaats"@nl .
@@ -13731,7 +13736,10 @@ Für den Bewirtungsbetrieb, der vorrangig Speisen anbietet, siehe Restaurant."""
         <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland/concept_862d3886>,
         <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland/concept_e7dcdb69>,
         <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland/concept_febec2e2>,
-        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_e2c50426> ;
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_e2c50426>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/feine_ware>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/rauhwandige_ware>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/scheibenware> ;
     skos:prefLabel "Römische Keramik"@de .
 
 <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_78c41ba4> a skos:Concept ;
@@ -14179,7 +14187,8 @@ Für den Bewirtungsbetrieb, der vorrangig Speisen anbietet, siehe Restaurant."""
         <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_ac8eaec6>,
         <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_d2fac050>,
         <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_d3ddf567>,
-        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_f986600c> ;
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_f986600c>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kleinfestung> ;
     skos:prefLabel "Befestigungsanlage"@de .
 
 <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/Tracht_und_Schmuck> a skos:Concept ;
@@ -15484,3 +15493,203 @@ Für den Bewirtungsbetrieb, der vorrangig Speisen anbietet, siehe Restaurant."""
     skos:hasTopConcept <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_bda3361f> ;
     skos:prefLabel "arch_vocab_rhineland"@en .
 
+
+
+# =====================================================================
+# Ergänzte stratigraphische Befunde & Maßnahmenarten (ArchaeoExtract)
+# =====================================================================
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/bodenverfaerbung> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_4c5049c7> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Bodenverfärbung"@de ;
+    skos:altLabel "Verfärbung"@de ;
+    skos:definition "Durch menschliche Eingriffe oder organische Zersetzung entstandene farbliche Abweichung im Boden, die auf archäologische Befunde hinweist."@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kulturschicht> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_4c5049c7> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Kulturschicht"@de ;
+    skos:definition "Anthropogen entstandene, meist fundführende Bodenschicht einer Siedlung oder Nutzungsphase."@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/brandschicht> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kulturschicht> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Brandschicht"@de ;
+    skos:definition "Durch ein Brandereignis entstandene, mit Holzkohle, Asche oder verbranntem Lehm durchsetzte Schicht."@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/fundschicht> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kulturschicht> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Fundschicht"@de ;
+    skos:definition "Archäologische Bodenschicht mit gehäuftem Auftreten mobiler Funde."@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/planierschicht> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kulturschicht> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Planierschicht"@de ;
+    skos:definition "Aufgetragene Bodenschicht zur Einebnung eines Geländes vor einer neuen Bauphase."@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/pflaster> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_4c5049c7> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Pflaster"@de ;
+    skos:altLabel "Pflasterung"@de, "Belag"@de ;
+    skos:definition "Befestigte Boden- oder Straßenoberfläche aus dicht gesetzten Steinen oder Kies."@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kiesstickung> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/pflaster> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Kiesstickung"@de ;
+    skos:altLabel "Stickung"@de ;
+    skos:definition "Verdichtete Unterbau- oder Befestigungslage aus Kies oder Geröllen."@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/quarzitbelag> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/pflaster> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Quarzitbelag"@de ;
+    skos:definition "Befestigter Straßen- oder Hofbelag aus Quarzitsteinen."@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/pfostenloch> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_4c5049c7> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Pfostenloch"@de ;
+    skos:altLabel "Pfostenlöcher"@de ;
+    skos:definition "Im Boden erhaltene Spur eines eingetieften Holzpfostens."@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_massnahme_art> a skos:Concept ;
+    skos:topConceptOf <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Maßnahmenart"@de ;
+    skos:definition "Klassifikation der archäologischen Untersuchungs- oder Auffindungsmethode."@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/massnahme_ausgrabung> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_massnahme_art> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Ausgrabung"@de ;
+    skos:altLabel "Grabung"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/massnahme_baubeobachtung> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_massnahme_art> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Baubeobachtung"@de ;
+    skos:altLabel "Bauüberwachung"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/massnahme_feldbegehung> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_massnahme_art> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Feldbegehung"@de ;
+    skos:altLabel "Begehung"@de, "Prospektion"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/massnahme_luftbildprospektion> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_massnahme_art> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Luftbildprospektion"@de ;
+    skos:altLabel "Luftbildarchäologie"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/massnahme_geophysik> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_massnahme_art> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Geophysik"@de ;
+    skos:altLabel "Geomagnetik"@de, "Georadar"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/massnahme_sondage> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_massnahme_art> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Sondage"@de ;
+    skos:altLabel "Suchschnitt"@de, "Probeschnitt"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/massnahme_rettungsgrabung> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_massnahme_art> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Rettungsgrabung"@de ;
+    skos:altLabel "Notbergung"@de, "Notgrabung"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/massnahme_bohrung> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_massnahme_art> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Bohrung"@de ;
+    skos:altLabel "Rammkernsondierung"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/massnahme_zufallsfund> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_massnahme_art> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Zufallsfund"@de ;
+    skos:altLabel "Einzelfund"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/massnahme_fundmeldung> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_massnahme_art> ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Fundmeldung"@de .
+
+# --- Ergänzungen: Frührömische Keramik, Gefäßformen & Befestigungs-/Siedlungstypen ---
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/weinamphore> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/amphore> ;
+    skos:definition "Antike Transport- und Vorratsamphore für den Transport und die Lagerung von Wein."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Weinamphore"@de ;
+    skos:altLabel "Weinamphoren"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/sossenamphore> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/amphore> ;
+    skos:definition "Antike Transportamphore für Fischsoßen (Garum, Liquamen) und eingemachte Fischprodukte."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Soßenamphore"@de ;
+    skos:altLabel "Saucenamphore"@de, "Garumamphore"@de, "Fischsoßenamphore"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kochtopf> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/topf_behaelter> ;
+    skos:definition "Keramisches oder metallenes Kochgefäß in Topfform zur Zubereitung von Speisen über dem Feuer."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/halterner_kochtopf> ;
+    skos:prefLabel "Kochtopf"@de ;
+    skos:altLabel "Kochtöpfe"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/halterner_kochtopf> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kochtopf> ;
+    skos:related <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dd749656> ;
+    skos:definition "Charakteristischer augusteisch-frührömischer Kochtopf mit nach innen gebogenem Rand (Typ Haltern 58/91), sowohl handaufgebaut als auch als Scheibenware hergestellt."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Halterner Kochtopf"@de ;
+    skos:altLabel "Halterner Kochtöpfe"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/schraegrandbecher> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/becher_trinkgefaess> ;
+    skos:definition "Keramischer Trinkbecher mit charakteristischem schräg nach außen gestelltem Rand, besonders verbreitet in augusteisch-frührömischer Zeit."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Schrägrandbecher"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/rauhwandige_ware> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dd749656> ;
+    skos:definition "Römische Gebrauchskeramik mit grober Magerung und fühlbar rauer Oberfläche, überwiegend für Koch- und Vorratsgefäße verwendet."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Rauhwandige Ware"@de ;
+    skos:altLabel "Rauwandige Ware"@de, "rauhwandige Keramik"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/feine_ware> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dd749656> ;
+    skos:definition "Fein gemagerte, dünnwandige römische Keramik, insbesondere für Tafel- und Trinkgeschirr."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Feine Ware"@de ;
+    skos:altLabel "Feinware"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/scheibenware> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dd749656> ;
+    skos:definition "Auf der schnell rotierenden Töpferscheibe hergestellte Keramik."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Scheibenware"@de ;
+    skos:altLabel "Drehscheibenware"@de, "Drehscheibenkeramik"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kleinfestung> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_5e9746a4> ;
+    skos:definition "Kleinräumige, dauerhaft oder temporär genutzte Befestigungsanlage zur Sicherung von Verkehrswegen, Grenzen oder Handelsplätzen."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Kleinfestung"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/handelsstation> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_84a4e3a5> ;
+    skos:definition "Siedlungs- oder Stützpunktanlage mit vorrangiger Funktion für den Gütertausch und Fernhandel."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Handelsstation"@de ;
+    skos:altLabel "Handelsplatz"@de, "Handelsposten"@de .

@@ -23,6 +23,10 @@ _OCR_WORD_FIXES: list[tuple[str, str]] = [
     (r"\bJiilich\b", "Jülich"),
     (r"\bBriihl\b", "Brühl"),
     (r"\bAnschluB\b", "Anschluss"),
+    (r"\b(des|im|ins|Anfang|Mitte|Ende|Viertel|Hälfte)\s+l\.\s*(Jhs?\.|Jahrh)", r"\1 1. \2"),
+    (r"\bProspektionsar\s+beit\b", "Prospektionsarbeit"),
+    (r"\bKoch\s+topf\b", "Kochtopf"),
+    (r"\bErfand\s+zahl\s+reiche\b", "Er fand zahlreiche"),
 ]
 
 _ABBREVIATION_EXPANSIONS: list[tuple[str, str]] = [
@@ -92,9 +96,10 @@ _EPOCH_ABBREV_EXPANSIONS: list[tuple[str, str]] = [
 
 
 def dehyphenate(text: str) -> str:
-    """Rejoin words split across line breaks with a hyphen."""
+    """Rejoin words split across line breaks or by inline soft hyphens (U+00AD)."""
+    text = re.sub(r"([a-zäöüßA-ZÄÖÜ])\u00ad\s*([a-zäöüß])", r"\1\2", text)
     text = re.sub(r"([a-zäöüß])-\s*\n\s*([a-zäöüß])", r"\1\2", text)
-    text = re.sub(r"(\b[\wöäüß]+)-[­]?\s*\n\s*([\wöäüß]+)", r"\1\2", text)
+    text = re.sub(r"(\b[\wöäüß]+)-[\u00ad]?\s*\n\s*([\wöäüß]+)", r"\1\2", text)
     return text
 
 

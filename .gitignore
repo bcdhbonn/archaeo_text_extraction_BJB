@@ -25,3 +25,10 @@ OCR_Review_Preview.html
 progress.html
 cva_test_extracted.csv
 cva_test_extracted.json
+*.npz
+*.db
+
+
+cva_plates_annotated.json
+LVR_1984_Split_Fixed.csv
+LVR_1984_raw_text.txt

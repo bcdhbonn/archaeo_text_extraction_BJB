@@ -279,6 +279,102 @@ class TestPrecisionRecallUpgrades(unittest.TestCase):
         m = evaluate_predictions(gold, pred, fields=("gattung", "datierung_stufe"), key_field="inv_nr")
         self.assertEqual(m["__macro_f1__"]["f1"], 1.0)
 
+    def test_spatial_knowledge_graph_offline(self):
+        import tempfile
+        from archaeo_extract.knowledge_graph import ArchaeoKnowledgeGraph, haversine_km
+
+        self.assertAlmostEqual(haversine_km(50.9375, 6.9603, 50.7374, 7.0982), 24.28, delta=0.5)
+        with tempfile.TemporaryDirectory() as tmp:
+            kg = ArchaeoKnowledgeGraph(Path(tmp) / "test.db")
+            kg.ingest_records(
+                [{"ort": "Bergheim", "kreis": "Erftkreis", "massnahme_id": "1.", "datierung_norm": "Römische Zeit", "befunde_norm": "Grube"}],
+                source_doc="test_bjb",
+                profile="bjb",
+            )
+            kg.ingest_records(
+                [{"herkunft_fundort": "Aus Argos, Heraion", "gattung": "Argivisch", "gefaessform": "Krater", "datierung_stufe": "SG II", "datierung_jahre": "730–700 v. Chr."}],
+                source_doc="test_cva",
+                profile="cva",
+            )
+            st = kg.stats()
+            self.assertEqual(st["observations"], 2)
+            self.assertEqual(st["georeferenced"], 2)
+            rows = kg.query_sql("SELECT * FROM observations WHERE profile='cva' AND ort LIKE '%Argos%' AND start_year < -700")
+            self.assertEqual(len(rows), 1)
+            with self.assertRaises(ValueError):
+                kg.query_sql("DROP TABLE observations")
+
+            from archaeo_extract.relations import build_deterministic_measure_graph
+            g = build_deterministic_measure_graph({"ort": "Kempen", "massnahme": "Grab 8", "befunde": ["Brandgrab"], "funde": ["Terra nigra"], "datierung": ["2. Jh."]})
+            self.assertGreaterEqual(len(g["nodes"]), 4)
+            self.assertGreaterEqual(len(g["edges"]), 3)
+            added = kg.ingest_measure_graph(g, source_doc="test_bjb", ort="Kempen", massnahme="Grab 8")
+            self.assertGreaterEqual(added, 3)
+            self.assertGreaterEqual(kg.stats()["relations"], 3)
+            kg.close()
+
+    def test_hierarchical_subcomplex_parser(self):
+        from archaeo_extract.complexes import parse_measure_complexes
+        from archaeo_extract.skos import detect_massnahme_art
+
+        sample = (
+            "Kempen, Kr. Viersen (2412/011) (Ni97/0264). Bei Straßenbauarbeiten entdeckte L. Schutt "
+            "einige Brandgräber. Eine Dokumentation war nicht möglich. "
+            "Grab 1: Fdnr. 1; St. 2. 1) Becher, 4 RS, 13 WS, 3 BS, Grießbewurf, Bdm. 4 cm; unverbrannt, Sekundärbeigabe. "
+            "2) Schüssel, 8 RS, 12 WS, 1 BS; unverbrannt, urna(?). "
+            "3) Knochenbrand, 941 g, vollkommene Verbrennung, 20-50 J.; schwache Tendenz männlich. - Erste Hälfte 2. Jh. "
+            "Grab 5: Fdnr. 6; St. 7. 1) Teller, 4 RS, 2 WS, 2 BS, Terra sigillata, Drag. 18/31; verbrannt, Primärbeigabe. "
+            "2) Knochenbrand, ca. 30 g, erwachsen; sehr schwache Tendenz männlich. - Zweite Hälfte 2. Jh. "
+            "Drei Fundkomplexe sind mangels Knochenbrand nicht sicher als Gräber zu bestimmen: "
+            "Fdnr. 10; St. 11. Oberteil einer Fußschale (Abb. 26), 7 RS, 14 WS, rauhw., tongr., oben mit Pechanstrich. - 3. Jh."
+        )
+        vocab = SkosVocabulary.load()
+        self.assertEqual(detect_massnahme_art(sample), "Baubeobachtung")
+        res = parse_measure_complexes(sample, vocab)
+        self.assertEqual(res["total_graves"], 2)
+        self.assertEqual(res["total_uncertain_complexes"], 1)
+        self.assertEqual(res["aggregated_start_year"], 100)
+        self.assertEqual(res["aggregated_end_year"], 300)
+        self.assertEqual(len(res["subcomplexes"]), 3)
+        g1 = res["subcomplexes"][0]
+        self.assertEqual(g1["label"], "Grab 1")
+        self.assertEqual(g1["stelle_nr"], "St. 2")
+        self.assertEqual(g1["anthropology"]["weight_g"], 941)
+        self.assertEqual(g1["anthropology"]["sex"], "tend. männlich")
+        self.assertEqual(g1["items"][1]["role"], "Urne")
+        self.assertTrue(g1["items"][1]["uncertain"])
+        g5 = res["subcomplexes"][1]
+        self.assertEqual(g5["items"][0]["typ"], "Drag. 18/31")
+        self.assertEqual(g5["items"][0]["role"], "Primärbeigabe")
+        fk10 = res["subcomplexes"][2]
+        self.assertTrue(fk10["uncertain"])
+        self.assertEqual(fk10["dating_norm"], "3. Jh. n. Chr.")
+
+    def test_cva_iconography_and_vision_helpers(self):
+        from archaeo_extract.cva_iconography import extract_cva_iconography, scan_cva_iconography_spans
+        from archaeo_extract.cva_vision import normalize_detections
+
+        sample = (
+            "Fragment eines Kraters. AS: im Bildfeld zwei Pferde und ein Wasservogel, "
+            "darüber Stufenmäander, Zickzackband und konzentrische Kreise mit schraffierten Dreiecken."
+        )
+        ico = extract_cva_iconography(sample)
+        self.assertIn("Krater", ico["formen"])
+        self.assertIn("Pferd", ico["figuren"])
+        self.assertIn("Wasservogel", ico["figuren"])
+        self.assertIn("Stufenmäander", ico["motive"])
+        self.assertIn("Zickzack", ico["motive"])
+        self.assertIn("Konzentrische Kreise", ico["motive"])
+        spans = scan_cva_iconography_spans(sample)
+        self.assertGreaterEqual(len(spans), 6)
+
+        dets = normalize_detections([
+            {"category": "figur", "label": "Pferd", "katalognr": "6", "box_2d": [100, 200, 300, 450]},
+            {"category": "motiv", "label": "Invalid", "box_2d": [500, 500, 501, 501]},
+        ])
+        self.assertEqual(len(dets), 1)
+        self.assertEqual(dets[0]["label"], "Pferd")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

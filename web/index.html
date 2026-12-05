@@ -8,6 +8,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- Modal: Command Palette (Strg+K / Cmd+K) -->
+    <div class="cmd-palette-backdrop" id="commandPaletteModal" onclick="if(event.target===this) closeCommandPalette()">
+        <div class="cmd-palette-box">
+            <div class="cmd-palette-head">
+                <span style="opacity:0.55;">⌘</span>
+                <input type="text" id="cmdPaletteInput" class="cmd-palette-input" placeholder="Befehl, Dokument, Profil oder Ort suchen..." oninput="renderCommandPaletteList(this.value)" onkeydown="handleCommandPaletteKey(event)">
+                <kbd class="cmd-kbd">ESC</kbd>
+            </div>
+            <div class="cmd-palette-list" id="cmdPaletteList"></div>
+        </div>
+    </div>
+
     <script>if (typeof pdfjsLib !== 'undefined') { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }</script>
     <!-- Leaflet GIS Map Library + MarkerCluster -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -41,10 +53,10 @@
         </div>
 
         <div class="header-center">
-            <!-- Mode Switcher -->
-            <div class="mode-toggle-group" title="Modus wählen: Leere Hand-Annotation (Ground Truth) oder automatische Pipeline-Vorschau">
-                <button class="mode-btn active" id="btnModeManual" onclick="setAnnotationMode('manual')">✍️ Hand-Annotation</button>
-                <button class="mode-btn" id="btnModePipeline" onclick="setAnnotationMode('pipeline')">🤖 Pipeline-Vorschau</button>
+            <!-- Mode Switcher (Default: Pipeline-Vorschau) -->
+            <div class="mode-toggle-group" title="Modus wählen: Automatische Pipeline-Vorschau oder leere Hand-Annotation (Ground Truth)">
+                <button class="mode-btn active" id="btnModePipeline" onclick="setAnnotationMode('pipeline')">🤖 Pipeline-Vorschau</button>
+                <button class="mode-btn" id="btnModeManual" onclick="setAnnotationMode('manual')">✍️ Hand-Annotation</button>
             </div>
 
             <!-- Document Actions Dropdown -->
@@ -106,7 +118,7 @@
             <!-- LLM Settings Button -->
             <button class="btn-outline" id="headerLlmBtn" onclick="openLlmSettingsModal()" title="KI-Modell & API-Keys (Claude / Gemini) verwalten">
                 <span id="llmModelDot" style="width:8px; height:8px; border-radius:50%; background:#0284c7; display:inline-block;"></span>
-                <span id="llmModelLabel" style="font-size:11.5px; font-weight:600;">🤖 Gemini 2.5</span>
+                <span id="llmModelLabel" style="font-size:11.5px; font-weight:600;">🤖 Gemini 3.5</span>
             </button>
 
             <!-- Export Dropdown -->
@@ -121,6 +133,13 @@
                         <div>
                             <strong>Tabelle als CSV</strong>
                             <div style="font-size:11px; color:var(--text-muted);">Split_Fixed.csv Format für Pipeline</div>
+                        </div>
+                    </button>
+                    <button class="dropdown-item" onclick="closeAllDropdowns(); exportSubcomplexesCSV();">
+                        <span>⚱️</span>
+                        <div>
+                            <strong>Teilkomplexe / Gräber (CSV)</strong>
+                            <div style="font-size:11px; color:var(--text-muted);">Normalisiert: 1 Zeile pro Grab/Komplex</div>
                         </div>
                     </button>
                     <button class="dropdown-item" onclick="closeAllDropdowns(); exportPipelineTableJSON();">
@@ -156,34 +175,35 @@
                 </div>
             </div>
 
+            <button class="btn-outline" onclick="openCommandPalette()" title="Schnellsuche & Befehle (Strg+K)" style="font-size:11px; padding:4px 9px; font-family:'JetBrains Mono',monospace; opacity:0.85;">⌘K</button>
             <button class="btn-icon" onclick="toggleTheme()" id="themeToggleBtn" title="Design wechseln (Dark/Light)">🌗</button>
         </div>
     </header>
 
-    <!-- Subheader Bar: Active Measure Workflow -->
-    <div class="subheader-bar">
+    <!-- Subheader Bar: Active Measure Workflow (auto-hidden in Pipeline Preview mode!) -->
+    <div class="subheader-bar" id="annotationSubheaderBar">
         <div class="active-measure-indicator">
-            <span style="color: var(--text-muted); font-size: 12px;">Aktive Zuordnung:</span>
+            <span style="color: var(--text-muted); font-size: 11.5px;">Zuordnung:</span>
             <div class="active-measure-pill" id="activeMeasureDisplay" onclick="openNewMeasureModal()" title="Aktive Maßnahme anpassen">
                 <span>📍</span>
                 <span id="activeMeasureLabel">Maßnahme wählen...</span>
             </div>
-            <button class="btn-primary" onclick="openNewMeasureModal()" style="font-size: 11.5px; padding: 4px 10px;" title="Neue Maßnahme anlegen">➕ Neu</button>
-            <button onclick="handleDirectMatchButtonClick()" style="font-size: 11.5px; padding: 4px 10px; background: #0284c7; color:#fff; border-color:#0369a1; font-weight:700;" title="Direkte 1:1 Thesaurus-Entsprechungen automatisch erkennen">⚡ Direkttreffer</button>
-            <button onclick="closeLastMeasure()" style="font-size: 11.5px; padding: 4px 10px; background: #d97706; color:#fff; border-color:#b45309; font-weight:700;" title="Maßnahme abschließen">✅ Abschließen</button>
-            <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text-muted); cursor:pointer;" title="1:1 Begriffe automatisch hervorheben">
+            <button class="btn-primary" onclick="openNewMeasureModal()" style="font-size: 11.5px; padding: 3px 9px;" title="Neue Maßnahme anlegen">➕ Neu</button>
+            <button class="btn-soft-primary" onclick="handleDirectMatchButtonClick()" style="font-size: 11.5px; padding: 3px 9px;" title="Direkte 1:1 Thesaurus-Entsprechungen automatisch erkennen">⚡ Direkttreffer</button>
+            <button class="btn-soft-amber" onclick="closeLastMeasure()" style="font-size: 11.5px; padding: 3px 9px;" title="Maßnahme abschließen">✅ Abschließen</button>
+            <label style="display:inline-flex; align-items:center; gap:4px; font-size:11.5px; color:var(--text-muted); cursor:pointer; margin-left:2px;" title="1:1 Begriffe automatisch hervorheben">
                 <input type="checkbox" id="chkAutoDirect" checked onchange="toggleAutoDirectMatch(this.checked)"> Auto-Direkt
             </label>
             <button class="btn-danger" onclick="resetManualAnnotations()" style="font-size: 11px; padding: 3px 8px;" title="Alle Annotationen zurücksetzen">🗑️ Reset</button>
         </div>
 
         <div class="category-legend">
-            <span style="font-size: 11.5px; color: var(--text-muted); font-weight: 600;">Kategorien:</span>
-            <div class="cat-pill cat-datierung" onclick="setWorkingCategory('datierung')" title="Taste 1">🟨 Datierung <span class="key-hint">1</span></div>
-            <div class="cat-pill cat-befund" onclick="setWorkingCategory('befund')" title="Taste 2">🟥 Befund <span class="key-hint">2</span></div>
-            <div class="cat-pill cat-fund" onclick="setWorkingCategory('fund')" title="Taste 3">🟩 Fund <span class="key-hint">3</span></div>
-            <div class="cat-pill cat-ort" onclick="setWorkingCategory('ort')" title="Taste 4">🪨 Ort / Kreis <span class="key-hint">4</span></div>
-            <div class="cat-pill cat-aktivitaet" onclick="setWorkingCategory('aktivitaet')" title="Taste 5">🟦 Maßnahme <span class="key-hint">5</span></div>
+            <span style="font-size: 11px; color: var(--text-muted); font-weight: 600;">Kategorien:</span>
+            <div class="cat-pill cat-datierung" onclick="setWorkingCategory('datierung')" title="Taste 1">Datierung <span class="key-hint">1</span></div>
+            <div class="cat-pill cat-befund" onclick="setWorkingCategory('befund')" title="Taste 2">Befund <span class="key-hint">2</span></div>
+            <div class="cat-pill cat-fund" onclick="setWorkingCategory('fund')" title="Taste 3">Fund <span class="key-hint">3</span></div>
+            <div class="cat-pill cat-ort" onclick="setWorkingCategory('ort')" title="Taste 4">Ort / Kreis <span class="key-hint">4</span></div>
+            <div class="cat-pill cat-aktivitaet" onclick="setWorkingCategory('aktivitaet')" title="Taste 5">Maßnahme <span class="key-hint">5</span></div>
         </div>
     </div>
 
@@ -198,31 +218,38 @@
                     <span id="docStatsDisplay" style="font-size: 11.5px; color: var(--text-muted); white-space: nowrap;">(0 Wörter)</span>
                 </div>
 
-                <div class="reading-tools-group">
-                    <!-- Typography Font Switcher -->
-                    <div class="tool-btn-group" title="Schriftart wählen (Serif für wissenschaftliche Texte, Sans für OCR-Prüfung)">
-                        <button class="tool-btn active" id="btnFontSerif" onclick="setReadingFont('serif')">Serif</button>
-                        <button class="tool-btn" id="btnFontSans" onclick="setReadingFont('sans')">Sans</button>
-                    </div>
-
-                    <!-- Font Size Controls -->
-                    <div class="tool-btn-group">
-                        <button class="tool-btn" onclick="adjustFontSize(-1)" title="Schrift verkleinern">A−</button>
-                        <span id="fontSizeDisplay" style="font-size: 11px; padding: 0 4px; font-weight: 700; min-width: 24px; text-align: center;">16.5px</span>
-                        <button class="tool-btn" onclick="adjustFontSize(1)" title="Schrift vergrößern">A+</button>
-                    </div>
-
-                    <!-- Line Spacing Toggle -->
-                    <button class="tool-btn" id="btnLineSpacing" onclick="toggleLineSpacing()" title="Zeilenabstand umschalten (Komfort 1.84 / Kompakt 1.62)">↕️ Abstand</button>
-
-                    <!-- Reading Measure Width Toggle -->
-                    <button class="tool-btn" id="btnReadingWidth" onclick="toggleReadingWidth()" title="Lesebreite umschalten (Fokus 820px / 100% Vollbreite)">↔️ Breite</button>
-
-                    <!-- Clean & Reflow Button -->
-                    <button class="tool-btn" onclick="reflowCurrentDocumentText()" title="Text neu glätten, Absätze formatieren & Wörter trennen" style="color: var(--primary);">✨ Glätten</button>
-
-                    <!-- Original PDF Side Preview Toggle -->
+                <div class="reading-tools-group" style="position: relative;">
+                    <button class="tool-btn" id="btnTypoPopover" onclick="toggleTypoPopover(event)" title="Schriftart, Größe, Breite & Text-Glättung">Aa</button>
                     <button class="tool-btn" onclick="togglePdfSidePreview()" title="Gerenderte Original-PDF-Seite ein-/ausblenden">📄 PDF-Scan</button>
+
+                    <!-- Clean Aa Typography Popover -->
+                    <div class="typo-popover" id="typoPopover" onclick="event.stopPropagation()">
+                        <div class="typo-row">
+                            <span class="typo-label">Schrift</span>
+                            <div class="tool-btn-group">
+                                <button class="tool-btn active" id="btnFontSerif" onclick="setReadingFont('serif')">Serif</button>
+                                <button class="tool-btn" id="btnFontSans" onclick="setReadingFont('sans')">Sans</button>
+                            </div>
+                        </div>
+                        <div class="typo-row">
+                            <span class="typo-label">Größe</span>
+                            <div class="tool-btn-group">
+                                <button class="tool-btn" onclick="adjustFontSize(-1)">A−</button>
+                                <span id="fontSizeDisplay" style="font-size: 11px; padding: 0 6px; font-weight: 700;">16.5px</span>
+                                <button class="tool-btn" onclick="adjustFontSize(1)">A+</button>
+                            </div>
+                        </div>
+                        <div class="typo-row">
+                            <span class="typo-label">Layout</span>
+                            <div style="display:flex; gap:4px;">
+                                <button class="tool-btn" id="btnLineSpacing" onclick="toggleLineSpacing()">↕️ Abstand</button>
+                                <button class="tool-btn" id="btnReadingWidth" onclick="toggleReadingWidth()">↔️ Breite</button>
+                            </div>
+                        </div>
+                        <div class="typo-row" style="border-top:1px solid var(--border-color); padding-top:8px; margin-top:4px;">
+                            <button class="btn-outline" onclick="reflowCurrentDocumentText(); toggleTypoPopover();" style="width:100%; font-size:11.5px;">✨ OCR-Text glätten &amp; Absätze neu umbrechen</button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -249,28 +276,35 @@
         <div class="pane-sidebar" id="paneSidebar">
             <div class="sidebar-tabs">
                 <div class="tab-btn active" id="tabBtnTable" onclick="switchSidebarTab('table')">
-                    📊 Tabelle (<span id="rowCountDisplay">0</span>)
+                    <span>📊 Tabelle</span>
+                    <span class="tab-count-pill" id="rowCountDisplay">0</span>
                 </div>
-                <div class="tab-btn" id="tabBtnMap" onclick="switchSidebarTab('map')" style="color: #059669;">
-                    🗺️ GIS-Karte (<span id="mapPointCountDisplay">0</span>)
+                <div class="tab-btn" id="tabBtnMap" onclick="switchSidebarTab('map')">
+                    <span>🗺️ GIS-Karte</span>
+                    <span class="tab-count-pill" id="mapPointCountDisplay">0</span>
                 </div>
-                <div class="tab-btn" id="tabBtnCandidates" onclick="switchSidebarTab('candidates')" style="color:#7e22ce;">
-                    🟣 Neue Begriffe (<span id="candidateCountDisplay">0</span>)
-                </div>
-                <div class="tab-btn" id="tabBtnVocab" onclick="switchSidebarTab('vocab')">
-                    📚 SKOS-Vokabular
+                <div class="tab-btn" id="tabBtnCandidates" onclick="switchSidebarTab('candidates')">
+                    <span>🏷️ SKOS-Export</span>
+                    <span class="tab-count-pill" id="candidateCountDisplay">0</span>
                 </div>
             </div>
 
             <!-- Tab 1: Extraction Table (Matching Pipeline CSV Exactly) -->
             <div class="tab-content active" id="tabContentTable">
                 <div class="table-toolbar">
-                    <input type="text" class="search-box-input" id="tableSearchInput" placeholder="🔍 Tabelle durchsuchen (Ort, Fund, Befund, Datierung)..." oninput="filterTableRows(this.value)">
-                    <button class="btn-outline" id="btnReviewMode" onclick="toggleReviewMode()" style="font-size: 11px; white-space: nowrap;" title="Tastatur-Review aktivieren: J (weiter), K (zurück), V (geprüft)">🔍 Review-Modus</button>
-                    <button class="btn-success" id="btnAddMeasureRow" onclick="openNewMeasureModal()" style="font-size: 11.5px; white-space: nowrap;">➕ Maßnahme hinzufügen</button>
+                    <input type="text" class="search-box-input" id="tableSearchInput" placeholder="🔍 Suchen (Ort, Fund, Befund, Datierung)..." oninput="filterTableRows(this.value)">
+                    <div class="tool-btn-group" title="Darstellung umschalten: Moderne Fundstellen-Karten oder klassische Tabelle">
+                        <button class="tool-btn active" id="btnViewCards" onclick="setTableDisplayMode('cards')">🃏 Karten</button>
+                        <button class="tool-btn" id="btnViewTable" onclick="setTableDisplayMode('table')">📊 Tabelle</button>
+                    </div>
+                    <button class="btn-outline" id="btnReviewMode" onclick="toggleReviewMode()" style="font-size: 11px; white-space: nowrap;" title="Tastatur-Review aktivieren: J (weiter), K (zurück), V (geprüft)">🔍 Review</button>
+                    <button class="btn-outline" id="btnAddMeasureRow" onclick="openNewMeasureModal()" style="font-size: 11px; white-space: nowrap;">➕ Neu</button>
                 </div>
 
-                <div class="table-container">
+                <!-- Modern Archaeological Site Cards View (Default) -->
+                <div class="site-cards-wrapper" id="siteCardsContainer"></div>
+
+                <div class="table-container" id="classicTableWrapper" style="display: none;">
                     <table class="pipeline-table" id="pipelineTable">
                         <thead>
                             <tr>
@@ -292,30 +326,29 @@
 
             <!-- Tab 4: 4-Tier Archaeological GIS Map Verification & QGIS Integration -->
             <div class="tab-content" id="tabContentMap" style="padding: 0; gap: 0; height: 100%; overflow: hidden;">
-                <div class="map-toolbar" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--bg-card-subtle); border-bottom: 1px solid var(--border-color); gap: 6px; flex-wrap: wrap;">
-                    <div style="display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; flex-wrap: wrap;">
-                        <span>🗺️ GIS:</span>
-                        <span class="badge-tag" style="background:#dbeafe; color:#1e40af; font-size:10.5px;" id="tier0BadgeCount" title="Exakte Text-Koordinaten (Gauß-Krüger / TK25)">🔵 0 GK/TK</span>
-                        <span class="badge-tag" style="background:#dcfce7; color:#166534; font-size:10.5px;" id="tier1BadgeCount" title="Auto-verifiziert aus Gazetteer (Rheinland / CVA Pleiades)">🟢 0 Gazetteer</span>
-                        <span class="badge-tag" style="background:#fef9c3; color:#854d0e; font-size:10.5px;" id="tier2BadgeCount" title="Nominatim / GeoNames Treffer (regional begrenzt)">🟡 0 Online</span>
-                        <span class="badge-tag" style="background:#ffedd5; color:#c2410c; font-size:10.5px;" id="tier3BadgeCount" title="Gemini KI / Flurnamen (drag-and-drop)">🟠 0 KI/Flur</span>
+                <div class="map-toolbar">
+                    <div class="map-tier-badges">
+                        <span class="tier-pill tier-pill-0" id="tier0BadgeCount" title="Exakte Text-Koordinaten (Gauß-Krüger / TK25)">🔵 0 GK/TK</span>
+                        <span class="tier-pill tier-pill-1" id="tier1BadgeCount" title="Auto-verifiziert aus Gazetteer (Rheinland / CVA Pleiades)">🟢 0 Gazetteer</span>
+                        <span class="tier-pill tier-pill-2" id="tier2BadgeCount" title="Nominatim / GeoNames Treffer (regional begrenzt)">🟡 0 Online</span>
+                        <span class="tier-pill tier-pill-3" id="tier3BadgeCount" title="Gemini KI / Flurnamen (drag-and-drop)">🟠 0 KI/Flur</span>
                     </div>
                     <div style="display: flex; gap: 5px; flex-wrap: wrap;">
                         <button type="button" class="btn-outline" id="btnBatchGeoref" onclick="runBatchGeoreferencing()" style="font-size: 11px; padding: 3px 8px;" title="Alle unverorteten Zeilen automatisch georeferenzieren (GK/TK25 → Gazetteer → Nominatim)">⚡ Auto-Georef</button>
-                        <button type="button" class="btn-outline" onclick="georeferenceActiveWithGemini()" style="font-size: 11px; padding: 3px 8px; border-color: #ea580c; color: #c2410c;" title="Aktive Maßnahme / Flurname per Gemini KI schätzen (Tier 3)">🤖 KI-Flur</button>
+                        <button type="button" class="btn-soft-amber" onclick="georeferenceActiveWithGemini()" style="font-size: 11px; padding: 3px 8px;" title="Aktive Maßnahme / Flurname per Gemini KI schätzen (Tier 3)">🤖 KI-Flur</button>
                         <button type="button" class="btn-outline" onclick="centerMapOnRhineland()" style="font-size: 11px; padding: 3px 8px;" title="Auf alle Fundstellen zoomen">🔍 Übersicht</button>
-                        <button type="button" class="btn-primary" onclick="exportQgisGeoJSON()" style="font-size: 11px; padding: 3px 10px; background: #059669; border-color: #047857; font-weight: 700;" title="GeoJSON Layer inkl. Unsicherheitsradius & ETRS89 herunterladen">📥 QGIS Export</button>
+                        <button type="button" class="btn-success" onclick="exportQgisGeoJSON()" style="font-size: 11px; padding: 3px 10px;" title="GeoJSON Layer inkl. Unsicherheitsradius & ETRS89 herunterladen">📥 QGIS Export</button>
                     </div>
                 </div>
                 <!-- Notice Banner for Manual Mode without measures -->
-                <div id="mapManualEmptyNotice" style="display: none; padding: 6px 12px; background: #eff6ff; border-bottom: 1px solid #bfdbfe; font-size: 11.5px; color: #1e40af; align-items: center; justify-content: space-between; gap: 8px;">
+                <div id="mapManualEmptyNotice" style="display: none; padding: 6px 14px; background: var(--primary-light); border-bottom: 1px solid var(--border-color); font-size: 11.5px; color: var(--primary); align-items: center; justify-content: space-between; gap: 8px;">
                     <span id="mapManualEmptyNoticeText">✍️ <strong>Hand-Annotation:</strong> Zeige Pipeline-Fundstellen als Orientierungshilfe.</span>
-                    <button type="button" class="btn-primary" onclick="setAnnotationMode('pipeline')" style="font-size: 10.5px; padding: 2px 8px; background: #2563eb; white-space: nowrap;">🤖 Zur Pipeline-Vorschau</button>
+                    <button type="button" class="btn-primary" onclick="setAnnotationMode('pipeline')" style="font-size: 10.5px; padding: 2px 9px; white-space: nowrap;">🤖 Zur Pipeline-Vorschau</button>
                 </div>
-                <div style="display: flex; gap: 6px; padding: 6px 12px; background: var(--bg-card); border-bottom: 1px solid var(--border-color); align-items: center; flex-wrap: wrap;">
-                    <input type="text" class="search-box-input" id="mapSearchInput" placeholder="🔍 Ort / Flurname / TK 5106 suchen..." onkeydown="if(event.key==='Enter') searchLocationNominatim(this.value)" style="margin: 0; font-size: 12px; padding: 4px 8px; flex: 1; min-width: 150px;">
+                <div class="map-controls-bar">
+                    <input type="text" class="search-box-input" id="mapSearchInput" placeholder="🔍 Ort / Flurname / TK 5106 suchen..." onkeydown="if(event.key==='Enter') searchLocationNominatim(this.value)" style="margin: 0; font-size: 12px; padding: 4px 9px; flex: 1; min-width: 150px;">
                     <button type="button" class="btn-outline" onclick="searchLocationNominatim(document.getElementById('mapSearchInput').value)" style="font-size: 11px; padding: 4px 8px; white-space: nowrap;">Suchen</button>
-                    <select id="mapEpochFilter" onchange="renderGisMarkers()" style="font-size: 11px; padding: 4px 6px; border: 1px solid var(--border-color); border-radius: 5px; background: var(--bg-card); color: var(--text-main); max-width: 155px;" title="Nach Epoche (BJB) oder Gattung (CVA) filtern">
+                    <select id="mapEpochFilter" onchange="renderGisMarkers()" style="font-size: 11px; padding: 4px 7px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-card); color: var(--text-main); max-width: 155px;" title="Nach Epoche (BJB) oder Gattung (CVA) filtern">
                         <option value="all">Alle Epochen / Gattungen</option>
                     </select>
                     <label style="display:inline-flex; align-items:center; gap:3px; font-size:11px; color:var(--text-muted); cursor:pointer; white-space:nowrap;" title="Unsicherheitsradien (Präzision) anzeigen">
@@ -324,34 +357,38 @@
                     <label style="display:inline-flex; align-items:center; gap:3px; font-size:11px; color:var(--text-muted); cursor:pointer; white-space:nowrap;" title="Pipeline-Fundstellen auf der Karte anzeigen">
                         <input type="checkbox" id="chkShowPipelineRef" checked onchange="renderGisMarkers()"> Pipeline
                     </label>
+                    <label style="display:inline-flex; align-items:center; gap:3px; font-size:11px; color:var(--text-muted); cursor:pointer; white-space:nowrap;" title="Karte fliegt beim Scrollen im Text automatisch zum sichtbaren Ort">
+                        <input type="checkbox" id="chkMapAutoFly" checked> 🧭 Auto-Fly
+                    </label>
                     <button type="button" class="btn-outline" onclick="document.getElementById('customOverlayInput').click()" style="font-size: 11px; padding: 3px 7px; white-space: nowrap;" title="Eigene GeoJSON- oder KML-Datei auf die Karte legen (auch per Drag&Drop)">➕ Overlay</button>
                     <input type="file" id="customOverlayInput" accept=".geojson,.json,.kml" style="display:none" onchange="handleCustomOverlayUpload(event)">
                 </div>
                 <!-- Chronology Timeline Slider -->
-                <div style="display: flex; gap: 8px; padding: 5px 12px; background: var(--bg-card-subtle); border-bottom: 1px solid var(--border-color); align-items: center; font-size: 11px; flex-wrap: wrap;">
-                    <label style="display:inline-flex; align-items:center; gap:4px; font-weight:600; cursor:pointer; white-space:nowrap;">
+                <div class="map-timeline-bar">
+                    <label style="display:inline-flex; align-items:center; gap:4px; font-weight:600; cursor:pointer; white-space:nowrap; color:var(--text-muted);">
                         <input type="checkbox" id="chkTimelineActive" onchange="onTimelineSliderChange()"> ⏳ Zeitstrahl:
                     </label>
-                    <input type="range" id="timelineMinYear" min="-1200" max="1900" step="25" value="-1000" oninput="onTimelineSliderChange()" style="flex:1; min-width:80px; accent-color:#0284c7;">
-                    <input type="range" id="timelineMaxYear" min="-1200" max="1900" step="25" value="1800" oninput="onTimelineSliderChange()" style="flex:1; min-width:80px; accent-color:#059669;">
-                    <span id="timelineRangeLabel" style="font-family: monospace; font-weight: 700; min-width: 145px; text-align: right; color: var(--primary);">1000 v. Chr. – 1800 n. Chr.</span>
+                    <input type="range" id="timelineMinYear" min="-1200" max="1900" step="25" value="-1000" oninput="onTimelineSliderChange()" style="flex:1; min-width:80px; accent-color:var(--primary);">
+                    <input type="range" id="timelineMaxYear" min="-1200" max="1900" step="25" value="1800" oninput="onTimelineSliderChange()" style="flex:1; min-width:80px; accent-color:var(--success);">
+                    <span id="timelineRangeLabel" style="font-family: 'JetBrains Mono', monospace; font-weight: 600; min-width: 145px; text-align: right; color: var(--primary);">1000 v. Chr. – 1800 n. Chr.</span>
                 </div>
                 <div id="leafletMapContainer" style="flex: 1; min-height: 250px; width: 100%; z-index: 10;"></div>
-                <div style="padding: 6px 12px; font-size: 11px; color: var(--text-muted); background: var(--bg-card-subtle); border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
-                    <span>📍 <em>Pinpoint:</em> Marker ziehen zum Präzisieren • Layer oben rechts: <strong>NRW LiDAR (DGM)</strong> & <strong>Hist. Karte</strong>.</span>
-                    <span id="mapSelectedCoordsDisplay" style="font-family: monospace; font-size: 10.5px;"></span>
+                <div class="map-footer-bar">
+                    <span>📍 <em>Pinpoint:</em> Marker ziehen zum Präzisieren • Layer oben rechts: <strong>NRW LiDAR (DGM)</strong></span>
+                    <span id="mapSelectedCoordsDisplay" style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px;"></span>
                 </div>
             </div>
 
-            <!-- Tab 3: Non-SKOS Candidates Table -->
+            <!-- Tab 3: SKOS Export List (1-Click Word/Place Collector -> .ttl for HECTOR SKOS Editor) -->
             <div class="tab-content" id="tabContentCandidates">
                 <div class="table-toolbar" style="justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-                    <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">
-                        🟣 Begriffe ohne SKOS-Entsprechung (Vokabular-Erweiterung)
+                    <div style="font-size: 12px; color: var(--text-muted); font-weight: 500;">
+                        🏷️ <strong>SKOS-Sammlung</strong> — Klick auf Ort/Begriff im Text fügt hinzu → Import in HECTOR SKOS Editor
                     </div>
                     <div style="display: flex; gap: 6px;">
-                        <button class="btn-primary" onclick="exportNonSkosCandidatesCSV()" style="font-size: 11px; padding: 4px 8px; background:#7e22ce; border-color:#6b21a8;">📥 Liste CSV Export</button>
-                        <button onclick="copyNonSkosCandidatesTSV()" style="font-size: 11px; padding: 4px 8px;">📋 TSV Kopieren</button>
+                        <button class="btn-purple" onclick="exportCandidatesAsSkosTTL()" style="font-size: 11.5px; padding: 5px 11px;">📥 Als SKOS (.ttl) exportieren</button>
+                        <button class="btn-outline" onclick="exportNonSkosCandidatesCSV()" style="font-size: 11px; padding: 4px 8px;">CSV</button>
+                        <button class="btn-outline" onclick="copyNonSkosCandidatesTSV()" style="font-size: 11px; padding: 4px 8px;">📋 TSV</button>
                     </div>
                 </div>
 
@@ -735,7 +772,7 @@
                                 🤖 KI-Extraktion starten
                             </div>
                             <div style="font-size: 11px; color: var(--text-muted); margin-left: 20px; margin-top: 4px;">
-                                Extrahiert Maßnahmen, Befunde, Funde & Datierungen mit <strong id="pdfActiveModelNameDisplay">Gemini 2.5 Flash</strong> direkt in die Tabelle.
+                                Extrahiert Maßnahmen, Befunde, Funde & Datierungen mit <strong id="pdfActiveModelNameDisplay">Gemini 3.5 Flash</strong> direkt in die Tabelle.
                             </div>
                         </div>
                     </div>
@@ -776,7 +813,7 @@
                             <span class="badge-tag" id="geminiKeyStatusBadge" style="font-size: 10px;">Geprüft</span>
                         </div>
                         <div style="font-size: 11px; color: var(--text-muted); margin-left: 20px; margin-top: 3px;">
-                            Sehr schnell, Standard mit Gemini 2.5 Flash.
+                            Sehr schnell, Standard mit Gemini 3.5 Flash.
                         </div>
                     </div>
 
@@ -802,9 +839,10 @@
                     <div class="form-group" style="margin-bottom: 8px;">
                         <label style="font-size: 11.5px; font-weight: 600;">Modell:</label>
                         <select class="form-input" id="selGeminiModel">
-                            <option value="gemini-2.5-flash">gemini-2.5-flash (Standard - Schnell & bewährt)</option>
+                            <option value="gemini-3.5-flash">gemini-3.5-flash (Standard - Schnell & aktuell)</option>
+                            <option value="gemini-3.8-flash">gemini-3.8-flash (Neuestes Flash-Modell)</option>
+                            <option value="gemini-2.5-flash">gemini-2.5-flash (Bewährt & stabil)</option>
                             <option value="gemini-2.5-pro">gemini-2.5-pro (Starkes Reasoning für schwierige Altberichte)</option>
-                            <option value="gemini-2.0-flash">gemini-2.0-flash (Fallback)</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -908,6 +946,90 @@
         </div>
     </div>
 
+    <!-- Modal: Command Palette (Strg+K / Cmd+K) -->
+    <div class="cmd-palette-backdrop" id="commandPaletteModal" onclick="if(event.target===this) closeCommandPalette()">
+        <div class="cmd-palette-box">
+            <div class="cmd-palette-head">
+                <span style="opacity:0.55;">⌘</span>
+                <input type="text" id="cmdPaletteInput" class="cmd-palette-input" placeholder="Befehl, Dokument, Profil oder Ort suchen..." oninput="renderCommandPaletteList(this.value)" onkeydown="handleCommandPaletteKey(event)">
+                <kbd class="cmd-kbd">ESC</kbd>
+            </div>
+            <div class="cmd-palette-list" id="cmdPaletteList"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Interactive Archaeological Measure Knowledge Graph -->
+    <div class="modal-backdrop" id="measureGraphModal" onclick="if(event.target===this) closeMeasureGraphModal()">
+        <div class="modal-card" style="width: 980px; max-width: 96vw; max-height: 92vh; display: flex; flex-direction: column;">
+            <div class="modal-header">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <h3 id="mgModalTitle">🕸️ Kontext-Graph</h3>
+                    <span id="mgSourceBadge" class="tag" style="font-size:10.5px;">Basis-Graph</span>
+                    <select id="mgComplexFilter" class="select-compact" style="display:none; font-size:11.5px; padding:3px 8px;" onchange="onMeasureGraphComplexFilterChange(this.value)"></select>
+                </div>
+                <button class="btn-icon" onclick="closeMeasureGraphModal()">✕</button>
+            </div>
+            <div class="modal-body" style="overflow-y: auto; display: flex; flex-direction: column; gap: 12px;">
+                <div style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: 9px; padding: 10px 14px; font-size: 13px; line-height: 1.5;">
+                    <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-subtle); font-weight: 700; margin-bottom: 3px;">Archäologische Synthese</div>
+                    <div id="mgSummaryText" style="color: var(--text-main); font-weight: 500;"></div>
+                </div>
+                <div id="mgSvgContainer" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; overflow-x: auto; padding: 8px;"></div>
+                <div id="mgNodeDetailBar" style="background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 12px; font-size: 12px;"></div>
+                <details open style="border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 12px;">
+                    <summary style="cursor:pointer; font-size:12px; font-weight:700; color:var(--text-muted);">🔗 Extrahierte Relationen (Befund ↔ Fund ↔ Datierung)</summary>
+                    <div id="mgRelationsList" style="margin-top:8px; display:flex; flex-direction:column; gap:5px;"></div>
+                </details>
+            </div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <button type="button" class="btn-outline" onclick="exportActiveMeasureGraphJson()">📥 Graph JSON</button>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn-primary" id="btnEnrichGraphAi" onclick="enrichActiveMeasureGraphWithGemini()">🧠 Mit Gemini 3.5 vertiefen</button>
+                    <button type="button" class="btn-outline" onclick="closeMeasureGraphModal()">Schließen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Interactive CVA Plate Vision Viewer & Bounding-Box Annotator -->
+    <div class="modal-backdrop" id="cvaPlateModal" onclick="if(event.target===this) closeCvaPlateModal()">
+        <div class="modal-card" style="width: 1120px; max-width: 96vw; max-height: 93vh; display: flex; flex-direction: column;">
+            <div class="modal-header">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <h3 id="cvaPlateTitle">🖼️ CVA Tafel-Analyse</h3>
+                    <span id="cvaPlateModelBadge" class="tag" style="font-size:10.5px;">Gemini Vision</span>
+                    <select id="cvaPlateSelector" class="select-compact" style="font-size:11.5px; padding:3px 8px;" onchange="switchCvaPlate(this.value)"></select>
+                    <select id="cvaPlateNrFilter" class="select-compact" style="font-size:11.5px; padding:3px 8px;" onchange="setCvaPlateNrFilter(this.value)"></select>
+                </div>
+                <button class="btn-icon" onclick="closeCvaPlateModal()">✕</button>
+            </div>
+            <div class="modal-body" style="display:grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.95fr); gap:14px; overflow:hidden; flex:1; min-height:0;">
+                <div style="overflow-y:auto; padding-right:4px;">
+                    <div id="cvaPlateStage" style="background:var(--bg-card-subtle); border:1px solid var(--border-color); border-radius:10px; padding:8px;"></div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:10px; overflow-y:auto; padding-right:4px;">
+                    <div style="background:var(--bg-card-subtle); border:1px solid var(--border-color); border-radius:8px; padding:9px 11px; font-size:12px; line-height:1.45;">
+                        <div style="font-size:10px; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-subtle); font-weight:700; margin-bottom:3px;">Tafel-Synthese</div>
+                        <div id="cvaPlateSummary" style="color:var(--text-main);"></div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:11.5px; padding:6px 8px; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-card);">
+                        <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; font-weight:600; color:#0f766e;"><input type="checkbox" checked onchange="toggleCvaPlateLayer('form', this.checked)"> 🏺 Formen</label>
+                        <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; font-weight:600; color:#be123c;"><input type="checkbox" checked onchange="toggleCvaPlateLayer('figur', this.checked)"> 🦅 Figuren</label>
+                        <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; font-weight:600; color:#d97706;"><input type="checkbox" checked onchange="toggleCvaPlateLayer('motiv', this.checked)"> 🌀 Motive</label>
+                    </div>
+                    <div id="cvaPlateDetList" style="display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+            </div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn-outline" id="btnCvaDrawBox" onclick="toggleCvaDrawMode()">✏️ Box zeichnen</button>
+                    <button type="button" class="btn-outline" onclick="exportActiveCvaPlateJson()">📥 Annotationen JSON</button>
+                </div>
+                <button type="button" class="btn-outline" onclick="closeCvaPlateModal()">Schließen</button>
+            </div>
+        </div>
+    </div>
+
     <script>
 // __INLINE_JS:js/state_and_skos.js__
 // __INLINE_JS:js/llm.js__
@@ -917,6 +1039,8 @@
 // __INLINE_JS:js/import_export.js__
 // __INLINE_JS:js/gis_map.js__
 // __INLINE_JS:js/workbench_pro.js__
+// __INLINE_JS:js/measure_graph.js__
+// __INLINE_JS:js/cva_plates.js__
     </script>
 </body>
 </html>

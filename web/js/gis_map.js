@@ -292,7 +292,7 @@
                     attribution: '© Esri, Maxar, Earthstar Geographics'
                 });
 
-                // Official Geobasis NRW WMS Layers (free, no key, ideal for Rhineland archaeology!)
+                // Official Geobasis NRW LiDAR WMS Layer (free, no key)
                 const baseNrwLidar = L.tileLayer.wms('https://www.wms.nrw.de/geobasis/wms_nw_dgm-schummerung', {
                     layers: 'nw_dgm-schummerung_pan',
                     format: 'image/png',
@@ -301,20 +301,11 @@
                     attribution: '© Geobasis NRW (DGM1 Schummerung / LiDAR)'
                 });
 
-                const baseNrwHist = L.tileLayer.wms('https://www.wms.nrw.de/geobasis/wms_nw_hist_tk25', {
-                    layers: 'nw_hist_tk25_neuaufnahme',
-                    format: 'image/png',
-                    transparent: false,
-                    maxZoom: 18,
-                    attribution: '© Geobasis NRW (Preuß. Neuaufnahme TK25)'
-                });
-
                 baseTopo.addTo(leafletMapInstance);
 
                 const baseMaps = {
                     "🗺️ Topo-Karte (Relief)": baseTopo,
                     "⛰️ NRW LiDAR (DGM Schummerung)": baseNrwLidar,
-                    "📜 Historische Karte NRW (TK25)": baseNrwHist,
                     "🇩🇪 OSM Deutschland": baseOsmDe,
                     "🛰️ Satellit (Luftbild)": baseSatellite
                 };
@@ -612,6 +603,7 @@
                                 ${row.datierung && (Array.isArray(row.datierung) ? row.datierung.length : row.datierung !== '-') ? `<div><strong>${isCvaDoc ? 'Stilstufe' : 'Datierung'}:</strong> ${Array.isArray(row.datierung) ? row.datierung.map(d=>`<span style="background:#fef9c3; color:#854d0e; padding:0 4px; border-radius:3px;">${escapeHtml(d)}</span>`).join(' ') : escapeHtml(row.datierung)}</div>` : ''}
                                 ${row.befunde && (Array.isArray(row.befunde) ? row.befunde.length : row.befunde !== '-') ? `<div style="margin-top:2px;"><strong>${isCvaDoc ? 'Maße' : 'Befund'}:</strong> ${Array.isArray(row.befunde) ? row.befunde.map(b=>`<span style="background:#fee2e2; color:#991b1b; padding:0 4px; border-radius:3px;">${escapeHtml(b)}</span>`).join(' ') : escapeHtml(row.befunde)}</div>` : ''}
                                 ${row.funde && (Array.isArray(row.funde) ? row.funde.length : row.funde !== '-') ? `<div style="margin-top:2px;"><strong>${isCvaDoc ? 'Gefäßform' : 'Fund'}:</strong> ${Array.isArray(row.funde) ? row.funde.map(f=>`<span style="background:#dcfce7; color:#166534; padding:0 4px; border-radius:3px;">${escapeHtml(f)}</span>`).join(' ') : escapeHtml(row.funde)}</div>` : ''}
+                                ${Array.isArray(row.phase_summary) && row.phase_summary.length ? `<div style="margin-top:4px; padding-top:4px; border-top:1px dashed #e2e8f0; font-size:10.5px;"><strong>Belegungsphasen (${row.subcomplexes ? row.subcomplexes.length : ''} Komplexe):</strong><br>${row.phase_summary.map(p => `${escapeHtml(p.phase)}: <strong>${p.count}×</strong>`).join(' · ')}</div>` : ''}
                             </div>
                             <div style="margin-top:8px; display:flex; gap:6px; border-top:1px solid #e2e8f0; padding-top:6px;">
                                 ${isRef && isManual ? `
@@ -654,6 +646,37 @@
                 const el = document.getElementById(rowId);
                 if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }, 100);
+        }
+
+        function jumpToRowOnMap(rowId) {
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            if (!docData) return;
+            const activeRows = (currentAnnotationMode === 'manual' && (docData.manual_table_rows || []).length > 0)
+                ? docData.manual_table_rows : (docData.table_rows || []);
+            const row = activeRows.find(r => r.id === rowId);
+            if (!row) return;
+            currentActiveRowId = rowId;
+            switchSidebarTab('map');
+            setTimeout(() => {
+                renderGisMarkers();
+                if (row.lat && row.lon && leafletMapInstance) {
+                    leafletMapInstance.setView([parseFloat(row.lat), parseFloat(row.lon)], 14);
+                    if (leafletMarkersLayer && typeof leafletMarkersLayer.eachLayer === 'function') {
+                        leafletMarkersLayer.eachLayer(layer => {
+                            if (layer.rowRef && layer.rowRef.id === rowId && typeof layer.openPopup === 'function') {
+                                layer.openPopup();
+                            }
+                        });
+                    }
+                } else {
+                    const searchInput = document.getElementById('mapSearchInput');
+                    if (searchInput && row.ort && row.ort !== '-') {
+                        searchInput.value = row.ort;
+                        searchInput.focus();
+                    }
+                    showToast(`🔍 «${row.ort || 'Ort'}» noch nicht verortet – klicke «Suchen» oder «🤖 KI-Flur».`, 'info');
+                }
+            }, 150);
         }
 
         function focusTextFromMap(rowId) {
@@ -957,6 +980,7 @@ Antworte NUR als JSON: {"lat": 50.90, "lon": 6.45, "uncertainty_m": 1200, "reaso
                             ort: row.ort || "",
                             kreis: row.kreis || "",
                             massnahme: row.massnahme || "",
+                            massnahme_art: row.massnahme_art || "",
                             page: row.page || "",
                             tier: tierDesc,
                             tier_num: tierNum,

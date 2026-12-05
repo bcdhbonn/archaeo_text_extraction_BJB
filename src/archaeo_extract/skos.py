@@ -28,6 +28,11 @@ SKOS_CATEGORY_ROOTS: dict[str, str] = {
 NUMISMATIC_STOPWORDS: set[str] = {
     "au", "ar", "s", "dp", "fol", "an", "d", "av", "rv", "ric", "ric²", "ric3", "ric4", "ric5",
     "av.", "rv.", "g", "mm", "ca", "v.", "chr.", "rom", "typ", "var", "nr.", "nr",
+    "fund", "funde", "befund", "befunde", "datierung",
+}
+
+NON_ARCHAEO_BEFUNDE: set[str] = {
+    "baugrube", "kabelgraben", "leitungsgraben", "ausschachtungsgrube", "baustelle", "acker", "begehung",
 }
 
 INVALID_ORTS: set[str] = {
@@ -39,6 +44,11 @@ INVALID_ORTS: set[str] = {
 EPOCH_ADJECTIVE_MAP: dict[str, str] = {
     "hallstattzeitlich": "Hallstattzeit",
     "latènezeitlich": "Latènezeit",
+    "latenezeitlich": "Latènezeit",
+    "spätlatènezeitlich": "Spätlatènezeit",
+    "spätlatenezeitlich": "Spätlatènezeit",
+    "frühlatènezeitlich": "Frühlatènezeit",
+    "frühlatenezeitlich": "Frühlatènezeit",
     "merowingerzeitlich": "Merowingerzeit",
     "karolingerzeitlich": "Karolingerzeit",
     "völkerwanderungszeitlich": "Völkerwanderungszeit",
@@ -151,42 +161,58 @@ GLOBAL_CONCEPT_PATTERNS: list[tuple[str, str, str]] = [
     (r"Fundamentplatte|Fundament", "befund", "Fundament (SKOS)"),
     (r"Materialentnahmegrube|Materialentnahmest\.|Materialentnahme", "befund", "Materialentnahmegrube (SKOS)"),
     (r"Grubenhaus", "befund", "Grubenhaus (SKOS)"),
-    (r"Pfostengruben(?:verfüllungen)?|Pfostengrube", "befund", "Pfostengrube (SKOS)"),
-    (r"Pfostenbau", "befund", "Pfostenbau (SKOS)"),
+    (r"Bodenverfärbung(?:en)?|Verfärbung(?:en)?", "befund", "Bodenverfärbung (SKOS)"),
+    (r"Kulturschicht(?:en)?|Brandschicht(?:en)?|Fundschicht(?:en)?|Planierschicht(?:en)?|Laufhorizont(?:e)?", "befund", "Kulturschicht (SKOS)"),
+    (r"Pflasterung(?:en)?|Kiesstickung(?:en)?|Stickung(?:en)?|Steinsetzung(?:en)?|Quarzitbelag|Belag", "befund", "Pflaster (SKOS)"),
+    (r"Mauerwerk|Mauerrest(?:e)?|Mauerzug|Mauer(?:n)?", "befund", "Mauer (SKOS)"),
+    (r"Pfostenlöcher|Pfostenloch|Pfostengruben(?:verfüllungen)?|Pfostengrube", "befund", "Pfostengrube (SKOS)"),
+    (r"Pfostenbau(?:ten)?", "befund", "Pfostenbau (SKOS)"),
     (r"Kleinere\s+Gruben|Siedlungsgrube|Gruben(?:verfüllungen)?|Grube", "befund", "Grube (SKOS)"),
-    (r"Brandgrab", "befund", "Brandgrab (SKOS)"),
+    (r"Brandgräberfeld(?:es|s)?|Brandgräber|Brandgrab|Einzelgräber|Einzelgrab|Gräberfeld(?:es|s)?|Grab\s+\d+", "befund", "Brandgrab (SKOS)"),
     (r"Bestattungsplatz(?:es|en|e|s)?", "befund", "Gräberfeld (SKOS)"),
     (r"Siedlungsbefund|Siedlungsplatz|Siedlung(?:sreste)?|Streugehöften|Gehöft", "befund", "Siedlung (SKOS)"),
     (r"Villa rustica", "befund", "Villa rustica (SKOS)"),
     (r"Brunnenu\.|Brunnen", "befund", "Brunnen (SKOS)"),
     (r"Latrinenbefunden?|Latrine", "befund", "Latrine (SKOS)"),
-    (r"Lagervorstadt|Vorstadt", "befund", "Vorstadt (SKOS)"),
+    (r"Kleinfestung|Befestigung(?:sanlage)?|Handelsstation|Kastell|Lagervorstadt|Vorstadt", "befund", "Befestigung (SKOS)"),
     (r"Töpferei", "befund", "Töpferei (SKOS)"),
     (r"Vicus", "befund", "Vicus (SKOS)"),
     (r"Retentura|Legionslager", "befund", "Legionslager (SKOS)"),
     (r"Aquädukt", "befund", "Aquädukt (SKOS)"),
     (r"Befundstreuung", "befund", "Befundstreuung (SKOS)"),
-    (r"röm\.\s+Straße|Straße|Via\s+Belgica", "befund", "Straße (SKOS)"),
+    (r"röm\.\s+Straße|Straße|Via\s+Belgica|Fernstraße|Steinstraße", "befund", "Straße (SKOS)"),
     (r"Erdkeller", "befund", "Erdkeller (SKOS)"),
-    (r"Pfosten", "befund", "Pfosten (SKOS)"),
+    (r"Holzpfosten|Pfosten(?:stellungen|setzungen)?", "befund", "Pfosten (SKOS)"),
     (r"Speicher", "befund", "Speicher (SKOS)"),
-    (r"Brennöfen|Brennofen|Ofen", "befund", "Brennofen (SKOS)"),
-    (r"Werkhütten|Hütte", "befund", "Werkstatt (SKOS)"),
+    (r"Feldbrandofen|Brennöfen|Brennofen|Töpferofen|Ofen", "befund", "Brennofen (SKOS)"),
+    (r"Werkhütten", "befund", "Werkstatt (SKOS)"),
     (r"Werkplätze|Werkplatz", "befund", "Werkplatz (SKOS)"),
-    (r"Gräben|Graben", "befund", "Graben (SKOS)"),
+    (r"Grabenanlage|Straßengraben|Gräben|Graben", "befund", "Graben (SKOS)"),
+    (r"Hohlweg", "befund", "Hohlweg (SKOS)"),
+    (r"Erdwerk(?:es|s)?", "befund", "Erdwerk (SKOS)"),
+    (r"Gebäude(?:s|n)?", "befund", "Gebäude (SKOS)"),
     (r"Materialentnahmebereiche", "befund", "Materialentnahmegrube (SKOS)"),
     (r"Schützengraben", "befund", "Schützengraben (SKOS)"),
     # Archaeological Vessels & Objects (Fund)
-    (r"Einhenkelkrüge|Einhenkelkrug", "fund", "Krug (SKOS)"),
-    (r"Zweihenkelkrüge|Zweihenkelkrug", "fund", "Krug (SKOS)"),
-    (r"Glanztonwarebecher|Becher", "fund", "Becher (SKOS)"),
-    (r"Terra\s+[Ss]igillata|Sigillaten", "fund", "Terra Sigillata (SKOS)"),
-    (r"Schälchen|Schale", "fund", "Schale (SKOS)"),
+    (r"Einhenkelkrüge|Einhenkelkrug|Zweihenkelkrüge|Zweihenkelkrug|Krüge|Krug", "fund", "Krug (SKOS)"),
+    (r"Weinamphore(?:n)?|Soßenamphore(?:n)?|Amphore(?:n)?", "fund", "Amphore (SKOS)"),
+    (r"Dolium|Dolien", "fund", "Dolium (SKOS)"),
+    (r"Halterner\s+Koch\s*topf|Kochtopf|Topf|Töpfe", "fund", "Topf (Behälter) (SKOS)"),
+    (r"Haltern\s*\d+[a-z]?", "fund", "Römische Keramik (SKOS)"),
+    (r"Schrägrandbecher|Glanztonware(?:becher)?|Firnisware|Becher", "fund", "Becher (SKOS)"),
+    (r"rauhwandige\s+Ware|Scheibenware|feine\s+Ware", "fund", "Keramik (SKOS)"),
+    (r"Terra\s+[Nn]igra", "fund", "Terra Nigra (SKOS)"),
+    (r"Terra\s+[Rr]ubra", "fund", "Terra Rubra (SKOS)"),
+    (r"Rädchen-?[Ss]igillata|Argonnen[Ss]igillata|Terra\s+[Ss]igillata|Sigillaten", "fund", "Terra Sigillata (SKOS)"),
+    (r"Drag\.\s*\d+[a-z]?", "fund", "Terra Sigillata (SKOS)"),
+    (r"Hofh(?:eim)?\.\s*\d+[a-z]?", "fund", "Römische Keramik (SKOS)"),
+    (r"Fußschale(?:n)?|Schüssel(?:n)?", "fund", "Schüssel (Gefäß) (SKOS)"),
+    (r"Schälchen|Schale(?:n)?", "fund", "Schale (SKOS)"),
     (r"Statuette(?:\s+des\s+Mars\s+Ultor)?", "fund", "Statuette (SKOS)"),
     (r"Helm", "fund", "Helm (SKOS)"),
     (r"Oberkörperpanzer|Lorica\s+segmentata|Panzerung", "fund", "Rüstung (SKOS)"),
     (r"Beinschienen|Beinschiene", "fund", "Rüstung (SKOS)"),
-    (r"Armbrustspiralfibel|Emailscheibenfibel|Scheibenfibel|Fibel", "fund", "Fibel (SKOS)"),
+    (r"Armbrustspiralfibel|Emailscheibenfibel|Scheibenfibel|Fibel(?:n)?", "fund", "Fibel (SKOS)"),
     (r"Sesterzen|Sesterz", "fund", "Sesterz (SKOS)"),
     (r"Denare|Denar|Denarius", "fund", "Denarius (SKOS)"),
     (r"Dupondius|Dupondii", "fund", "Dupondius (SKOS)"),
@@ -196,28 +222,35 @@ GLOBAL_CONCEPT_PATTERNS: list[tuple[str, str, str]] = [
     (r"Niederbieber\s*\d+[a-z]?", "fund", "Niederbieber (SKOS)"),
     (r"Gellep\s*\d+[a-z]?", "fund", "Gellep (SKOS)"),
     (r"RSNB\s*\d+[a-z]?", "fund", "Römische Keramik (SKOS)"),
-    (r"Scherben?|Wandscherbe|Randscherbe|Randstück|Bodenstück", "fund", "Scherbe (SKOS)"),
+    (r"Hüttenlehm(?:fragmente|reste|brocken)?", "fund", "Hüttenlehm (SKOS)"),
+    (r"Ziegel(?:fragmente|bruchstücke|schutt|reste)?", "fund", "Ziegel (SKOS)"),
+    (r"Sandstein(?:bruchstücke|brocken|quader)?|Keilsteine?", "fund", "Stein (SKOS)"),
+    (r"Holzreste?", "fund", "Holz (SKOS)"),
+    (r"Keramik(?:scherben|funde|fragmente)?|Siedlungskeramik|Oberflächenfunde", "fund", "Keramik (SKOS)"),
+    (r"Henkelbruchstücke?|Randbruchstücke?|Wandbruchstücke?|Bodenbruchstücke?|Eisenteile?|Primärbeigabe(?:n)?|Sekundärbeigabe(?:n)?", "fund", "Fund (SKOS)"),
+    (r"Scherben?|Wandscherbe(?:n)?|Randscherbe(?:n)?|Bodenscherbe(?:n)?|Randstück(?:e)?|Bodenstück(?:e)?", "fund", "Scherbe (SKOS)"),
     # Century & Dating Expressions (Datierung)
-    (r"spätbronzezeitlich|spätbronze-", "datierung", "Spätbronzezeit (SKOS)"),
-    (r"früheisenzeitlich|früheisenzeitl\.", "datierung", "Frühe Eisenzeit (SKOS)"),
+    (r"Spätantike|spätantik(?:e|en|er|es|em)?", "datierung", "Spätantike (SKOS)"),
+    (r"spätrömisch(?:e|en|er|es|em)?|spätröm\.", "datierung", "Spätrömische Zeit (SKOS)"),
+    (r"frührömisch(?:e|en|er|es|em)?|frühröm\.", "datierung", "Frührömische Zeit (SKOS)"),
+    (r"römerzeitlich(?:e|en|er|es|em)?|römisch(?:e|en|er|es|em)?\s+Zeit|römisch(?:e|en|er|es|em)?|römerzeitl\.|röm\.", "datierung", "Römische Zeit (SKOS)"),
+    (r"spätbronzezeitlich(?:e|en|er|es)?|spätbronze-", "datierung", "Spätbronzezeit (SKOS)"),
+    (r"früheisenzeitlich(?:e|en|er|es)?|früheisenzeitl\.", "datierung", "Frühe Eisenzeit (SKOS)"),
     (r"mittleren\s+Eisenzeit|mittlere\s+Eisenzeit", "datierung", "Mittlere Eisenzeit (SKOS)"),
     (r"frühe\s+Eisenzeit", "datierung", "Frühe Eisenzeit (SKOS)"),
-    (r"neolithisch|neolith\.", "datierung", "Neolithikum (SKOS)"),
-    (r"metallzeitlich|metallzeitl\.", "datierung", "Metallzeit (SKOS)"),
-    (r"frührömisch|frühröm\.", "datierung", "Frührömische Zeit (SKOS)"),
-    (r"eisenzeitlich|eisenzeitl\.", "datierung", "Eisenzeit (SKOS)"),
+    (r"neolithisch(?:e|en|er|es|em)?|neolith\.", "datierung", "Neolithikum (SKOS)"),
+    (r"metallzeitlich(?:e|en|er|es)?|metallzeitl\.", "datierung", "Metallzeit (SKOS)"),
+    (r"eisenzeitlich(?:e|en|er|es)?|eisenzeitl\.", "datierung", "Eisenzeit (SKOS)"),
     (r"Ha\s+C|Hallstatt\s+C", "datierung", "Hallstatt C (SKOS)"),
-    (r"Frühlat\.|Frühlatènezeit|frühlatènezeitl\.", "datierung", "Frühlatènezeit (SKOS)"),
-    (r"urnenfelder-(?:\s*bis\s*)?", "datierung", "Urnenfelderzeit (SKOS)"),
-    (r"jüngereisenzeitl\.|jüngereisenzeitlich", "datierung", "Jüngere Eisenzeit (SKOS)"),
-    (r"früheneuzeitl\.|früheneuzeitlich|frühe\s+Neuzeit|frühen\s+Neuzeit", "datierung", "Frühe Neuzeit (SKOS)"),
-    (r"mittelalterl\.|mittelalterlich", "datierung", "Mittelalter (SKOS)"),
-    (r"bandkeram\.|bandkeramisch", "datierung", "Bandkeramik (SKOS)"),
-    (r"(?:erste|zweite|zweiten|Anfang|Mitte|Ende)?\s*(?:Hälfte|Drittel|Viertel)?\s*(?:des\s+)?\d+\.\s*(?:Jahrh\.|Jahrhundert[sa]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?", "datierung", "Datierung"),
-    (r"\d+\.\s*/\s*\d+\.\s*(?:Jahrh\.|Jahrhundert[sa]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?", "datierung", "Datierung"),
-    (r"\d+\.\s*–\s*\d+\.\s*(?:Jahrh\.|Jahrhundert[sa]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?", "datierung", "Datierung"),
+    (r"spätlat[eè]nezeitlich(?:e|en|er|es|em)?|Spätlat[eè]ne(?:zeit)?|Frühlat\.|Frühlat[eè]nezeit|frühlat[eè]nezeitl\.", "datierung", "Latènezeit (SKOS)"),
+    (r"Urnenfelderkultur|urnenfelderzeitlich(?:e|en|er)?|urnenfelder-(?:\s*bis\s*)?", "datierung", "Urnenfelderzeit (SKOS)"),
+    (r"jüngereisenzeitl\.|jüngereisenzeitlich(?:e|en|er)?", "datierung", "Jüngere Eisenzeit (SKOS)"),
+    (r"früheneuzeitl\.|früheneuzeitlich(?:e|en|er)?|frühe\s+Neuzeit|frühen\s+Neuzeit|neuzeitlich(?:e|en|er)?", "datierung", "Frühe Neuzeit (SKOS)"),
+    (r"mittelalterl\.|mittelalterlich(?:e|en|er|es)?", "datierung", "Mittelalter (SKOS)"),
+    (r"bandkeram\.|bandkeramisch(?:e|en|er)?", "datierung", "Bandkeramik (SKOS)"),
+    (r"(?:erste|zweite|zweiten|Anfang|Mitte|Ende)?\s*(?:Hälfte|Drittel|Viertel)?\s*(?:des\s+)?(?:\d+|l)[.-]\s*(?:Jahrh\.|Jahrhundert[sa]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?", "datierung", "Datierung"),
+    (r"\d+\.\s*[-–/]\s*\d+\.\s*(?:Jahrh\.|Jahrhundert[sa]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?", "datierung", "Datierung"),
     (r"\d+\.\s*(?:Jahrh\.|Jahrhundert[sa]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?", "datierung", "Datierung"),
-    (r"frühröm\.|spätröm\.|römerzeitl\.|röm\.", "datierung", "Römische Kaiserzeit (SKOS)"),
     (r"mittlere[rn]?\s+Kaiserzeit|spätere\s+Kaiserzeit|Kaiserzeit", "datierung", "Römische Kaiserzeit (SKOS)"),
     # 90s Activity / Measure Numbers
     (r"\(\s*(?:[A-Z]{1,3}\s*\d{2,4}/\d{3,4}|\d{3,4}/\d{3,4}(?:,\s*\d{3,4})*)\s*\)|\b[A-Z]{1,3}\s*\d{2,4}/\d{3,4}\b|\b\d{3,4}/\d{3,4}(?:,\s*\d{3,4})*\b", "aktivitaet", "Maßnahme (SKOS)"),
@@ -309,6 +342,31 @@ def stem_german_word(word: str) -> str:
         if len(w) - len(end) >= 4 and w.endswith(end):
             return w[: -len(end)]
     return w
+
+
+def detect_massnahme_art(text: str) -> str:
+    """Deterministically classify the archaeological measure type (Art der Maßnahme) from German report text."""
+    if not text:
+        return "Unbestimmt"
+    low = text.lower()
+    # Ignore BJB running headers ("Ausgrabungen, Funde und Befunde 1997") and negated phrases ("nicht untersucht")
+    low = re.sub(r"\bausgrabungen,\s+funde\s+und\s+befunde\s+\d{4}\b", " ", low)
+    low = re.sub(r"\bnicht\s+untersucht\w*\b", " ", low)
+    rules = [
+        ("Luftbildprospektion", r"\b(luftbild(?:er|ern|befund|prospektion)?|bewuchsmerkmal)\b"),
+        ("Geophysik", r"\b(geomagnetik|geophysik\w*|georadar|magnetometer|widerstandsmessung)\b"),
+        ("Sondage", r"\b(sondage\w*|suchschnitt\w*|probeschnitt\w*|schürf\w*)\b"),
+        ("Rettungsgrabung", r"\b(rettungsgrabung\w*|notbergung\w*|notgrabung\w*)\b"),
+        ("Baubeobachtung", r"\b(baugrube\w*|baustelle\w*|straßenbau\w*|bauarbeiten|erdarbeiten|ausschachtung\w*|kabelgraben|leitungsgraben|trasse\w*|abgeschoben\w*|bagger\w*|baubeobachtung\w*|bauüberwachung\w*|beobachtete\w*)\b"),
+        ("Feldbegehung", r"\b(begehung\w*|feldbegehung\w*|prospektion\w*|lesefund\w*|oberflächenfund\w*|ackerbegehung\w*)\b"),
+        ("Bohrung", r"\b(bohrung\w*|bohrkern\w*|rammkernsondierung)\b"),
+        ("Ausgrabung", r"\b(ausgrabung\w*|grabung\w*|untersuchungsfläche\w*|freigelegt\w*|untersucht\w*|schnitt\s+von)\b"),
+        ("Zufallsfund", r"\b(zufallsfund\w*|einzelfund\w*|beim\s+pflügen)\b"),
+    ]
+    for label, pat in rules:
+        if re.search(pat, low):
+            return label
+    return "Fundmeldung"
 
 
 def clean_ort(ort_val: Any) -> str:
@@ -463,6 +521,16 @@ class SkosVocabulary:
                         target[no_dot] = main_term
                         self.all_lookup.setdefault(no_dot, (main_term, cat_name))
 
+        # Register epoch adjectives directly so standalone 'römisch' -> 'Römische Zeit' never drifts
+        for adj, epoch_label in EPOCH_ADJECTIVE_MAP.items():
+            resolved = self.epoch_lookup.get(epoch_label.lower(), epoch_label)
+            self.epoch_lookup.setdefault(adj, resolved)
+            self.concept_map.setdefault(adj, resolved)
+            self.all_lookup.setdefault(adj, (resolved, "Datierung"))
+            for end in ("e", "en", "er", "es", "em"):
+                self.epoch_lookup.setdefault(adj + end, resolved)
+                self.concept_map.setdefault(adj + end, resolved)
+
     def retrieve_relevant_concepts(self, text: str, *, top_k_per_cat: int = 45) -> dict[str, list[dict[str, Any]]]:
         """Select the most contextually relevant SKOS concepts for a text chunk (saves tokens & boosts precision)."""
         if not text:
@@ -535,7 +603,8 @@ class SkosVocabulary:
         """Resolve a free-text term to (skos_label, match_type: 'direct' | 'broader' | 'none')."""
         if not term or not isinstance(term, str):
             return None, "none"
-        clean = re.sub(r"\s*\(skos\)", "", term, flags=re.IGNORECASE).strip().strip("'\"[]")
+        clean = re.sub(r"\s*\(Syn:[^)]*\)", "", term, flags=re.IGNORECASE)
+        clean = re.sub(r"\s*\(skos\)", "", clean, flags=re.IGNORECASE).strip().strip("'\"[]")
         if not clean or clean in ("-", "nan", "None") or len(clean) < 2:
             return None, "none"
 
@@ -546,6 +615,17 @@ class SkosVocabulary:
         if clean_l in ARCHAEO_ABBREV_SYNONYMS:
             syn_label, _ = ARCHAEO_ABBREV_SYNONYMS[clean_l]
             return self.concept_map.get(syn_label.lower(), syn_label), "broader"
+
+        # Prefix/stem material recovery (e.g. 'Ziegelstück', 'Ziegelfunde' -> 'Ziegel', 'Keramikfunde' -> 'Keramik')
+        for stem_prefix, target in (
+            ("ziegel", "Ziegel"),
+            ("keramik", "Keramik"),
+            ("hüttenlehm", "Hüttenlehm"),
+            ("knochenbrand", "Knochenbrand"),
+            ("sandstein", "Sandstein"),
+        ):
+            if stem_prefix in clean_l:
+                return self.concept_map.get(target.lower(), target), "broader"
 
         # German compound head decomposition (e.g. "Buntmetallfibel" -> "Fibel", "Kalksteinmauer" -> "Mauer")
         if len(clean_l) >= 7:
@@ -616,7 +696,8 @@ class SkosVocabulary:
         normalized: list[str] = []
 
         for item in raw_items:
-            clean_no_skos = re.sub(r"\s*\(skos\)", "", item.strip(), flags=re.IGNORECASE).strip()
+            clean_no_syn = re.sub(r"\s*\(Syn:[^)]*\)", "", item.strip(), flags=re.IGNORECASE)
+            clean_no_skos = re.sub(r"\s*\(skos\)", "", clean_no_syn, flags=re.IGNORECASE).strip()
             if not clean_no_skos:
                 continue
             clean_lower = clean_no_skos.lower()
@@ -635,6 +716,16 @@ class SkosVocabulary:
                         if stem_german_word(key) == stemmed:
                             std_term = val
                             break
+            if not std_term:
+                for stem_prefix, target in (
+                    ("ziegel", "Ziegel"),
+                    ("keramik", "Keramik"),
+                    ("hüttenlehm", "Hüttenlehm"),
+                    ("knochenbrand", "Knochenbrand"),
+                ):
+                    if stem_prefix in clean_lower:
+                        std_term = self.concept_map.get(target.lower(), target)
+                        break
             if not std_term:
                 for suf, target in COMPOUND_SUFFIX_MAP.items():
                     if clean_lower == suf or (len(suf) >= 4 and clean_lower.endswith(suf)):
@@ -662,9 +753,26 @@ class SkosVocabulary:
         if item.get("kreis") and str(item.get("kreis")).strip().lower() in INVALID_ORTS:
             item["kreis"] = "-"
 
+        # 2. Normalisierung (+ Fallback auf *_roh, falls *_norm nur generisches 'Fund'/'-' enthielt)
         d_list = self.normalize_items_list(str(item.get("datierung_norm", "")), self.epoch_lookup)
         b_list = self.normalize_items_list(str(item.get("befunde_norm", "")), self.befund_lookup)
         f_list = self.normalize_items_list(str(item.get("funde_norm", "")), self.fund_lookup)
+
+        # Rescue raw finds if funde_norm collapsed to generic 'Fund' or empty
+        if not [x for x in f_list if re.sub(r"\s*\(skos\)", "", x, flags=re.IGNORECASE).strip().lower() not in NUMISMATIC_STOPWORDS]:
+            raw_f = str(item.get("funde_roh", "") or "").strip()
+            if raw_f and raw_f != "-":
+                f_list = self.normalize_items_list(raw_f, self.fund_lookup)
+
+        # Guard against LLM drifting plain 'römisch' -> 'Frühgeschichte' or 'Frührömisch'
+        raw_d = str(item.get("datierung_roh", "") or "").lower()
+        if "römisch" in raw_d and "früh" not in raw_d and "vorgeschicht" not in raw_d:
+            d_list = [
+                "Römische Zeit (SKOS)" if re.sub(r"\s*\(skos\)", "", x, flags=re.IGNORECASE).strip().lower() in ("frühgeschichte", "vorgeschichte", "frührömisch", "frührömische zeit") else x
+                for x in d_list
+            ]
+            if not any("römisch" in x.lower() for x in d_list):
+                d_list.insert(0, "Römische Zeit (SKOS)")
 
         new_b_list: list[str] = []
         for b in b_list:
@@ -694,7 +802,20 @@ class SkosVocabulary:
             f"{item.get('datierung_roh', '')} {item.get('befunde_roh', '')} "
             f"{item.get('funde_roh', '')} {item.get('massnahme_id', '')}"
         )
+        # Preserve Terra Sigillata when abbreviated as "TS-Schüssel" / "TS-Teller" / "TS-Napf" / "TS-Reibschüssel"
+        if re.search(r"\bTS-[A-ZÄÖÜa-zäöüß]+|\bTerra\s+sigillata\b", full_item_text, re.IGNORECASE):
+            f_list.append("Terra Sigillata (SKOS)")
+        # Preserve named Roman pottery types like "Chenet 320", "Drag. 29/37", "Hofh. 122", "Haltern 98a"
+        for m_typ in re.finditer(r"\b(Chenet\s*\d+[a-z]?|Hofh\.?\s*\d+[a-z]?|Haltern\s*\d+[a-z]?)\b", full_item_text, re.IGNORECASE):
+            f_list.append(m_typ.group(1).strip())
+
+        is_ts_potter_ctx = bool(
+            re.search(r"\b(?:Art\s+des|Töpfer|Werkstatt|Stil\s+des|La\s+Graufesenque|Rheinzabern|Blickweiler|La\s+Madeleine)\b", full_item_text, re.IGNORECASE)
+            and not re.search(r"\b(?:Kaiser|Septimius|Münze|Denar|Sesterz|Antoninian|Follis|Solidus|As)\b", full_item_text, re.IGNORECASE)
+        )
         for emp_key, emp_label in ROMAN_EMPERORS_DICT.items():
+            if emp_key.lower() in ("severus", "germanicus", "vitalis", "marcus") and is_ts_potter_ctx:
+                continue
             if re.search(r"\b" + re.escape(emp_key) + r"\b", full_item_text, re.IGNORECASE):
                 d_list.append(f"{emp_label} (SKOS)")
 
@@ -718,7 +839,7 @@ class SkosVocabulary:
         final_b_list: list[str] = []
         for b in b_list:
             clean_key = re.sub(r"\s*\(skos\)", "", b, flags=re.IGNORECASE).strip().lower()
-            if clean_key in NUMISMATIC_STOPWORDS or (len(clean_key) < 3 and clean_key != "as"):
+            if clean_key in NUMISMATIC_STOPWORDS or clean_key in NON_ARCHAEO_BEFUNDE or (len(clean_key) < 3 and clean_key != "as"):
                 continue
             if (
                 clean_key in self.epoch_lookup

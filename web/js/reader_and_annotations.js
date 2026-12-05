@@ -77,6 +77,16 @@
                 initManualTableRows(docData);
             }
 
+            // Default to pipeline mode when document has extracted rows (unless user explicitly chose manual)
+            if (typeof userManuallyChoseMode === 'undefined' || !userManuallyChoseMode) {
+                const hasPipelineRows = Array.isArray(docData.table_rows) && docData.table_rows.length > 0;
+                currentAnnotationMode = hasPipelineRows ? 'pipeline' : 'manual';
+                const btnMan = document.getElementById('btnModeManual');
+                const btnPipe = document.getElementById('btnModePipeline');
+                if (btnMan) btnMan.classList.toggle('active', currentAnnotationMode === 'manual');
+                if (btnPipe) btnPipe.classList.toggle('active', currentAnnotationMode === 'pipeline');
+            }
+
             // Try to restore previously saved manual annotations first!
             const restored = (currentAnnotationMode === 'manual') ? restoreManualState(docKey) : false;
 
@@ -100,10 +110,13 @@
             closeSuggestionPopover();
         }
 
-        let currentAnnotationMode = 'manual'; // Default: Hand-Annotation (Ground Truth, completely clean)
+        let currentAnnotationMode = 'pipeline'; // Default: Pipeline-Vorschau (auto-switches if doc has rows)
+        let userManuallyChoseMode = false;
 
         function setAnnotationMode(mode) {
+            userManuallyChoseMode = true;
             currentAnnotationMode = mode;
+            document.body.classList.toggle('mode-pipeline', mode === 'pipeline');
             const btnMan = document.getElementById('btnModeManual');
             const btnPipe = document.getElementById('btnModePipeline');
             if (btnMan) btnMan.classList.toggle('active', mode === 'manual');
@@ -310,7 +323,10 @@
                 } else {
                     const hasSkos = s.skos && s.skos !== '-' && s.skos !== 'None';
                     const cat = (s.category || 'fund').toLowerCase();
-                    tag = `<mark class="${cat} ${hasSkos ? 'has-skos-direct' : ''}" data-row="${s.row_id || ''}" id="mark_${i}" data-skos="${escapeHtml(s.skos || '')}" title="${escapeHtml(s.skos || cat)}" onclick="handleMarkClick(event, 'mark_${i}')">${spanText}</mark>`;
+                    const catLabelMap = { datierung: 'Datierung', befund: 'Befund', fund: 'Fund', ort: 'Ort', aktivitaet: 'Maßnahme' };
+                    const catLabel = catLabelMap[cat] || cat;
+                    const tooltipText = `${catLabel} · ${s.skos && s.skos !== '-' ? s.skos : spanText} · Klick: + SKOS-Export`;
+                    tag = `<mark class="${cat} ${hasSkos ? 'has-skos-direct' : ''}" data-row="${s.row_id || ''}" id="mark_${i}" data-skos="${escapeHtml(s.skos || '')}" title="${escapeHtml(tooltipText)}" onclick="handleMarkClick(event, 'mark_${i}')">${spanText}</mark>`;
                 }
 
                 parts.push(after);
@@ -1635,8 +1651,10 @@
                     const pendingForCat = pending.filter(p => p.category === cat || (cat === 'befund' && p.category === 'befund'));
                     const allBadges = [];
 
-                    // Committed badges (with delete)
+                    // Committed badges (with delete), filtering out generic placeholders like 'Fund (SKOS)' or '-'
+                    const genericBad = new Set(['-', 'none', 'nan', 'fund', 'fund (skos)', 'befund', 'befund (skos)', 'datierung', 'datierung (skos)']);
                     (arr || []).forEach((item, idx) => {
+                        if (!item || genericBad.has(String(item).trim().toLowerCase())) return;
                         allBadges.push(`
                             <span class="badge-tag ${cat}" title="Klick springt zur Textstelle" onclick="focusTermInText('${r.id}', '${escapeHtml(item)}')">
                                 ${escapeHtml(item)}
@@ -1654,27 +1672,60 @@
                         `);
                     });
 
-                    if (allBadges.length === 0) return '<span style="color:var(--text-subtle);">-</span>';
+                    if (allBadges.length === 0) {
+                        const emptyLbl = cat === 'fund' ? 'keine Funde' : (cat === 'befund' ? 'keine Befunde' : '–');
+                        return `<span style="color:var(--text-subtle); font-style:italic; font-size:11px;">${emptyLbl}</span>`;
+                    }
                     return allBadges.join('');
                 };
+
+                // Check if row is georeferenced (explicit coords or offline Tier 0/1 Gazetteer)
+                let hasGeo = Boolean(r.lat && r.lon && !isNaN(parseFloat(r.lat)) && !isNaN(parseFloat(r.lon)));
+                if (!hasGeo && typeof resolveRowCoordinatesOffline === 'function') {
+                    const resolved = resolveRowCoordinatesOffline(r);
+                    if (resolved && resolved.lat && resolved.lon) {
+                        r.lat = resolved.lat;
+                        r.lon = resolved.lon;
+                        r.coord_tier = resolved.tierDesc;
+                        r.coord_tier_num = resolved.tier;
+                        r.uncertainty_m = resolved.uncertainty_m;
+                        r.coord_source = resolved.coord_source;
+                        if (resolved.pleiades_uri) r.pleiades_uri = resolved.pleiades_uri;
+                        if (resolved.provenance_type) r.provenance_type = resolved.provenance_type;
+                        hasGeo = true;
+                    }
+                }
+                const mapStatusBadge = hasGeo
+                    ? `<button type="button" class="geo-badge geo-badge-on" onclick="event.stopPropagation(); jumpToRowOnMap('${r.id}')" title="Auf GIS-Karte anzeigen (${r.lat}, ${r.lon})">📍 Auf Karte</button>`
+                    : `<button type="button" class="geo-badge geo-badge-off" onclick="event.stopPropagation(); jumpToRowOnMap('${r.id}')" title="Noch nicht verortet – Klick öffnet GIS-Suche">⚠️ Nicht auf Karte</button>`;
 
                 tr.innerHTML = `
                     <td><strong>${escapeHtml(r.page || '-')}</strong></td>
                     <td>
                         <strong style="color:var(--text-main);">${escapeHtml(r.ort || '-')}</strong><br>
-                        <small style="color:var(--text-muted);">${escapeHtml(r.kreis && r.kreis !== '-' ? r.kreis : '')}</small>
+                        <small style="color:var(--text-muted);">${escapeHtml(r.kreis && r.kreis !== '-' ? r.kreis : '')}</small><br>
+                        ${mapStatusBadge}
                     </td>
-                    <td><span class="badge-tag aktivitaet">${escapeHtml(r.massnahme && r.massnahme !== '-' ? r.massnahme : '-')}</span></td>
+                    <td>
+                        <span class="badge-tag aktivitaet">${escapeHtml(r.massnahme && r.massnahme !== '-' ? r.massnahme : '-')}</span>
+                        ${r.massnahme_art && r.massnahme_art !== '-' ? `<div style="margin-top:3px; font-size:10.5px; color:var(--primary); font-weight:600;">${escapeHtml(r.massnahme_art)}</div>` : ''}
+                    </td>
                     <td>${renderBadges(r.datierung, 'datierung')}</td>
                     <td>${renderBadges(r.befunde, 'befund')}</td>
                     <td>${renderBadges(r.funde, 'fund')}</td>
                     <td style="text-align:center;">
+                        <button class="btn-icon" onclick="openMeasureGraphModal('${r.id}')" title="Kontext-Graph öffnen">🕸️</button>
                         <button class="btn-icon" onclick="scrollToMeasureInText('${r.id}')" title="Im Text fokussieren">🔍</button>
                         <button class="btn-icon btn-delete" onclick="deleteMeasureRow('${r.id}')" title="Maßnahme löschen">🗑️</button>
                     </td>
                 `;
                 tbody.appendChild(tr);
             });
+
+            // Sync modern Site Cards view
+            if (typeof renderSiteCardsView === 'function') {
+                renderSiteCardsView(activeRows, filterQuery);
+            }
 
             // Auto-save manual state after every table update
             saveManualState();
@@ -1820,6 +1871,14 @@
                 const tblRow = document.getElementById(`tbl_${rowId}`);
                 if (tblRow) {
                     tblRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+
+            // 1-Click SKOS-Export collector (unless user is dragging a text selection)
+            const sel = window.getSelection();
+            if (!sel || sel.toString().trim().length === 0) {
+                if (typeof handleMarkSkosExportClick === 'function') {
+                    handleMarkSkosExportClick(mark);
                 }
             }
         }

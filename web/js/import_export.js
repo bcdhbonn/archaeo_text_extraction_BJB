@@ -2,6 +2,58 @@
         // EXPORT FUNCTIONS (PIPELINE CSV MATCHING)
         // ==========================================
 
+        // Export Normalized Subcomplexes / Graves CSV (1 row per grave/complex with parent_massnahme_id)
+        function exportSubcomplexesCSV() {
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            if (!docData) return;
+            const rows = (currentAnnotationMode === 'manual') ? (docData.manual_table_rows || []) : (docData.table_rows || []);
+            const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+            const header = [
+                'parent_massnahme_id', 'ort', 'kreis', 'massnahme_art', 'lat', 'lon',
+                'komplex_id', 'komplex_name', 'komplex_typ', 'stelle_nr', 'fund_nr', 'unsicher',
+                'datierung', 'start_year', 'end_year',
+                'anthro_gewicht_g', 'anthro_alter', 'anthro_geschlecht', 'anthro_notiz',
+                'anzahl_funde', 'funde_detail'
+            ].join(';');
+            const lines = [header];
+            let cxCount = 0;
+
+            rows.forEach(r => {
+                const cxs = Array.isArray(r.subcomplexes) ? r.subcomplexes : [];
+                cxs.forEach(cx => {
+                    cxCount++;
+                    const anth = cx.anthropology || {};
+                    const fundeDetail = (cx.items || []).map(it => {
+                        const parts = [it.label];
+                        if (it.typ) parts.push(`(${it.typ})`);
+                        if (it.role) parts.push(`[${it.role}]`);
+                        if (it.burned) parts.push(it.burned);
+                        if (it.uncertain) parts.push('?');
+                        return parts.join(' ');
+                    }).join(' | ');
+                    lines.push([
+                        esc(r.massnahme || r.id), esc(r.ort), esc(r.kreis), esc(r.massnahme_art || ''),
+                        esc(r.lat || ''), esc(r.lon || ''),
+                        esc(cx.id), esc(cx.label), esc(cx.complex_type), esc(cx.stelle_nr), esc(cx.fund_nr),
+                        esc(cx.uncertain ? 'ja' : 'nein'),
+                        esc(cx.dating_norm || ''), esc(cx.start_year != null ? cx.start_year : ''), esc(cx.end_year != null ? cx.end_year : ''),
+                        esc(anth.weight_g != null ? anth.weight_g : ''), esc(anth.age || ''), esc(anth.sex || ''), esc(anth.note || ''),
+                        esc((cx.items || []).length), esc(fundeDetail)
+                    ].join(';'));
+                });
+            });
+
+            if (cxCount === 0) {
+                alert('In diesem Dokument wurden keine untergliederten Teilkomplexe/Gräber gefunden. Nutze stattdessen den normalen CSV-Export.');
+                return;
+            }
+            const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${(activeDocKey || 'archaeo').replace(/\.[^.]+$/, '')}_teilkomplexe.csv`;
+            a.click();
+        }
+
         function exportPipelineTableCSV() {
             const docData = EMBEDDED_DOCS[activeDocKey];
             if (!docData) return;

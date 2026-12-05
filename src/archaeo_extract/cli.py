@@ -7,9 +7,11 @@ from pathlib import Path
 
 from .config import DEFAULT_GEMINI_MODEL, ensure_utf8_stdout, find_pdf, get_project_root
 from .editor_builder import build_standalone_editor
+from .embeddings import HybridSkosLinker, build_skos_embeddings
 from .eval_harness import evaluate_predictions, learn_fewshots_from_project
 from .extractors import get_extractor, list_profiles
 from .gis import export_cidoc_crm_jsonld, export_geojson, georeference_record
+from .knowledge_graph import ArchaeoKnowledgeGraph
 from .pdf_reader import extract_pdf_pages
 from .profiles import load_all_profiles
 from .skos import build_vocab_json
@@ -152,6 +154,54 @@ def _cmd_learn(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_build_embeddings(args: argparse.Namespace) -> int:
+    out = build_skos_embeddings(out_npz_path=args.out)
+    print(f"✅ Dense SKOS Embeddings erstellt: {out} ({out.stat().st_size / 1024:.1f} KB)")
+    return 0
+
+
+def _cmd_link_term(args: argparse.Namespace) -> int:
+    linker = HybridSkosLinker()
+    hits = linker.link(args.term, category=args.category, top_k=args.top_k)
+    print(f"🔗 Hybrid SKOS Entity Linking für «{args.term}»:")
+    for h in hits:
+        print(f"   • {h['term']:<32} [{h['category']:<9}] dense={h['dense_sim']:.3f}  rrf={h['rrf_score']:.4f}")
+    return 0
+
+
+def _cmd_kg_build(args: argparse.Namespace) -> int:
+    import json
+    import re
+
+    kg = ArchaeoKnowledgeGraph(args.db)
+    editor_path = get_project_root() / "annotation_editor.html"
+    if editor_path.is_file():
+        html = editor_path.read_text(encoding="utf-8")
+        m = re.search(r"const EMBEDDED_DOCS = ({.*?});\s*const GAZETTEER_DATA", html, re.DOTALL)
+        if m:
+            docs = json.loads(m.group(1))
+            for doc_key, d in docs.items():
+                kg.ingest_records(d.get("table_rows", []), source_doc=doc_key, profile=d.get("profile", "bjb"))
+    st = kg.stats()
+    kg.close()
+    print(f"🗄️ Spatial Knowledge Graph aktualisiert ({args.db or 'archaeo_kg.db'}): {st}")
+    return 0
+
+
+def _cmd_kg_query(args: argparse.Namespace) -> int:
+    kg = ArchaeoKnowledgeGraph(args.db)
+    res = kg.query_natural_language(args.question, export_geojson_path=args.geojson)
+    kg.close()
+    print(f"🔎 Frage: {res['question']}")
+    print(f"   SQL: {res['sql']}")
+    print(f"   Treffer: {res['count']}")
+    for r in res["rows"][:15]:
+        print(f"   • [{r.get('profile')}] {r.get('ort')} | {r.get('datierung')} | B: {r.get('befunde')} | F: {r.get('funde')}")
+    if res.get("geojson"):
+        print(f"   🗺️ GeoJSON exportiert: {res['geojson']}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="archaeo-extract",
@@ -206,6 +256,26 @@ def build_parser() -> argparse.ArgumentParser:
     p_learn.add_argument("project", help="Pfad zur .archaeo.json Projektdatei")
     p_learn.add_argument("--profile", "-p", default=None, help="Zielprofil (Standard: aus Projektdatei)")
     p_learn.set_defaults(func=_cmd_learn)
+
+    p_emb = sub.add_parser("build-embeddings", help="Dense Embeddings (vocab_embeddings.npz) für alle SKOS-Konzepte erzeugen")
+    p_emb.add_argument("--out", default=None, help="Zielpfad (.npz)")
+    p_emb.set_defaults(func=_cmd_build_embeddings)
+
+    p_link = sub.add_parser("link-term", help="Semantisches Hybrid-RRF SKOS Entity Linking für einen Begriff")
+    p_link.add_argument("term", help="Suchbegriff oder Paraphrase (z. B. 'Verhüttungsrückstände')")
+    p_link.add_argument("--category", "-c", default=None, choices=["Datierung", "Befund", "Fund"])
+    p_link.add_argument("--top-k", type=int, default=5)
+    p_link.set_defaults(func=_cmd_link_term)
+
+    p_kgb = sub.add_parser("kg-build", help="Spatial Knowledge Graph (archaeo_kg.db) aus allen gebündelten BJB/CVA-Daten bauen")
+    p_kgb.add_argument("--db", default=None, help="Pfad zur SQLite-DB")
+    p_kgb.set_defaults(func=_cmd_kg_build)
+
+    p_kgq = sub.add_parser("kg-query", help="Natural-Language-to-GIS Abfrage auf den Spatial Knowledge Graph")
+    p_kgq.add_argument("question", help="Archäologische Frage auf Deutsch")
+    p_kgq.add_argument("--db", default=None, help="Pfad zur SQLite-DB")
+    p_kgq.add_argument("--geojson", default=None, help="Optional: Ergebnis direkt als QGIS GeoJSON speichern")
+    p_kgq.set_defaults(func=_cmd_kg_query)
 
     return parser
 

@@ -409,3 +409,507 @@
             else if (e.key === 'k' || e.key === 'K') { e.preventDefault(); stepReviewRow(-1); }
             else if (e.key === 'v' || e.key === 'V') { e.preventDefault(); toggleVerifyActiveRow(); }
         });
+
+        // --- 7. 1-CLICK TERM/PLACE COLLECTOR -> W3C SKOS TURTLE (.ttl) EXPORT ---
+        function addTermToSkosExportList(term, category = 'ort', note = '') {
+            const clean = String(term || '').trim();
+            if (!clean || clean.length < 2) return;
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            if (!docData) return;
+            if (!docData.non_skos_candidates) docData.non_skos_candidates = [];
+
+            const exists = docData.non_skos_candidates.some(
+                c => (c.term || '').toLowerCase() === clean.toLowerCase() && (c.category || '').toLowerCase() === category.toLowerCase()
+            );
+            if (exists) {
+                showToast(`🏷️ «${clean}» ist bereits in der SKOS-Export-Liste.`, 'info');
+                return;
+            }
+
+            docData.non_skos_candidates.push({
+                id: `cand_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+                term: clean,
+                category: category,
+                page: '-',
+                ort: activeDocKey || '-',
+                note: note || `Aus Text angeklickt (${category})`,
+                createdAt: new Date().toISOString()
+            });
+            if (typeof renderCandidatesTable === 'function') renderCandidatesTable();
+            if (typeof saveManualState === 'function') saveManualState();
+            if (typeof syncSkosExportMarksInText === 'function') syncSkosExportMarksInText();
+            const badge = document.getElementById('candidateCountDisplay');
+            if (badge) {
+                badge.classList.remove('pop');
+                void badge.offsetWidth;
+                badge.classList.add('pop');
+                setTimeout(() => badge.classList.remove('pop'), 260);
+            }
+            showToast(`🏷️ «${clean}» (${category}) in SKOS-Export-Liste aufgenommen!`, 'success');
+        }
+
+        function syncSkosExportMarksInText() {
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            const terms = new Set((docData?.non_skos_candidates || []).map(c => (c.term || '').toLowerCase().trim()));
+            document.querySelectorAll('#textBody mark').forEach(m => {
+                const t = (m.innerText || '').replace(/[📍🔵🟢🟡🟠🟣✓]/g, '').trim().toLowerCase();
+                m.classList.toggle('in-skos-export', terms.has(t));
+            });
+        }
+
+        function handleMarkSkosExportClick(mark) {
+            if (!mark) return;
+            const term = (mark.innerText || '').replace(/[📍🔵🟢🟡🟠🟣✓]/g, '').trim();
+            let cat = 'fund';
+            if (mark.classList.contains('ort')) cat = 'ort';
+            else if (mark.classList.contains('datierung')) cat = 'datierung';
+            else if (mark.classList.contains('befund')) cat = 'befund';
+            else if (mark.classList.contains('aktivitaet')) return;
+            addTermToSkosExportList(term, cat, `Angeklickt im Text (${cat})`);
+        }
+
+        function exportCandidatesAsSkosTTL() {
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            const list = docData?.non_skos_candidates || [];
+            if (list.length === 0) {
+                showToast('Die SKOS-Export-Liste ist leer. Klicke einfach einen Ort oder Begriff im Text an!', 'error');
+                return;
+            }
+
+            const broaderByCat = {
+                datierung: 'lvr:concept_4de8f3b0',
+                befund: 'lvr:concept_4c5049c7',
+                fund: 'lvr:concept_e9dddde8',
+                ort: 'lvr:concept_orte'
+            };
+
+            const lines = [
+                '@prefix skos: <http://www.w3.org/2004/02/skos/core#> .',
+                '@prefix dct:  <http://purl.org/dc/terms/> .',
+                '@prefix lvr:  <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/> .',
+                '',
+                `# Exportiert aus ArchaeoExtract (${activeDocKey}) am ${new Date().toISOString()}`,
+                ''
+            ];
+
+            list.forEach((c, idx) => {
+                const slug = (c.term || `term_${idx}`)
+                    .toLowerCase()
+                    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+                    .replace(/[^a-z0-9]+/g, '_')
+                    .replace(/^_|_$/g, '') || `concept_${idx + 1}`;
+                const cat = (c.category || 'fund').toLowerCase();
+                const broader = broaderByCat[cat] || 'lvr:concept_e9dddde8';
+                const escLabel = String(c.term || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+                const escNote = String(c.note || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+
+                lines.push(`lvr:proposal_${slug}_${idx + 1} a skos:Concept ;`);
+                lines.push(`    skos:inScheme lvr: ;`);
+                lines.push(`    skos:prefLabel "${escLabel}"@de ;`);
+                lines.push(`    skos:broader ${broader} ;`);
+                if (escNote) {
+                    lines.push(`    skos:scopeNote "${escNote}"@de ;`);
+                }
+                lines.push(`    dct:source "${String(activeDocKey || 'ArchaeoExtract').replace(/"/g, '\\"')}" .`);
+                lines.push('');
+            });
+
+            const ttlStr = lines.join('\n');
+            const blob = new Blob([ttlStr], { type: 'text/turtle;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${(activeDocKey || 'skos_export').replace(/[^a-zA-Z0-9_-]/g, '_')}_skos_import.ttl`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`📥 ${list.length} Begriffe als SKOS Turtle (.ttl) für den HECTOR SKOS Editor exportiert!`, 'success');
+        }
+
+        // Delegate 1-click on any highlighted place/entity mark in textBody (fallback for marks without inline onclick)
+        document.addEventListener('DOMContentLoaded', () => {
+            const tb = document.getElementById('textBody');
+            if (!tb) return;
+            tb.addEventListener('click', (e) => {
+                const mark = e.target.closest('mark');
+                if (!mark || mark.hasAttribute('onclick')) return;
+                const sel = window.getSelection();
+                if (sel && sel.toString().trim().length > 0) return; // Don't hijack drag selection
+                handleMarkSkosExportClick(mark);
+            });
+        });
+
+
+        // =====================================================================
+        // RADICAL UX: Aa Popover, Modern Site Cards, Ctrl+K Palette, Map Auto-FlyTo
+        // =====================================================================
+
+        // --- A. Aa Typography Popover ---
+        function toggleTypoPopover(evt) {
+            if (evt) evt.stopPropagation();
+            const pop = document.getElementById('typoPopover');
+            if (pop) pop.classList.toggle('open');
+        }
+        document.addEventListener('click', () => {
+            const pop = document.getElementById('typoPopover');
+            if (pop) pop.classList.remove('open');
+        });
+
+        // --- B. Modern Archaeological Site Cards View (with Table Toggle) ---
+        let currentTableDisplayMode = localStorage.getItem('archaeo_table_view') || 'cards';
+
+        function setTableDisplayMode(mode) {
+            currentTableDisplayMode = (mode === 'table') ? 'table' : 'cards';
+            localStorage.setItem('archaeo_table_view', currentTableDisplayMode);
+            const cardsEl = document.getElementById('siteCardsContainer');
+            const tableEl = document.getElementById('classicTableWrapper');
+            const btnC = document.getElementById('btnViewCards');
+            const btnT = document.getElementById('btnViewTable');
+            if (cardsEl) cardsEl.style.display = (currentTableDisplayMode === 'cards') ? 'flex' : 'none';
+            if (tableEl) tableEl.style.display = (currentTableDisplayMode === 'table') ? 'block' : 'none';
+            if (btnC) btnC.classList.toggle('active', currentTableDisplayMode === 'cards');
+            if (btnT) btnT.classList.toggle('active', currentTableDisplayMode === 'table');
+        }
+
+        function renderSiteCardsView(rows, filterQuery = '') {
+            const container = document.getElementById('siteCardsContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const isCva = (typeof currentExtractionProfile !== 'undefined' && currentExtractionProfile === 'cva');
+            const q = (filterQuery || '').toLowerCase().trim();
+
+            const filtered = (rows || []).filter(r => {
+                if (!q) return true;
+                const s = `${r.page} ${r.ort} ${r.kreis} ${r.massnahme} ${(r.datierung || []).join(' ')} ${(r.befunde || []).join(' ')} ${(r.funde || []).join(' ')}`.toLowerCase();
+                return s.includes(q);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div style="text-align:center; padding:36px 16px; color:var(--text-muted); font-size:13px;">Keine Einträge gefunden.</div>`;
+                return;
+            }
+
+            filtered.forEach(r => {
+                const hasGeo = Boolean(r.lat && r.lon && !isNaN(parseFloat(r.lat)) && !isNaN(parseFloat(r.lon)));
+                const card = document.createElement('div');
+                card.className = `site-card ${r.id === currentActiveRowId ? 'active-card' : ''} ${r.verified ? 'verified-card' : ''}`;
+                card.id = `card_${r.id}`;
+                card.onclick = () => {
+                    setActiveMeasure(r.id);
+                    scrollToMeasureInText(r.id);
+                    document.querySelectorAll('.site-card.active-card').forEach(el => el.classList.remove('active-card'));
+                    card.classList.add('active-card');
+                };
+
+                const renderGroup = (label, arr, cat, emptyText = '') => {
+                    const genericBad = new Set(['-', 'none', 'nan', 'fund', 'fund (skos)', 'befund', 'befund (skos)', 'datierung', 'datierung (skos)']);
+                    const items = (Array.isArray(arr) ? arr : [arr])
+                        .map(x => String(x || '').trim())
+                        .filter(x => x && !genericBad.has(x.toLowerCase()));
+                    if (!items.length) {
+                        return emptyText
+                            ? `<div class="site-card-chip-group"><span class="site-card-group-label">${label}</span><span style="color:var(--text-subtle); font-style:italic; font-size:11px;">${emptyText}</span></div>`
+                            : '';
+                    }
+                    const chips = items.map(it => `<span class="badge-tag ${cat}" onclick="event.stopPropagation(); focusTermInText('${r.id}', '${escapeHtml(it)}')">${escapeHtml(it)}</span>`).join('');
+                    return `<div class="site-card-chip-group"><span class="site-card-group-label">${label}</span>${chips}</div>`;
+                };
+
+                const geoBtn = hasGeo
+                    ? `<button type="button" class="geo-badge-on" onclick="event.stopPropagation(); jumpToRowOnMap('${r.id}')" title="Auf Karte zeigen (${r.lat}, ${r.lon})">📍 Karte</button>`
+                    : `<button type="button" class="geo-badge-off" onclick="event.stopPropagation(); jumpToRowOnMap('${r.id}')" title="Noch nicht verortet">⚠️ Ort?</button>`;
+
+                const martIcons = {
+                    'Luftbildprospektion': '✈️', 'Geophysik': '📡', 'Sondage': '📐',
+                    'Rettungsgrabung': '🚨', 'Baubeobachtung': '🏗️', 'Feldbegehung': '🔎',
+                    'Bohrung': '🔩', 'Ausgrabung': '⛏️', 'Zufallsfund': '🎲', 'Fundmeldung': '📄'
+                };
+                const martLabel = r.massnahme_art && r.massnahme_art !== '-' ? r.massnahme_art : '';
+                const martBadge = martLabel
+                    ? `<span class="site-card-id" style="background:var(--primary-light); color:var(--primary); border-color:transparent; font-family:inherit; font-weight:600;">${martIcons[martLabel] || '📌'} ${escapeHtml(martLabel)}</span>`
+                    : '';
+
+                const buildItemTooltip = (it) => {
+                    const lines = [`${it.nr}) ${it.label}${it.uncertain ? ' (unsicher)' : ''}`];
+                    if (it.skos) lines.push(`SKOS: ${it.skos}`);
+                    if (it.typ) lines.push(`Typ: ${it.typ}`);
+                    if (it.role) lines.push(`Funktion: ${it.role}`);
+                    if (it.burned) lines.push(`Brandzustand: ${it.burned}`);
+                    if (it.ware) lines.push(`Ware/Material: ${it.ware}`);
+                    if (it.details) lines.push(`Merkmale: ${it.details}`);
+                    const sh = it.shards || {};
+                    const shParts = Object.entries(sh).map(([k, v]) => `${v} ${k.toUpperCase()}`);
+                    if (shParts.length) lines.push(`Scherben: ${shParts.join(', ')}`);
+                    const ms = it.measurements || {};
+                    const msParts = [];
+                    if (ms.rdm_cm) msParts.push(`Rdm. ${ms.rdm_cm} cm`);
+                    if (ms.bdm_cm) msParts.push(`Bdm. ${ms.bdm_cm} cm`);
+                    if (ms.h_cm) msParts.push(`H. ${ms.h_cm} cm`);
+                    if (msParts.length) lines.push(`Maße: ${msParts.join(' · ')}`);
+                    if (it.anthropology && it.anthropology.summary) {
+                        lines.push(`Anthropologie: ${it.anthropology.summary}${it.anthropology.note ? ' (' + it.anthropology.note + ')' : ''}`);
+                    }
+                    return lines.join('\n');
+                };
+
+                const renderSubcomplexAccordion = (rowObj) => {
+                    const cxs = rowObj.subcomplexes;
+                    if (!Array.isArray(cxs) || cxs.length === 0) return '';
+                    const gravesCnt = rowObj.total_graves || 0;
+                    const uncCnt = rowObj.total_uncertain_complexes || 0;
+                    const otherCnt = cxs.length - gravesCnt - uncCnt;
+                    const summaryParts = [];
+                    if (gravesCnt > 0) summaryParts.push(`${gravesCnt} ${gravesCnt === 1 ? 'Grab' : 'Gräber'}`);
+                    if (uncCnt > 0) summaryParts.push(`${uncCnt} unsichere Komplexe`);
+                    if (otherCnt > 0) summaryParts.push(`${otherCnt} Befunde`);
+                    const totalItems = rowObj.total_items || cxs.reduce((acc, c) => acc + (c.items || []).length, 0);
+
+                    const rowsHtml = cxs.map(cx => {
+                        const meta = [cx.stelle_nr, cx.fund_nr].filter(Boolean).join(' · ');
+                        const anthSummary = cx.anthropology && cx.anthropology.summary ? cx.anthropology.summary : '';
+                        const roleBadgeMap = {
+                            'Urne': 'cx-role-urne',
+                            'Primärbeigabe': 'cx-role-prim',
+                            'Sekundärbeigabe': 'cx-role-sek',
+                            'Leichenbrand': 'cx-role-anthro'
+                        };
+                        const itemsHtml = (cx.items || []).filter(it => it.role !== 'Leichenbrand').map(it => {
+                            const roleShort = it.role === 'Primärbeigabe' ? 'Primär' : (it.role === 'Sekundärbeigabe' ? 'Sekundär' : (it.role || ''));
+                            const roleCls = roleBadgeMap[it.role] || '';
+                            const roleSpan = roleShort ? `<span class="cx-role-tag ${roleCls}">${escapeHtml(roleShort)}</span>` : '';
+                            const typSpan = it.typ ? `<span class="cx-typ-tag">${escapeHtml(it.typ)}</span>` : '';
+                            const qMark = it.uncertain ? '<span class="cx-qmark" title="Unsichere Ansprache">?</span>' : '';
+                            return `<span class="cx-item-pill ${it.uncertain ? 'is-uncertain' : ''}" title="${escapeHtml(buildItemTooltip(it))}">${escapeHtml(it.label)}${qMark}${typSpan}${roleSpan}</span>`;
+                        }).join('');
+
+                        return `
+                        <div class="cx-row ${cx.uncertain ? 'cx-uncertain' : ''}" data-uncertain="${cx.uncertain ? '1' : '0'}" onclick="event.stopPropagation(); focusTermInText('${rowObj.id}', '${escapeHtml(cx.anchor_text || cx.label)}')">
+                            <div class="cx-row-head">
+                                <div class="cx-row-title">
+                                    <span class="cx-label">${escapeHtml(cx.label)}${cx.uncertain ? ' <span class="cx-qmark" title="Befund unsicher">?</span>' : ''}</span>
+                                    ${meta ? `<span class="cx-meta">${escapeHtml(meta)}</span>` : ''}
+                                    ${cx.dating_norm ? `<span class="badge-tag datierung" style="font-size:10px; padding:1px 6px;">${escapeHtml(cx.dating_norm)}</span>` : ''}
+                                    ${anthSummary ? `<span class="cx-anthro-badge" title="${escapeHtml((cx.anthropology && cx.anthropology.note) || 'Anthropologische Bestimmung')}">🦴 ${escapeHtml(anthSummary)}</span>` : ''}
+                                </div>
+                                <button type="button" class="btn-outline" style="font-size:10px; padding:1px 6px;" title="Kontext-Graph für ${escapeHtml(cx.label)} öffnen" onclick="event.stopPropagation(); openMeasureGraphModal('${rowObj.id}', '${escapeHtml(cx.id)}')">🕸️</button>
+                            </div>
+                            ${itemsHtml ? `<div class="cx-items-wrap">${itemsHtml}</div>` : ''}
+                        </div>`;
+                    }).join('');
+
+                    return `
+                    <div class="cx-accordion" onclick="event.stopPropagation()">
+                        <div class="cx-accordion-head" onclick="toggleSubcomplexAccordion(this)">
+                            <span class="cx-accordion-title">▸ <strong>${escapeHtml(summaryParts.join(' · '))}</strong> <span style="color:var(--text-muted); font-weight:400;">(${totalItems} Fundstücke)</span></span>
+                            ${uncCnt > 0 ? `<label class="cx-safe-filter" onclick="event.stopPropagation()"><input type="checkbox" onchange="filterSubcomplexUncertain(this)"> Nur sichere</label>` : ''}
+                        </div>
+                        <div class="cx-accordion-body" style="display:none;">
+                            ${rowsHtml}
+                        </div>
+                    </div>`;
+                };
+
+                card.innerHTML = `
+                    <div class="site-card-header">
+                        <div class="site-card-title-group">
+                            <div class="site-card-ort">
+                                <span>${escapeHtml(r.ort || 'Unbekannt')}</span>
+                                ${r.massnahme && r.massnahme !== '-' ? `<span class="site-card-id">${escapeHtml(r.massnahme)}</span>` : ''}
+                                ${martBadge}
+                            </div>
+                            <div class="site-card-meta">
+                                ${r.kreis && r.kreis !== '-' ? `<span>${escapeHtml(r.kreis)}</span><span>·</span>` : ''}
+                                <span>S. ${escapeHtml(r.page || '-')}</span>
+                                ${r.verified ? `<span style="color:var(--success); font-weight:700;">· ✓ Geprüft</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="site-card-actions">
+                            ${isCva ? `<button type="button" class="btn-outline" onclick="event.stopPropagation(); openCvaPlateModal('${escapeHtml(r.tafel || '')}', '${escapeHtml(r.katalognr || '')}')" style="font-size:10.5px; padding:2px 7px;" title="CVA-Tafelbild mit erkannten Formen, Figuren & Motiven öffnen">🖼️ Tafel</button>` : ''}
+                            <button type="button" class="btn-outline" onclick="event.stopPropagation(); openMeasureGraphModal('${r.id}')" style="font-size:10.5px; padding:2px 7px;" title="Semantischen Zusammenhangs-Graphen öffnen">🕸️ Graph</button>
+                            ${geoBtn}
+                            <button type="button" class="btn-icon" onclick="event.stopPropagation(); scrollToMeasureInText('${r.id}')" title="Im Text zeigen">🔍</button>
+                        </div>
+                    </div>
+                    <div class="site-card-chips">
+                        ${renderGroup(isCva ? 'Stil' : 'Zeit', r.datierung, 'datierung')}
+                        ${renderGroup(isCva ? 'Maße' : 'Befund', r.befunde, 'befund', isCva ? '' : 'keine Befunde')}
+                        ${renderGroup(isCva ? 'Form' : 'Fund', r.funde, 'fund', isCva ? '' : 'keine Funde')}
+                        ${isCva && Array.isArray(r.figuren) && r.figuren.length ? renderGroup('Figuren', r.figuren, 'befund') : ''}
+                        ${isCva && Array.isArray(r.motive) && r.motive.length ? renderGroup('Motive', r.motive, 'datierung') : ''}
+                    </div>
+                    ${renderSubcomplexAccordion(r)}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleSubcomplexAccordion(headEl) {
+            const body = headEl.nextElementSibling;
+            if (!body) return;
+            const isOpen = body.style.display !== 'none';
+            body.style.display = isOpen ? 'none' : 'flex';
+            const titleEl = headEl.querySelector('.cx-accordion-title');
+            if (titleEl) {
+                titleEl.innerHTML = titleEl.innerHTML.replace(isOpen ? '▾' : '▸', isOpen ? '▸' : '▾');
+            }
+        }
+
+        function filterSubcomplexUncertain(checkboxEl) {
+            const acc = checkboxEl.closest('.cx-accordion');
+            if (!acc) return;
+            const onlySafe = checkboxEl.checked;
+            acc.querySelectorAll('.cx-row[data-uncertain="1"]').forEach(el => {
+                el.style.display = onlySafe ? 'none' : '';
+            });
+        }
+
+        // --- C. Command Palette (Ctrl+K / Cmd+K) ---
+        let cmdPaletteItems = [];
+        let cmdPaletteIdx = 0;
+
+        function buildCommandPaletteCatalog() {
+            const items = [
+                { icon: '🗺️', label: 'GIS-Karte öffnen', cat: 'Ansicht', run: () => switchSidebarTab('map') },
+                { icon: '📊', label: 'Fundstellen-Ansicht öffnen', cat: 'Ansicht', run: () => switchSidebarTab('table') },
+                { icon: '🏷️', label: 'SKOS-Export-Liste öffnen', cat: 'Ansicht', run: () => switchSidebarTab('candidates') },
+                { icon: '🃏', label: 'Ansicht: Moderne Fundstellen-Karten', cat: 'Layout', run: () => { switchSidebarTab('table'); setTableDisplayMode('cards'); } },
+                { icon: '📋', label: 'Ansicht: Klassische 7-Spalten-Tabelle', cat: 'Layout', run: () => { switchSidebarTab('table'); setTableDisplayMode('table'); } },
+                { icon: '🌓', label: 'Dark / Light Mode umschalten', cat: 'Design', run: () => toggleTheme() },
+                { icon: '🤖', label: 'Modus: Pipeline-Vorschau', cat: 'Modus', run: () => setAnnotationMode('pipeline') },
+                { icon: '✍️', label: 'Modus: Hand-Annotation', cat: 'Modus', run: () => setAnnotationMode('manual') },
+                { icon: '🔍', label: 'Tastatur-Review-Modus (J/K/V) umschalten', cat: 'Workflow', run: () => toggleReviewMode() },
+                { icon: '⚡', label: 'Alle Orte automatisch georeferenzieren', cat: 'GIS', run: () => { switchSidebarTab('map'); runBatchGeoreferencing(); } },
+                { icon: '📥', label: 'SKOS-Liste als Turtle (.ttl) exportieren', cat: 'Export', run: () => exportCandidatesAsSkosTTL() },
+                { icon: '🗺️', label: 'QGIS GeoJSON exportieren', cat: 'Export', run: () => exportQgisGeoJSON() },
+                { icon: '📊', label: 'CSV (Teilkomplexe / Gräber, normalisiert) exportieren', cat: 'Export', run: () => exportSubcomplexesCSV() },
+                { icon: '🔗', label: 'CIDOC-CRM JSON-LD exportieren', cat: 'Export', run: () => exportCidocCrmJsonLd() },
+                { icon: '💾', label: 'Projekt speichern (.archaeo.json)', cat: 'Projekt', run: () => saveArchaeoProjectFile() },
+                { icon: '🧩', label: 'Profile verwalten / JSON importieren', cat: 'Profil', run: () => openProfileManagerModal() },
+                { icon: '🖼️', label: 'CVA Tafel-Viewer (Formen, Figuren & Motive auf Bildern)', cat: 'CVA', run: () => openCvaPlateModal() },
+                { icon: '📄', label: 'Original-PDF-Scan ein-/ausblenden', cat: 'PDF', run: () => togglePdfSidePreview() }
+            ];
+
+            Object.entries(EMBEDDED_DOCS || {}).forEach(([k, d]) => {
+                items.push({
+                    icon: d.profile === 'cva' ? '🏺' : '📖',
+                    label: `Dokument öffnen: ${d.title || k}`,
+                    cat: 'Dokument',
+                    run: () => { const sel = document.getElementById('docSelect'); if (sel) sel.value = k; loadSelectedDocument(k); }
+                });
+            });
+
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            const rows = (docData?.table_rows || []).slice(0, 40);
+            rows.forEach(r => {
+                if (r.ort && r.ort !== '-') {
+                    items.push({
+                        icon: '📍',
+                        label: `${r.ort} ${r.massnahme && r.massnahme !== '-' ? '(' + r.massnahme + ')' : ''}`,
+                        cat: 'Fundstelle',
+                        run: () => { setActiveMeasure(r.id); scrollToMeasureInText(r.id); }
+                    });
+                }
+            });
+            return items;
+        }
+
+        function openCommandPalette() {
+            const modal = document.getElementById('commandPaletteModal');
+            const input = document.getElementById('cmdPaletteInput');
+            if (!modal || !input) return;
+            modal.classList.add('open');
+            input.value = '';
+            cmdPaletteIdx = 0;
+            renderCommandPaletteList('');
+            setTimeout(() => input.focus(), 30);
+        }
+
+        function closeCommandPalette() {
+            const modal = document.getElementById('commandPaletteModal');
+            if (modal) modal.classList.remove('open');
+        }
+
+        function renderCommandPaletteList(query) {
+            const listEl = document.getElementById('cmdPaletteList');
+            if (!listEl) return;
+            const q = (query || '').toLowerCase().trim();
+            const all = buildCommandPaletteCatalog();
+            cmdPaletteItems = q ? all.filter(it => `${it.label} ${it.cat}`.toLowerCase().includes(q)).slice(0, 14) : all.slice(0, 12);
+            cmdPaletteIdx = 0;
+            listEl.innerHTML = cmdPaletteItems.map((it, idx) => `
+                <div class="cmd-palette-item ${idx === 0 ? 'active' : ''}" onclick="executeCommandPaletteItem(${idx})">
+                    <span>${it.icon} ${escapeHtml(it.label)}</span>
+                    <span class="cmd-palette-cat">${escapeHtml(it.cat)}</span>
+                </div>
+            `).join('') || `<div style="padding:18px; text-align:center; color:var(--text-muted); font-size:12.5px;">Kein passender Befehl.</div>`;
+        }
+
+        function executeCommandPaletteItem(idx) {
+            const item = cmdPaletteItems[idx];
+            closeCommandPalette();
+            if (item && typeof item.run === 'function') item.run();
+        }
+
+        function handleCommandPaletteKey(e) {
+            if (e.key === 'Escape') { closeCommandPalette(); return; }
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                cmdPaletteIdx = Math.min(cmdPaletteItems.length - 1, cmdPaletteIdx + 1);
+                document.querySelectorAll('.cmd-palette-item').forEach((el, i) => el.classList.toggle('active', i === cmdPaletteIdx));
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                cmdPaletteIdx = Math.max(0, cmdPaletteIdx - 1);
+                document.querySelectorAll('.cmd-palette-item').forEach((el, i) => el.classList.toggle('active', i === cmdPaletteIdx));
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                executeCommandPaletteItem(cmdPaletteIdx);
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                const modal = document.getElementById('commandPaletteModal');
+                if (modal && modal.classList.contains('open')) closeCommandPalette();
+                else openCommandPalette();
+            }
+        });
+
+        // --- D. Live Text-Scroll -> GIS Map Auto-FlyTo Sync ---
+        let _scrollFlyTimer = null;
+        let _lastFlownKey = '';
+        document.addEventListener('DOMContentLoaded', () => {
+            setTableDisplayMode(currentTableDisplayMode);
+            document.body.classList.toggle('mode-pipeline', currentAnnotationMode === 'pipeline');
+
+            const wrapper = document.getElementById('textBodyWrapper');
+            if (!wrapper) return;
+            wrapper.addEventListener('scroll', () => {
+                const mapTab = document.getElementById('tabContentMap');
+                const chkFly = document.getElementById('chkMapAutoFly');
+                if (!mapTab || !mapTab.classList.contains('active') || !chkFly || !chkFly.checked || !leafletMapInstance) return;
+
+                clearTimeout(_scrollFlyTimer);
+                _scrollFlyTimer = setTimeout(() => {
+                    const wrapRect = wrapper.getBoundingClientRect();
+                    const marks = wrapper.querySelectorAll('mark.ort, .measure-banner');
+                    for (const el of marks) {
+                        const r = el.getBoundingClientRect();
+                        if (r.top >= wrapRect.top - 10 && r.top <= wrapRect.top + 240) {
+                            const txt = (el.innerText || '').replace(/[📍✓]/g, '').trim();
+                            if (!txt || txt === _lastFlownKey) return;
+                            const resolved = resolveRowCoordinatesOffline({ ort: txt, massnahme: txt });
+                            if (resolved && resolved.lat && resolved.lon) {
+                                _lastFlownKey = txt;
+                                leafletMapInstance.flyTo([resolved.lat, resolved.lon], 13, { duration: 0.75 });
+                                const coordDisplay = document.getElementById('mapSelectedCoordsDisplay');
+                                if (coordDisplay) coordDisplay.innerText = `🧭 Auto-Fly: ${txt}`;
+                            }
+                            return;
+                        }
+                    }
+                }, 260);
+            });
+        });
