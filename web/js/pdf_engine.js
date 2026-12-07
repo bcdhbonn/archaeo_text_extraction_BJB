@@ -7,8 +7,10 @@
         let currentPdfFileName = '';
         let currentPdfTotalPages = 0;
         let currentPdfSelectedPages = new Set();
+        let currentPdfRomanRange = null; // { start, end } when auto-detected
+        let currentPdfDetectedLayout = 'auto'; // '2col' | '1col' | 'auto'
         let currentPdfColumnLayout = 'auto'; // 'auto' | '2col' | '1col'
-        let currentPdfActionMode = 'text'; // 'text' | 'ai'
+        let currentPdfActionMode = 'text'; // kept for legacy compatibility
         let isAiExtractionCancelled = false;
 
         function openPdfProcessingModal() {
@@ -18,6 +20,141 @@
 
         function closePdfProcessingModal() {
             document.getElementById('pdfProcessingModal').style.display = 'none';
+        }
+
+        async function autoScanPdfRomanAndLayout() {
+            if (!currentPdfDoc || !currentPdfTotalPages) return;
+            const banner = document.getElementById('pdfAutoDetectBanner');
+            const romanEl = document.getElementById('pdfAutoRomanStatus');
+            const layoutEl = document.getElementById('pdfAutoLayoutStatus');
+            const btnRoman = document.getElementById('btnPresetRoman');
+
+            if (banner) banner.style.display = 'flex';
+            if (romanEl) romanEl.innerText = `🔍 Scanne ${currentPdfTotalPages} Seiten nach Kapitel „Römische Zeit“…`;
+            if (layoutEl) layoutEl.innerText = '📐 Prüfe Spalten-Layout…';
+
+            // Ported 1:1 from src/archaeo_extract/epoch_slicer.py (visual-line heading detection!)
+            const romanInlineRe = /^\s*(?:(?:\d{2,4}\s+)?(?:Hallstatt-\s*und\s+Lat[eè]nezeit\s*\/\s*)?)?R\s*[oö0bed6]\s*m\s*i\s*s\s*c\s*h\s*e\s+(?:K\s*a\s*i\s*s\s*e\s*r\s*)?Z\s*e\s*i\s*t(?:\s*\d{2,4})?\s*$/i;
+            const romanCompactRe = /^(?:[\d.\-–—/]+)?(?:hallstatt-?undlat[eè]nezeit\/)?r[oö0bed6]mische(?:kaiser)?zeit(?:\/[a-zäöüß]+)?(?:[\d.\-–—]+)?$|^(?:[\d.\-–—/]+)?r[oö0bed6]merzeit(?:[\d.\-–—]+)?$/i;
+            const postRomanInlineRe = /^\s*(?:\d{2,4}\s+)?(?:Fr\s*[aäde]\s*n\s*k\s*i\s*s\s*c\s*h\s*e\s+Z\s*e\s*i\s*t(?:\s*\([^)]*\))?|M\s*e\s*r\s*o\s*w\s*i\s*n\s*g\s*e\s*r\s*z\s*e\s*i\s*t|M\s*i\s*t\s*t\s*e\s*l\s*a\s*l\s*t\s*e\s*r(?:\s+und\s+(?:fr[uüi]{1,2}he\s+)?N\s*e\s*u\s*z\s*e\s*i\s*t)?|F\s*r\s*[uüi]{1,2}\s*h\s*e\s*s\s+M\s*i\s*t\s*t\s*e\s*l\s*a\s*l\s*t\s*e\s*r|U\s*n\s*b\s*e\s*s\s*t\s*i\s*m\s*m\s*t\s*e\s+Z\s*e\s*i\s*t|N\s*e\s*u\s*z\s*e\s*i\s*t)(?:\s*\d{2,4})?\s*$/i;
+            const frontmatterExclRe = /\b(sammlung|abteilung|museum|jahresbericht|tätigkeitsbericht|lehrveranstaltung|vorlesung|publikation)\b/i;
+            const romanRunningRe = /R[oö0be]mische\s+(?:Kaiser)?[Zz]eit|R[oö0be]merzeit/i;
+            const tocLineRe = /R[oö0be]mische\s+Zeit\s*[.\s·]{3,}\s*\d+/i;
+
+            const isRomanHeadingLine = (line) => {
+                const s = line.trim();
+                if (!s || s.length > 65 || frontmatterExclRe.test(s) || tocLineRe.test(s)) return false;
+                if (romanInlineRe.test(s)) return true;
+                const compact = s.replace(/\s+/g, '').toLowerCase();
+                return romanCompactRe.test(compact);
+            };
+            const isPostRomanHeadingLine = (line) => {
+                const s = line.trim();
+                if (!s || s.length > 65 || frontmatterExclRe.test(s)) return false;
+                return postRomanInlineRe.test(s);
+            };
+
+            let romanStart = null;
+            let romanEnd = null;
+            const romanRunningPages = [];
+
+            // 1. Scan all pages using visual Y-grouped lines (matches epoch_slicer.py)
+            for (let p = 1; p <= currentPdfTotalPages; p++) {
+                try {
+                    const page = await currentPdfDoc.getPage(p);
+                    const tc = await page.getTextContent({ normalizeWhitespace: false });
+                    const lineMap = new Map();
+                    for (const it of tc.items) {
+                        if (!it.str || !it.str.trim()) continue;
+                        const yKey = Math.round(it.transform[5] / 4.0) * 4.0;
+                        if (!lineMap.has(yKey)) lineMap.set(yKey, []);
+                        lineMap.get(yKey).push(it);
+                    }
+                    const sortedYs = Array.from(lineMap.keys()).sort((a, b) => b - a); // top-to-bottom
+                    const lines = sortedYs.map(y =>
+                        lineMap.get(y).sort((a, b) => a.transform[4] - b.transform[4]).map(it => it.str).join(' ').replace(/\s+/g, ' ').trim()
+                    );
+
+                    // Check top 2 lines for running header ("Römische Zeit" / "Hallstatt- und Latenezeit/Römische Zeit")
+                    const topText = lines.slice(0, 2).join(' ');
+                    if (romanRunningRe.test(topText) && !frontmatterExclRe.test(topText) && !tocLineRe.test(topText)) {
+                        romanRunningPages.push(p);
+                    }
+
+                    for (const ln of lines) {
+                        if (romanStart === null && isRomanHeadingLine(ln)) {
+                            romanStart = p;
+                            break;
+                        }
+                        if (romanStart !== null && p > romanStart && isPostRomanHeadingLine(ln)) {
+                            romanEnd = p; // include transition page (matches epoch_slicer.py)
+                            break;
+                        }
+                    }
+                    if (romanStart !== null && romanEnd !== null) break;
+                } catch (_e) { /* skip unreadable page */ }
+            }
+
+            // Fallback / refinement using running header pages (handles split headings like "Hallstatt- und Latenezeit / Römische Zeit")
+            if (romanRunningPages.length > 0) {
+                if (romanStart === null || romanRunningPages[0] < romanStart) {
+                    romanStart = romanRunningPages[0];
+                }
+                const lastRun = romanRunningPages[romanRunningPages.length - 1];
+                if (romanEnd === null || (lastRun > romanEnd && lastRun - romanEnd <= 3)) {
+                    romanEnd = lastRun;
+                }
+            }
+            if (romanStart !== null && romanEnd === null) {
+                romanEnd = Math.min(currentPdfTotalPages, romanStart + 25);
+            }
+
+            if (romanStart !== null) {
+                currentPdfRomanRange = { start: romanStart, end: romanEnd };
+                const cnt = romanEnd - romanStart + 1;
+                if (romanEl) romanEl.innerText = `✓ Römische Zeit automatisch erkannt: PDF-S. ${romanStart}–${romanEnd} (${cnt} von ${currentPdfTotalPages} Seiten)`;
+                if (btnRoman) {
+                    btnRoman.disabled = false;
+                    btnRoman.innerText = `🏛️ Römische Zeit (${romanStart}-${romanEnd})`;
+                }
+                document.getElementById('pdfPageRangeInput').value = `${romanStart}-${romanEnd}`;
+                setPdfRangePreset(`${romanStart}-${romanEnd}`);
+            } else {
+                currentPdfRomanRange = null;
+                if (romanEl) romanEl.innerText = `ℹ️ Kein eigenes Kapitel „Römische Zeit“ erkannt — Seiten bitte manuell wählen`;
+                if (btnRoman) btnRoman.disabled = true;
+            }
+
+            // 2. Auto-detect 1-column vs 2-column layout on up to 3 sample pages
+            const samplePages = romanStart !== null
+                ? [romanStart, Math.min(romanStart + 1, romanEnd), Math.min(romanStart + 2, romanEnd)]
+                : [1, Math.min(2, currentPdfTotalPages), Math.min(3, currentPdfTotalPages)];
+            const uniqueSamples = Array.from(new Set(samplePages));
+            let twoColVotes = 0;
+            let oneColVotes = 0;
+
+            for (const sp of uniqueSamples) {
+                try {
+                    const page = await currentPdfDoc.getPage(sp);
+                    const vp = page.getViewport({ scale: 1.0 });
+                    const tc = await page.getTextContent({ normalizeWhitespace: false });
+                    const items = tc.items.filter(it => it.str && it.str.trim().length > 0);
+                    if (items.length < 25) continue;
+                    const gutter = analyzePageColumns(items, vp.width, 'auto');
+                    if (gutter !== null) twoColVotes++;
+                    else oneColVotes++;
+                } catch (_e) {}
+            }
+
+            if (twoColVotes > oneColVotes) {
+                currentPdfDetectedLayout = '2col';
+                if (layoutEl) layoutEl.innerText = `✓ Layout automatisch erkannt: 2-spaltig (Spaltenschnitt aktiv, manuell änderbar)`;
+                setPdfColumnLayout('2col');
+            } else {
+                currentPdfDetectedLayout = '1col';
+                if (layoutEl) layoutEl.innerText = `✓ Layout automatisch erkannt: 1-spaltig (Seitenbreite, manuell änderbar)`;
+                setPdfColumnLayout('1col');
+            }
         }
 
         async function handlePdfSelectedForModal(evt) {
@@ -31,6 +168,7 @@
 
             currentPdfFile = file;
             currentPdfFileName = file.name;
+            currentPdfRomanRange = null;
 
             document.getElementById('pdfModalFileName').innerText = file.name;
             document.getElementById('pdfModalFileInfo').innerText = `Lade PDF-Seiten (${(file.size / (1024*1024)).toFixed(1)} MB)...`;
@@ -42,37 +180,95 @@
 
                 document.getElementById('pdfModalFileInfo').innerText = `PDF geladen: ${currentPdfTotalPages} Seiten.`;
 
-                // Show options
+                // Show options + live PDF preview column
                 document.getElementById('pdfPageSelectionGroup').style.display = 'block';
                 document.getElementById('pdfColumnLayoutGroup').style.display = 'block';
                 document.getElementById('pdfActionModeGroup').style.display = 'block';
+                const prevCol = document.getElementById('pdfModalPreviewCol');
+                if (prevCol) prevCol.style.display = 'flex';
                 document.getElementById('btnRunPdfExtraction').disabled = false;
 
-                // Initial selection: first 10 pages or all if <= 10
+                // Initial fallback selection while auto-scan runs
                 const initialEnd = Math.min(10, currentPdfTotalPages);
                 document.getElementById('pdfPageRangeInput').value = `1-${initialEnd}`;
                 setPdfRangePreset(`1-${initialEnd}`);
+
+                // Automatically detect "Römische Zeit" chapter & 1/2-column layout
+                await autoScanPdfRomanAndLayout();
+
+                // Preview the first selected page (e.g. start of "Römische Zeit") immediately
+                const firstSel = Array.from(currentPdfSelectedPages).sort((a, b) => a - b)[0] || 1;
+                renderPdfModalPreviewPage(firstSel);
             } catch(err) {
                 alert(`Fehler beim Öffnen der PDF: ${err.message}`);
             }
+        }
+
+        let currentModalPreviewPage = 1;
+        let modalPreviewRenderSeq = 0;
+
+        function updateModalPreviewSelectButton() {
+            const btn = document.getElementById('btnTogglePreviewPageSelect');
+            if (!btn) return;
+            const isSel = currentPdfSelectedPages.has(currentModalPreviewPage);
+            btn.innerText = isSel ? '✓ Gewählt' : '+ Auswählen';
+            btn.style.background = isSel ? '#16a34a' : '#1e293b';
+            btn.style.borderColor = isSel ? '#22c55e' : '#475569';
+        }
+
+        async function renderPdfModalPreviewPage(pNum) {
+            if (!currentPdfDoc || !currentPdfTotalPages) return;
+            const targetPage = Math.max(1, Math.min(pNum, currentPdfTotalPages));
+            currentModalPreviewPage = targetPage;
+
+            const lbl = document.getElementById('pdfModalPreviewLabel');
+            if (lbl) lbl.innerText = `Seite ${targetPage} / ${currentPdfTotalPages}`;
+            updateModalPreviewSelectButton();
+
+            const canvas = document.getElementById('pdfModalPreviewCanvas');
+            if (!canvas) return;
+            const seq = ++modalPreviewRenderSeq;
+
+            try {
+                const page = await currentPdfDoc.getPage(targetPage);
+                if (seq !== modalPreviewRenderSeq) return;
+                const baseVp = page.getViewport({ scale: 1.0 });
+                const scale = Math.min(1.6, Math.max(0.75, 420 / baseVp.width));
+                const vp = page.getViewport({ scale });
+                canvas.width = vp.width;
+                canvas.height = vp.height;
+                const ctx = canvas.getContext('2d');
+                await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            } catch (_e) { /* ignore cancelled render */ }
+        }
+
+        function stepPdfModalPreview(delta) {
+            renderPdfModalPreviewPage(currentModalPreviewPage + delta);
+        }
+
+        function toggleCurrentPreviewPageSelection() {
+            togglePdfPageTile(currentModalPreviewPage);
         }
 
         function setPdfRangePreset(preset) {
             if (!currentPdfTotalPages) return;
             currentPdfSelectedPages.clear();
 
-            if (preset === 'all') {
+            if (preset === 'roman' && currentPdfRomanRange) {
+                for (let i = currentPdfRomanRange.start; i <= currentPdfRomanRange.end; i++) currentPdfSelectedPages.add(i);
+                document.getElementById('pdfPageRangeInput').value = `${currentPdfRomanRange.start}-${currentPdfRomanRange.end}`;
+            } else if (preset === 'all') {
                 for (let i = 1; i <= currentPdfTotalPages; i++) currentPdfSelectedPages.add(i);
                 document.getElementById('pdfPageRangeInput').value = `1-${currentPdfTotalPages}`;
-            } else if (preset === 'first5') {
+            } else if (preset === 'first5' || preset === '1-5') {
                 const maxP = Math.min(5, currentPdfTotalPages);
                 for (let i = 1; i <= maxP; i++) currentPdfSelectedPages.add(i);
                 document.getElementById('pdfPageRangeInput').value = `1-${maxP}`;
-            } else if (preset === 'first10') {
+            } else if (preset === 'first10' || preset === '1-10') {
                 const maxP = Math.min(10, currentPdfTotalPages);
                 for (let i = 1; i <= maxP; i++) currentPdfSelectedPages.add(i);
                 document.getElementById('pdfPageRangeInput').value = `1-${maxP}`;
-            } else if (preset === 'first20') {
+            } else if (preset === 'first20' || preset === '1-20') {
                 const maxP = Math.min(20, currentPdfTotalPages);
                 for (let i = 1; i <= maxP; i++) currentPdfSelectedPages.add(i);
                 document.getElementById('pdfPageRangeInput').value = `1-${maxP}`;
@@ -83,6 +279,8 @@
                 for (let i = s; i <= e; i++) currentPdfSelectedPages.add(i);
             }
             renderPdfPageTiles();
+            const firstSel = Array.from(currentPdfSelectedPages).sort((a, b) => a - b)[0];
+            if (firstSel && currentPdfDoc) renderPdfModalPreviewPage(firstSel);
         }
 
         function handlePdfRangeInput(val) {
@@ -125,6 +323,7 @@
                 document.getElementById('pdfPageRangeInput').value = formatPageRangeList(sorted);
             }
             renderPdfPageTiles();
+            renderPdfModalPreviewPage(pNum);
         }
 
         function formatPageRangeList(arr) {
@@ -321,32 +520,30 @@
         function assembleColumnParagraphs(colItems, dehyphenate) {
             if (!colItems || colItems.length === 0) return "";
 
-            // Sort top-to-bottom (y descending in PDF coords), left-to-right (x ascending)
-            colItems.sort((a, b) => {
-                const ay = a.transform[5], by = b.transform[5];
-                if (Math.abs(ay - by) <= 3.5) {
-                    return a.transform[4] - b.transform[4];
-                }
-                return by - ay;
-            });
+            // 1) Strictly transitive top-to-bottom sort (never mix abs(y)<=3.5 inside Array.sort — V8 TimSort scrambles skewed scans!)
+            colItems.sort((a, b) => b.transform[5] - a.transform[5]);
 
-            // Group into lines
+            // 2) Group into visual lines (tolerance 4.5pt for slightly skewed 1990s scans)
             const lines = [];
             let curLineItems = [];
             let curY = null;
 
             for (const it of colItems) {
                 const y = it.transform[5];
-                if (curY === null || Math.abs(y - curY) <= 3.5) {
+                if (curY === null || Math.abs(y - curY) <= 4.5) {
                     curLineItems.push(it);
                     if (curY === null) curY = y;
                 } else {
+                    curLineItems.sort((a, b) => a.transform[4] - b.transform[4]);
                     lines.push({ items: curLineItems, y: curY });
                     curLineItems = [it];
                     curY = y;
                 }
             }
-            if (curLineItems.length > 0) lines.push({ items: curLineItems, y: curY });
+            if (curLineItems.length > 0) {
+                curLineItems.sort((a, b) => a.transform[4] - b.transform[4]);
+                lines.push({ items: curLineItems, y: curY });
+            }
             if (lines.length === 0) return "";
 
             // Assemble line texts with horizontal space detection
@@ -364,7 +561,7 @@
                         const currX0 = it.transform[4];
                         const gap = currX0 - prevX1;
 
-                        if (gap >= 2.0) {
+                        if (gap >= 1.3) {
                             if (!lineText.endsWith(' ') && !str.startsWith(' ')) {
                                 lineText += ' ';
                             }
@@ -408,8 +605,8 @@
                 if (!curPara) {
                     curPara = curLine.text;
                 } else {
-                    if (dehyphenate && /[\wöäüß]-[­]?$/i.test(curPara)) {
-                        curPara = curPara.replace(/-[­]?$/, '') + curLine.text;
+                    if (dehyphenate && /[A-Za-zÄÖÜäöüß][-\u00ad]$/.test(curPara) && /^[a-zäöüß]/.test(curLine.text)) {
+                        curPara = curPara.replace(/[-\u00ad]$/, '') + curLine.text;
                     } else {
                         curPara += ' ' + curLine.text;
                     }
@@ -464,6 +661,50 @@
             if (aiSec) aiSec.style.display = (mode === 'ai') ? 'block' : 'none';
         }
 
+        function updatePipelineStepper(stepState) {
+            const bar = document.getElementById('pipelineStepperBar');
+            if (!bar) return;
+            bar.style.display = 'flex';
+            const b1 = document.getElementById('stepBtn1');
+            const b2 = document.getElementById('stepBtn2');
+            const b3 = document.getElementById('stepBtn3');
+            const l1 = document.getElementById('step1Label');
+            const l2 = document.getElementById('step2Label');
+            const l3 = document.getElementById('step3Label');
+
+            [b1, b2, b3].forEach(b => { if (b) b.classList.remove('active', 'done'); });
+            if (stepState.s1Label && l1) l1.innerText = stepState.s1Label;
+            if (stepState.s2Label && l2) l2.innerText = stepState.s2Label;
+            if (stepState.s3Label && l3) l3.innerText = stepState.s3Label;
+
+            if (stepState.active === 2) {
+                if (b1) b1.classList.add('done');
+                if (b2) b2.classList.add('active');
+            } else if (stepState.active === 3) {
+                if (b1) b1.classList.add('done');
+                if (b2) b2.classList.add('done');
+                if (b3) b3.classList.add('active');
+            } else if (stepState.active === 4) {
+                if (b1) b1.classList.add('done');
+                if (b2) b2.classList.add('done');
+                if (b3) b3.classList.add('done');
+            }
+        }
+
+        function cleanBjbPageTextBrowser(txt) {
+            if (!txt) return '';
+            let s = txt.normalize('NFKC').replace(/\u00ad/g, '');
+            // Strip BJB running headers ("526 Römische Zeit", "Römische Zeit 599", "442 Ausgrabungen, Funde und Befunde 1997")
+            s = s.replace(/\b(?:R[öo]mische\s+Zeit\s+\d{1,4}|\d{1,4}\s+R[öo]mische\s+Zeit)\b/gi, '');
+            s = s.replace(/\b(?:\d{1,4}\s+)?Ausgrabungen,\s+Funde\s+und\s+Befunde\s+\d{4}(?:\s+\d{1,4})?\b/gi, '');
+            s = s.replace(/^\s*(?:\d{1,4}\s+)?(?:R[öo]mische\s+Zeit|Vorgeschichte|Mittelalter(?:\s+und\s+Neuzeit)?|Neuzeit)(?:\s+\d{1,4})?\s*$/gim, '');
+            // Normalize OCR-split LVR activity prefixes: "(n W2008/0342 )" -> "(nW2008/0342)"
+            s = s.replace(/\(\s*([nNoOpP])\s+([wWiIvVrR]\s*\d{2,4}\/\d{3,4})\s*\)/g, (_, a, b) => `(${a}${b.replace(/\s+/g, '')})`);
+            s = s.replace(/[ \t]{2,}/g, ' ');
+            return s.trim();
+        }
+
+        // SCHRITT 1: Nur Seiten laden, Layout anwenden & Text bereinigen (sauber getrennt von SKOS & KI!)
         async function runPdfProcessing() {
             if (!currentPdfDoc || currentPdfSelectedPages.size === 0) {
                 alert("Bitte wählen Sie mindestens eine PDF-Seite aus.");
@@ -476,25 +717,465 @@
             const detectBookPages = document.getElementById('chkDetectBookPages')?.checked !== false;
 
             closePdfProcessingModal();
+            showToast(`📖 Schritt 1: Lade & bereinige ${selectedPages.length} Seiten (Layout: ${colLayout})...`, 'info');
 
-            if (currentPdfActionMode === 'text') {
-                showToast(`📖 Extrahiere ${selectedPages.length} Seiten (Layout: ${colLayout})...`, 'info');
-                try {
-                    let fullDocText = "";
-                    for (let idx = 0; idx < selectedPages.length; idx++) {
-                        const pNum = selectedPages[idx];
-                        const page = await currentPdfDoc.getPage(pNum);
-                        const pageTextObj = await extractSinglePageFromPdf(page, pNum, colLayout, dehyphenate, detectBookPages);
-                        fullDocText += `\n\n--- SEITE ${pageTextObj.label} ---\n\n` + pageTextObj.text;
-                    }
-                    const docTitle = currentPdfFileName.replace(/\.pdf$/i, '');
-                    loadParsedTextIntoEditor(docTitle, fullDocText.trim());
-                    showToast(`✅ ${selectedPages.length} Seiten erfolgreich geladen!`, 'success');
-                } catch(err) {
-                    alert(`Fehler bei der PDF-Extraktion: ${err.message}`);
+            try {
+                let fullDocText = "";
+                const pageMeta = [];
+                for (let idx = 0; idx < selectedPages.length; idx++) {
+                    const pNum = selectedPages[idx];
+                    const page = await currentPdfDoc.getPage(pNum);
+                    const pageTextObj = await extractSinglePageFromPdf(page, pNum, colLayout, dehyphenate, detectBookPages);
+                    const cleanedPageText = cleanBjbPageTextBrowser(pageTextObj.text);
+                    fullDocText += `\n\n--- SEITE ${pageTextObj.label} ---\n\n` + cleanedPageText;
+                    pageMeta.push({ pdfPage: pNum, label: pageTextObj.label });
                 }
+                const docTitle = currentPdfFileName.replace(/\.pdf$/i, '');
+                loadParsedTextIntoEditor(docTitle, fullDocText.trim());
+
+                const docData = EMBEDDED_DOCS[activeDocKey];
+                if (docData) {
+                    docData.pdf_pages_meta = pageMeta;
+                    docData.exact_matches_by_page = {};
+                    docData.spans = [];
+                }
+
+                const layoutLabel = colLayout === '2col' ? '2-spaltig' : (colLayout === '1col' ? '1-spaltig' : 'Auto');
+                updatePipelineStepper({
+                    active: 2,
+                    s1Label: `✓ ${selectedPages.length} S. (${layoutLabel})`,
+                    s2Label: '⚡ SKOS Exact-Match',
+                    s3Label: '🤖 An KI senden'
+                });
+                showToast(`✅ Schritt 1 fertig (${selectedPages.length} Seiten). Jetzt oben auf «2. ⚡ SKOS Exact-Match» klicken!`, 'success');
+            } catch(err) {
+                alert(`Fehler bei der PDF-Extraktion: ${err.message}`);
+            }
+        }
+
+        // SCHRITT 2: Lokaler Exact-Match gegen das gesamte SKOS-Vokabular + Gazetteer + Aktivitätsnummern
+        function runStep2SkosExactMatch() {
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            if (!docData || !docData.raw_text) {
+                showToast("⚠️ Bitte zuerst ein Dokument oder PDF laden (Schritt 1).", "error");
+                return;
+            }
+
+            const rawText = docData.raw_text;
+            const stopwords = new Set([
+                'zeit','rest','stelle','teil','lage','form','spur','seite','ende','mitte','anfang','fläche','raum',
+                'höhe','tiefe','breite','länge','ort','stadt','dorf','feld','berg','wald','bach','fluss','bau','werk',
+                'fund','befund','objekt','gegenstand','material','struktur','anlage','bereich','zone','ebene','linie',
+                'punkt','gruppe','komplex','rand','wand','boden','band','weg','haus','stein','holz','erde','sand',
+                'kies','lehm','kalk','ton','wasser','feuer','metall','ring','haken','nagel','deckel','henkel','fuß',
+                'positiv','positive','negativ','negative','baugrube','acker','begehung','verfüllung','groß','klein'
+            ]);
+            const preNegRe = /\b(?:keine|kein|ohne|keinerlei|nicht|als\s+aus)\s+(?:[a-zäöüß]+\s+){0,2}$/i;
+            const postNegRe = /^(?:[^.!?\n;]|\bu\.){0,80}\b(?:(?:wurde[n]?|konnte[n]?|sind|war(?:en)?)\s+(?:nicht|keine?)\s+(?:beobachtet|festgestellt|nachgewiesen|gefunden|belegt)|fehl(?:t|te|ten|en))\b/i;
+
+            const isNegated = (st, en) =>
+                preNegRe.test(rawText.slice(Math.max(0, st - 45), st)) ||
+                postNegRe.test(rawText.slice(en, Math.min(rawText.length, en + 100)));
+
+            const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const rawSpans = [];
+
+            const genGermanUmlautStem = (w) => {
+                if (!w || w.includes(' ') || w.length < 4) return null;
+                const hasTail = w.length >= 5 && /(?:en|el|er)$/.test(w);
+                const base = hasTail ? w.slice(0, -2) : w;
+                const tail = hasTail ? w.slice(-2) : '';
+                const m = base.match(/(au|[aou])([^aeiouäöüy]*)$/);
+                if (!m) return null;
+                const uml = { au: 'äu', a: 'ä', o: 'ö', u: 'ü' }[m[1]];
+                const res = base.slice(0, m.index) + uml + m[2] + tail;
+                return res !== w ? res : null;
+            };
+
+            // 1. Exact SKOS Vocabulary Scan (Datierung, Befund, Fund) with automatic German umlaut & inflection NLP
+            const catMap = [['Datierung', 'datierung'], ['Befund', 'befund'], ['Fund', 'fund']];
+            for (const [vCat, sCat] of catMap) {
+                const items = (activeLocalVocab && activeLocalVocab[vCat]) ? activeLocalVocab[vCat] : [];
+                const labelMap = new Map();
+                for (const it of items) {
+                    const pref = (it.term || '').trim();
+                    if (!pref) continue;
+                    const cands = [pref, pref.replace(/\s*\([^)]*\)/g, '').trim(), ...(it.alt || [])];
+                    for (const c of cands) {
+                        const cl = c.trim().toLowerCase();
+                        if (cl.length < 4 || stopwords.has(cl) || /^\d+$/.test(cl)) continue;
+                        if (!labelMap.has(cl)) labelMap.set(cl, pref);
+                        const uStem = genGermanUmlautStem(cl);
+                        if (uStem && uStem.length >= 4 && !stopwords.has(uStem) && !labelMap.has(uStem)) {
+                            labelMap.set(uStem, pref);
+                        }
+                    }
+                }
+                const keys = Array.from(labelMap.keys()).sort((a, b) => b.length - a.length);
+                // Chunk regex into groups of 250 for fast JS RegExp execution
+                for (let i = 0; i < keys.length; i += 250) {
+                    const chunk = keys.slice(i, i + 250);
+                    const pat = new RegExp(`(?<![A-Za-zäöüÄÖÜß0-9])(${chunk.map(escRe).join('|')})(?:ern|en|er|es|em|e|n|s)?(?![A-Za-zäöüÄÖÜß0-9])`, 'gi');
+                    let m;
+                    while ((m = pat.exec(rawText)) !== null) {
+                        const st = m.index, en = st + m[0].length;
+                        if (isNegated(st, en)) continue;
+                        const pref = labelMap.get(m[1].toLowerCase()) || m[0];
+                        rawSpans.push({ start: st, end: en, category: sCat, text: m[0], row_id: '', skos: `${pref} (SKOS)`, skos_type: 'direct' });
+                    }
+                }
+            }
+
+            // 2. BJB Century / Epoch & Activity Code patterns
+            const extraPats = [
+                { re: /\b(?:(?:erste[ns]?|zweite[ns]?|Anfang|Mitte|Ende)\s+(?:Hälfte|Drittel|Viertel)?\s*(?:des\s+)?)?\d+\.\s*(?:(?:und|u\.|bis|[-–/])\s*\d+\.\s*)?(?:Jahrh\.|Jahrhundert[es]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?/gi, cat: 'datierung', skosFn: m => m },
+                { re: /\b(?:frühröm\.|spätröm\.|röm\.)/gi, cat: 'datierung', skosFn: m => /spät/i.test(m) ? 'Spätrömische Zeit (SKOS)' : (/früh/i.test(m) ? 'Frührömische Zeit (SKOS)' : 'Römische Zeit (SKOS)') },
+                { re: /\(\s*(?:[A-Za-z]{1,3}\s*\d{2,4}\/\d{3,4}(?:\s*(?:u\.|und|,|[-–])\s*\d{3,4})*|\d{3,4}\/\d{3,4}(?:\s*(?:u\.|und|,|[-–])\s*\d{3,4})*)\s*\)/g, cat: 'aktivitaet', skosFn: m => `Aktivitätsnr.: ${m.trim()}` }
+            ];
+            for (const ep of extraPats) {
+                let m;
+                while ((m = ep.re.exec(rawText)) !== null) {
+                    const st = m.index, en = st + m[0].length;
+                    if (ep.cat !== 'aktivitaet' && isNegated(st, en)) continue;
+                    rawSpans.push({ start: st, end: en, category: ep.cat, text: m[0], row_id: '', skos: ep.skosFn(m[0]), skos_type: 'direct' });
+                }
+            }
+
+            // 3. Rhineland Gazetteer exact place matches
+            if (typeof GAZETTEER_DATA !== 'undefined' && GAZETTEER_DATA) {
+                const placeNames = Object.values(GAZETTEER_DATA)
+                    .map(g => (g.place || '').trim())
+                    .filter(p => p.length >= 4)
+                    .sort((a, b) => b.length - a.length);
+                for (let i = 0; i < placeNames.length; i += 250) {
+                    const chunk = placeNames.slice(i, i + 250);
+                    const pat = new RegExp(`(?<![A-Za-zäöüÄÖÜß0-9])(${chunk.map(escRe).join('|')})(?![A-Za-zäöüÄÖÜß0-9])`, 'g');
+                    let m;
+                    while ((m = pat.exec(rawText)) !== null) {
+                        rawSpans.push({ start: m.index, end: m.index + m[0].length, category: 'ort', text: m[0], row_id: '', skos: `Ort: ${m[0]}`, skos_type: 'direct' });
+                    }
+                }
+            }
+
+            // Deduplicate overlapping spans (aktivitaet > datierung > befund > fund > ort; longest wins)
+            const prio = { aktivitaet: 10, datierung: 5, befund: 4, fund: 3, ort: 1 };
+            rawSpans.sort((a, b) => (a.start - b.start) || ((prio[b.category] || 0) - (prio[a.category] || 0)) || ((b.end - b.start) - (a.end - a.start)));
+            const filtered = [];
+            let lastEnd = 0;
+            for (const s of rawSpans) {
+                if (s.start >= lastEnd) {
+                    filtered.push(s);
+                    lastEnd = s.end;
+                }
+            }
+
+            // Group exact matches by page section for Step 3 AI context
+            const pageSections = [];
+            const pageRe = /---\s*SEITE\s*([^\s-]+)\s*---/gi;
+            let pm;
+            while ((pm = pageRe.exec(rawText)) !== null) {
+                pageSections.push({ label: pm[1], start: pm.index });
+            }
+            const byPage = {};
+            for (let i = 0; i < pageSections.length; i++) {
+                const pStart = pageSections[i].start;
+                const pEnd = (i + 1 < pageSections.length) ? pageSections[i + 1].start : rawText.length;
+                const pLbl = pageSections[i].label;
+                const bucket = { datierung: new Set(), befund: new Set(), fund: new Set(), ort: new Set(), aktivitaet: new Set() };
+                for (const sp of filtered) {
+                    if (sp.start >= pStart && sp.start < pEnd && bucket[sp.category]) {
+                        bucket[sp.category].add(sp.skos || sp.text);
+                    }
+                }
+                byPage[pLbl] = {
+                    datierung: Array.from(bucket.datierung),
+                    befund: Array.from(bucket.befund),
+                    fund: Array.from(bucket.fund),
+                    ort: Array.from(bucket.ort),
+                    aktivitaet: Array.from(bucket.aktivitaet)
+                };
+            }
+
+            docData.spans = filtered;
+            docData.exact_matches_by_page = byPage;
+
+            // Show highlights immediately in pipeline view
+            currentAnnotationMode = 'pipeline';
+            document.body.classList.add('mode-pipeline');
+            const btnMan = document.getElementById('btnModeManual');
+            const btnPipe = document.getElementById('btnModePipeline');
+            if (btnMan) btnMan.classList.remove('active');
+            if (btnPipe) btnPipe.classList.add('active');
+            renderDocumentContent(docData);
+
+            updatePipelineStepper({
+                active: 3,
+                s2Label: `✓ ${filtered.length} SKOS-Treffer`,
+                s3Label: '🤖 3. An KI senden'
+            });
+            showToast(`⚡ Schritt 2 fertig: ${filtered.length} exakte SKOS- & Orts-Treffer markiert. Jetzt «3. 🤖 An KI senden» klicken!`, 'success');
+        }
+
+        // SCHRITT 3: Vorannotierten Text + SKOS Exact-Matches seitenweise an die KI schicken
+        async function runStep3AiExtractionFromEditor() {
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            if (!docData || !docData.raw_text) {
+                showToast("⚠️ Bitte zuerst ein PDF laden (Schritt 1).", "error");
+                return;
+            }
+
+            const isClaude = (currentLlmProvider === 'claude');
+            const activeKey = isClaude ? claudeApiKey : geminiApiKey;
+            if (!activeKey) {
+                alert(`Kein API-Key für ${isClaude ? 'Anthropic Claude' : 'Google Gemini'} hinterlegt.\nBitte tragen Sie zuerst Ihren Key oben rechts über «🤖 Gemini 3.5» ein.`);
+                openLlmSettingsModal();
+                return;
+            }
+
+            // If user skipped Step 2, run Exact-Match automatically first so the AI gets verified SKOS anchors!
+            if (!docData.exact_matches_by_page || Object.keys(docData.exact_matches_by_page).length === 0) {
+                runStep2SkosExactMatch();
+            }
+
+            // Split raw_text into page chunks by "--- SEITE X ---"
+            const rawText = docData.raw_text;
+            const chunks = [];
+            const pageRe = /---\s*SEITE\s*([^\s-]+)\s*---/gi;
+            const markers = [];
+            let pm;
+            while ((pm = pageRe.exec(rawText)) !== null) {
+                markers.push({ label: pm[1], end: pm.index + pm[0].length, start: pm.index });
+            }
+            if (markers.length === 0) {
+                chunks.push({ label: '1', text: rawText });
             } else {
-                startAiExtractionWorkflow(selectedPages, colLayout, dehyphenate, detectBookPages);
+                for (let i = 0; i < markers.length; i++) {
+                    const bodyStart = markers[i].end;
+                    const bodyEnd = (i + 1 < markers.length) ? markers[i + 1].start : rawText.length;
+                    const body = rawText.slice(bodyStart, bodyEnd).trim();
+                    if (body.length > 40) chunks.push({ label: markers[i].label, text: body });
+                }
+            }
+
+            isAiExtractionCancelled = false;
+            document.getElementById('aiProgressModal').style.display = 'flex';
+            document.getElementById('aiProgressTitle').innerText = isClaude
+                ? `🤖 Schritt 3: Claude Extraktion (${chunks.length} Seiten)...`
+                : `🤖 Schritt 3: ${currentGeminiModel} Extraktion (${chunks.length} Seiten)...`;
+
+            const progressBar = document.getElementById('aiProgressBarFill');
+            const statusText = document.getElementById('aiProgressStatusText');
+            const counterText = document.getElementById('aiProgressCounter');
+            const logBox = document.getElementById('aiProgressLog');
+            if (logBox) logBox.innerHTML = '';
+
+            const allExtractedEntries = [];
+            try {
+                for (let idx = 0; idx < chunks.length; idx++) {
+                    if (isAiExtractionCancelled) {
+                        showToast("⚠️ KI-Extraktion abgebrochen.", "error");
+                        break;
+                    }
+                    const ch = chunks[idx];
+                    const pct = Math.round((idx / chunks.length) * 100);
+                    if (progressBar) progressBar.style.width = `${pct}%`;
+                    if (counterText) counterText.innerText = `Seite ${idx + 1} von ${chunks.length} (S. ${ch.label})`;
+                    if (statusText) statusText.innerText = `Sende Text + SKOS-Exact-Matches an ${isClaude ? 'Claude' : currentGeminiModel}...`;
+
+                    // Attach Step 2 verified SKOS exact matches as anchor context for the AI
+                    const exact = (docData.exact_matches_by_page || {})[ch.label];
+                    let enrichedText = ch.text;
+                    if (exact) {
+                        const anchorLines = [];
+                        if (exact.ort?.length) anchorLines.push(`Orte: ${exact.ort.slice(0, 25).join(', ')}`);
+                        if (exact.aktivitaet?.length) anchorLines.push(`Aktivitätsnummern: ${exact.aktivitaet.slice(0, 20).join(', ')}`);
+                        if (exact.datierung?.length) anchorLines.push(`Datierung (SKOS): ${exact.datierung.slice(0, 20).join(', ')}`);
+                        if (exact.befund?.length) anchorLines.push(`Befunde (SKOS): ${exact.befund.slice(0, 30).join(', ')}`);
+                        if (exact.fund?.length) anchorLines.push(`Funde (SKOS): ${exact.fund.slice(0, 35).join(', ')}`);
+                        if (anchorLines.length > 0) {
+                            enrichedText = `[VORAB ERKANNTE SKOS-EXACT-MATCHES AUF SEITE ${ch.label} — bitte exakt übernehmen und den jeweiligen Maßnahmen zuordnen:]\n${anchorLines.join('\n')}\n\n[ORIGINALTEXT SEITE ${ch.label}:]\n${ch.text}`;
+                        }
+                    }
+
+                    try {
+                        const result = isClaude
+                            ? await callClaudeExtraction(enrichedText, ch.label)
+                            : await callGeminiExtraction(enrichedText, ch.label);
+                        const entries = result.eintraege || [];
+                        if (entries.length > 0) {
+                            entries.forEach(e => { if (!e.seite) e.seite = ch.label; });
+                            allExtractedEntries.push(...entries);
+                            if (logBox) {
+                                const itemLog = document.createElement('div');
+                                itemLog.innerText = `✓ S. ${ch.label}: ${entries.length} Maßnahmen (${entries.map(e => e.ort || 'Ort').join(', ')})`;
+                                logBox.appendChild(itemLog);
+                                logBox.scrollTop = logBox.scrollHeight;
+                            }
+                        }
+                    } catch (apiErr) {
+                        console.warn(`KI-Fehler auf Seite ${ch.label}:`, apiErr);
+                        if (logBox) {
+                            const errLog = document.createElement('div');
+                            errLog.style.color = '#ef4444';
+                            errLog.innerText = `⚠️ S. ${ch.label}: ${apiErr.message}`;
+                            logBox.appendChild(errLog);
+                        }
+                    }
+                }
+
+                if (progressBar) progressBar.style.width = '100%';
+                if (statusText) statusText.innerText = 'KI-Erkennung abgeschlossen!';
+
+                setTimeout(() => {
+                    document.getElementById('aiProgressModal').style.display = 'none';
+
+                    if (allExtractedEntries.length > 0) {
+                        const existingSpans = (docData.spans || []).filter(s => !(s.category === 'aktivitaet' && s.skos && s.skos.includes('📍')));
+                        const bannerSpans = [];
+                        const usedBannerStarts = new Set();
+                        const lastOrtPos = {};
+                        let cursor = 0;
+
+                        const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                        const midToFuzzyRe = (midV) => {
+                            const toks = midV.match(/[A-Za-zÄÖÜäöüß]+|\d+|[^\sA-Za-zÄÖÜäöüß\d]/g) || [];
+                            return toks.map(t => (t.length === 2 && /^[A-Za-z]{2}$/.test(t)) ? `${escRe(t[0])}\\s*${escRe(t[1])}` : escRe(t)).join('\\s*');
+                        };
+                        const findBrowserMeasurePos = (ortV, midV, startFrom) => {
+                            const hay = rawText.slice(startFrom);
+                            const hasOrt = Boolean(ortV && ortV !== '-');
+                            const hasMid = Boolean(midV && midV !== '-');
+                            const subM = hasMid ? midV.match(/^(\d+\.)\s*(.*)$/) : null;
+                            const subNum = subM ? subM[1] : '';
+                            const isSubGt1 = Boolean(subNum && subNum !== '1.');
+
+                            if (hasMid) {
+                                const fuzzyMid = midToFuzzyRe(midV);
+                                if (hasOrt && !isSubGt1) {
+                                    const m = new RegExp(`(?<!Kr\\.\\s)(?<!Kreis\\s)\\b${escRe(ortV)}[\\s\\S]{0,90}?${fuzzyMid}`, 'i').exec(hay);
+                                    if (m && !usedBannerStarts.has(startFrom + m.index)) return { pos: startFrom + m.index, len: ortV.length };
+                                }
+                                if (midV.length > 3) {
+                                    const mFull = new RegExp(`(?:^|\\n|\\.\\s+|\\)\\s+|\\s)${fuzzyMid}`, 'i').exec(hay);
+                                    if (mFull) {
+                                        let pos = startFrom + mFull.index;
+                                        while (pos < rawText.length && ' \t\n.)'.includes(rawText[pos])) pos++;
+                                        if (!usedBannerStarts.has(pos)) return { pos, len: Math.min(midV.length, 14) };
+                                    }
+                                    const codeM = midV.match(/([A-Za-z]{0,3}\d{2,4}\/\d{3,4})/);
+                                    if (codeM) {
+                                        const lead = subNum ? `${escRe(subNum)}\\s*\\(?\\s*` : `\\(?\\s*`;
+                                        const mCode = new RegExp(lead + midToFuzzyRe(codeM[1]), 'i').exec(hay);
+                                        if (mCode && !usedBannerStarts.has(startFrom + mCode.index)) {
+                                            return { pos: startFrom + mCode.index, len: Math.min(mCode[0].length, 14) };
+                                        }
+                                    }
+                                }
+                                const hasCode = /\d{2,4}\/\d{3,4}/.test(midV);
+                                if (subNum && !hasCode) {
+                                    const mSub = new RegExp(`(?:^|\\n|\\.\\s+|\\)\\s+|f\\.\\s+)${escRe(subNum)}\\s*(?:\\(|Bei|Im|In|Am|Auf|Zu|Zur|Der|Die|Das|Nach|An|Aus|Von|Ein|Westl|Östl|Nord|Süd)`, 'i').exec(hay.slice(0, 1800));
+                                    if (mSub) {
+                                        let pos = startFrom + mSub.index;
+                                        while (pos < rawText.length && ' \t\n.)f'.includes(rawText[pos])) pos++;
+                                        if (!usedBannerStarts.has(pos)) return { pos, len: Math.min(subNum.length + 3, 8) };
+                                    }
+                                }
+                            }
+                            if (hasOrt && !isSubGt1) {
+                                const mOrt = new RegExp(`(?<!Kr\\.\\s)(?<!Kreis\\s)\\b${escRe(ortV)}\\b`, 'i').exec(hay);
+                                if (mOrt && !usedBannerStarts.has(startFrom + mOrt.index)) {
+                                    return { pos: startFrom + mOrt.index, len: mOrt[0].length };
+                                }
+                            }
+                            return null;
+                        };
+
+                        docData.table_rows = allExtractedEntries.map((entry, rIdx) => {
+                            const rowId = `row_${rIdx}`;
+                            const ort = (entry.ort || '').trim();
+                            const mid = (entry.massnahme || '').trim();
+                            const ortLow = ort.toLowerCase();
+                            const isSubGt1 = /^[2-9]\.|^\d{2,}\./.test(mid);
+                            const datArr = Array.isArray(entry.datierung) ? entry.datierung : (entry.datierung ? [entry.datierung] : []);
+                            const befArr = Array.isArray(entry.befund) ? entry.befund : (entry.befund ? [entry.befund] : []);
+                            const funArr = Array.isArray(entry.fund) ? entry.fund : (entry.fund ? [entry.fund] : []);
+                            const datStr = datArr.join(', ') || '-';
+                            const befStr = befArr.join(', ') || '-';
+                            const funStr = funArr.join(', ') || '-';
+
+                            // Georeference via local gazetteer
+                            let lat = null, lon = null, geoTier = 4, kreis = (entry.kreis || '').trim();
+                            const gHit = (typeof GAZETTEER_DATA !== 'undefined' && ort) ? GAZETTEER_DATA[ortLow] : null;
+                            if (gHit) {
+                                lat = gHit.lat; lon = gHit.lon; geoTier = 1;
+                                if (!kreis && gHit.landkreis) kreis = gHit.landkreis;
+                            }
+
+                            // Anchor measure banner (supports numbered sub-measures "2. (1482/008)", "3. (1543/001)")
+                            const effStart = isSubGt1 ? Math.max(cursor, lastOrtPos[ortLow] || 0) : cursor;
+                            let found = findBrowserMeasurePos(ort, mid, effStart);
+                            if (!found && effStart > 0) {
+                                found = findBrowserMeasurePos(ort, mid, isSubGt1 ? (lastOrtPos[ortLow] || 0) : 0);
+                            }
+                            if (found) {
+                                usedBannerStarts.add(found.pos);
+                                if (!isSubGt1 && ortLow) lastOrtPos[ortLow] = found.pos;
+                                if (found.pos >= cursor) cursor = found.pos + 1;
+                                const badge = `📍 Maßnahme: ${ort}${mid && mid !== '-' ? ` (${mid})` : ''}`;
+                                bannerSpans.push({ start: found.pos, end: found.pos + Math.max(found.len, 4), category: 'aktivitaet', text: rawText.slice(found.pos, found.pos + Math.max(found.len, 4)), row_id: rowId, skos: badge });
+                            }
+
+                            const rowObj = {
+                                id: rowId,
+                                page: `${entry.seite || '1'}`,
+                                ort: ort || '-',
+                                kreis: kreis || '-',
+                                massnahme: mid || '-',
+                                massnahme_art: entry.massnahme_art || 'Ausgrabung',
+                                datierung: datStr,
+                                befunde: befStr,
+                                funde: funStr,
+                                start_year: null,
+                                end_year: null,
+                                lat, lon, geo_tier: geoTier,
+                                is_literature_reference: (entry.massnahme_art === 'Literaturverweis'),
+                                has_uncertainty: false
+                            };
+                            if (typeof recomputeRowChronology === 'function') {
+                                recomputeRowChronology(rowObj);
+                            }
+                            return rowObj;
+                        });
+
+                        // Merge banner spans + Step 2 SKOS spans cleanly (banner priority 12 > activity code 10)
+                        const merged = [...bannerSpans, ...existingSpans];
+                        const getPrio = (s) => (s.category === 'aktivitaet' && s.skos && s.skos.includes('📍')) ? 12 : ({ aktivitaet: 10, datierung: 5, befund: 4, fund: 3, ort: 1 }[s.category] || 0);
+                        merged.sort((a, b) => (a.start - b.start) || (getPrio(b) - getPrio(a)));
+                        const deduped = [];
+                        let le = 0;
+                        for (const s of merged) {
+                            if (s.start >= le) { deduped.push(s); le = s.end; }
+                        }
+                        docData.spans = deduped;
+
+                        currentAnnotationMode = 'pipeline';
+                        document.body.classList.add('mode-pipeline');
+                        renderDocumentContent(docData);
+                        renderPipelineTable();
+                        renderGisMarkers();
+
+                        updatePipelineStepper({
+                            active: 4,
+                            s3Label: `✓ ${allExtractedEntries.length} Maßnahmen`
+                        });
+                        showToast(`🎉 Schritt 3 fertig: ${allExtractedEntries.length} Maßnahmen mit SKOS-Ankern erkannt!`, 'success');
+                    } else {
+                        showToast(`⚠️ KI hat keine Maßnahmen zurückgegeben.`, 'error');
+                    }
+                }, 500);
+            } catch (outerErr) {
+                alert(`Fehler während Schritt 3: ${outerErr.message}`);
+                document.getElementById('aiProgressModal').style.display = 'none';
             }
         }
 
@@ -734,20 +1415,22 @@ OFFIZIELLES KONTROLLIERTES SKOS-VOKABULAR:
 - FUND: ${fTerms}
 
 REGELN:
-1. ORT & KREIS: Fundort (Gemeinde/Stadt, z. B. Bergheim, Thorr), ggf. Landkreis (z. B. Rhein-Erft-Kreis).
-2. MASSNAHME: Fundstellen- oder Maßnahmennummer (z. B. 25, NW97/102).
-3. NEGATIVE BEFUNDE ("keine Funde", "ohne Befund") NIEMALS als Fund/Befund extrahieren!
-4. SKOS-NORMALISIERUNG: Passende Begriffe aus der obigen Vokabularliste bevorzugen und "(SKOS)" anhängen.
-5. FORMAT: Antworte AUSSCHLIESSLICH mit einem JSON-Objekt ohne Markdown:
+1. ORT & KREIS: Fundort (Gemeinde/Stadt, z. B. Selfkant, Bergheim), ggf. Landkreis (z. B. Kr. Heinsberg, Rhein-Erft-Kreis).
+2. EINZELMASSNAHMEN STRIKT TRENNEN: Wenn unter einem Ort mehrere nummerierte Maßnahmen stehen (z. B. "1. (1423/010)", "2. (1482/008)", "3. (1543/001)"), MUSS für JEDE einzelne Maßnahme ein EIGENES Objekt im Array "eintraege" angelegt werden — mit demselben "ort" und "kreis", aber der jeweiligen "massnahme" ("1. (1423/010)", "2. (1482/008)", "3. (1543/001)")! NIEMALS zusammenfassen!
+3. MASSNAHMENART: Nur einer der 6 Werte: "Ausgrabung", "Baubeobachtung", "Begehung", "Prospektion", "Zufallsfund", "Literaturverweis" (bei reinen "s. o. S. ..." / "vgl. ..." Einträgen).
+4. NEGATIVE BEFUNDE ("keine Funde", "ohne Befund") NIEMALS als Fund/Befund extrahieren!
+5. SKOS-NORMALISIERUNG: Vorab erkannte SKOS-Exact-Matches und passende Begriffe aus der obigen Vokabularliste bevorzugen und "(SKOS)" anhängen.
+6. FORMAT: Antworte AUSSCHLIESSLICH mit einem JSON-Objekt ohne Markdown:
 {
   "eintraege": [
     {
       "ort": "Ortsname",
       "kreis": "Kreisname oder leer",
-      "massnahme": "Maßnahmennummer oder Flurname",
-      "datierung": ["Römisch (SKOS)"],
-      "befund": ["Mauer (SKOS)"],
-      "fund": ["Terra Sigillata (SKOS)"],
+      "massnahme": "z. B. 1. (1423/010)",
+      "massnahme_art": "Begehung",
+      "datierung": ["Römische Zeit (SKOS)"],
+      "befund": ["Straße (SKOS)"],
+      "fund": ["Scherbe (SKOS)"],
       "seite": 599
     }
   ]

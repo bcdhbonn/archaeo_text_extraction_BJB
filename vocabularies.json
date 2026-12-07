@@ -38,6 +38,15 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland/concept_fa878640"
     },
     {
+      "term": "Augusteische Zeit",
+      "alt": [
+        "augusteisch",
+        "augusteischer Zeit"
+      ],
+      "category": "Datierung",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/augusteische_zeit"
+    },
+    {
       "term": "Silbannacus",
       "alt": [],
       "category": "Datierung",
@@ -245,7 +254,11 @@
     },
     {
       "term": "Vespasian",
-      "alt": [],
+      "alt": [
+        "Zeit Vespasians",
+        "vespasianisch",
+        "vespasianische Zeit"
+      ],
       "category": "Datierung",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_1e5a6123"
     },
@@ -2271,6 +2284,31 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_feb287d0"
     },
     {
+      "term": "Gallo-römisch",
+      "alt": [
+        "gallorömisch"
+      ],
+      "category": "Datierung",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gallo_roemisch"
+    },
+    {
+      "term": "Latène C/D",
+      "alt": [
+        "La Tène C/D",
+        "La tène C/D"
+      ],
+      "category": "Datierung",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/latene_cd"
+    },
+    {
+      "term": "Späteisenzeit",
+      "alt": [
+        "späteisenzeitlich"
+      ],
+      "category": "Datierung",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/spaeteisenzeit"
+    },
+    {
       "term": "Frühneolithikum",
       "alt": [
         "Altneolithikum"
@@ -2368,12 +2406,6 @@
       "alt": [],
       "category": "Datierung",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dc69e82a"
-    },
-    {
-      "term": "Römische Zeit",
-      "alt": [],
-      "category": "Datierung",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland/concept_93dcc278"
     },
     {
       "term": "2. Hälfte 13. Jh. v. Chr.",
@@ -3342,14 +3374,6 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_2560f7a8"
     },
     {
-      "term": "Latènezeit",
-      "alt": [
-        "La-Tène-Zeit"
-      ],
-      "category": "Datierung",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_62a5d47a"
-    },
-    {
       "term": "16. Jahrhundert n. Chr.",
       "alt": [],
       "category": "Datierung",
@@ -3415,6 +3439,12 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_d809a315"
     },
     {
+      "term": "Römische Zeit",
+      "alt": [],
+      "category": "Datierung",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland/concept_93dcc278"
+    },
+    {
       "term": "17. Jahrhundert n. Chr.",
       "alt": [],
       "category": "Datierung",
@@ -3436,6 +3466,14 @@
       ],
       "category": "Datierung",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_55a6cc41"
+    },
+    {
+      "term": "Latènezeit",
+      "alt": [
+        "La-Tène-Zeit"
+      ],
+      "category": "Datierung",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_62a5d47a"
     },
     {
       "term": "Geometrische Epoche",
@@ -3505,12 +3543,6 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_c283d5a3"
     },
     {
-      "term": "Eisenzeit",
-      "alt": [],
-      "category": "Datierung",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_d7b1aebc"
-    },
-    {
       "term": "Neuzeit",
       "alt": [
         "neuzeitlich"
@@ -3523,6 +3555,12 @@
       "alt": [],
       "category": "Datierung",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_918898bf"
+    },
+    {
+      "term": "Eisenzeit",
+      "alt": [],
+      "category": "Datierung",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_d7b1aebc"
     },
     {
       "term": "2. Jahrtausend n. Chr.",
@@ -3594,6 +3632,54 @@
     }
   ],
   "Befund": [
+    {
+      "term": "Bodenverfärbung",
+      "alt": [
+        "Verfärbung"
+      ],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/bodenverfaerbung"
+    },
+    {
+      "term": "Fundschicht",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/fundschicht"
+    },
+    {
+      "term": "Kiesstickung",
+      "alt": [
+        "Stickung"
+      ],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kiesstickung"
+    },
+    {
+      "term": "Pfostenloch",
+      "alt": [
+        "Pfostenlöcher"
+      ],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/pfostenloch"
+    },
+    {
+      "term": "Planierschicht",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/planierschicht"
+    },
+    {
+      "term": "Quarzitbelag",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/quarzitbelag"
+    },
+    {
+      "term": "Antentempel",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/antentempel"
+    },
     {
       "term": "Zollfestung",
       "alt": [
@@ -3691,6 +3777,38 @@
       "alt": [],
       "category": "Befund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland/concept_ee3da0ae"
+    },
+    {
+      "term": "Beneficiarierstation",
+      "alt": [
+        "Benefiziarierstation"
+      ],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/beneficiarierstation"
+    },
+    {
+      "term": "Brandbestattung",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/brandbestattung"
+    },
+    {
+      "term": "Brandrest",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/brandrest"
+    },
+    {
+      "term": "Brandschicht",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/brandschicht"
+    },
+    {
+      "term": "Brunnenwandung",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/brunnenwandung"
     },
     {
       "term": "Totenbrett",
@@ -4096,23 +4214,6 @@
       "alt": [],
       "category": "Befund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_21f072a0"
-    },
-    {
-      "term": "Heiligtum (Raum)",
-      "alt": [],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_225f05c9"
-    },
-    {
-      "term": "Villa rustica",
-      "alt": [
-        "Landgut",
-        "Gutshof",
-        "Gutshofes",
-        "Gutshöfe"
-      ],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_23106784"
     },
     {
       "term": "Portikus",
@@ -4740,7 +4841,9 @@
     },
     {
       "term": "Umgangstempel",
-      "alt": [],
+      "alt": [
+        "gallo-römischer Umgangstempel"
+      ],
       "category": "Befund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_511278ca"
     },
@@ -5283,12 +5386,6 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_7c0402ac"
     },
     {
-      "term": "Gebäude",
-      "alt": [],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_7c0f62b8"
-    },
-    {
       "term": "Abzugsloch (Ofen)",
       "alt": [],
       "category": "Befund",
@@ -5665,12 +5762,6 @@
       "alt": [],
       "category": "Befund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_98a9f5cb"
-    },
-    {
-      "term": "Brandgrab",
-      "alt": [],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_98bea446"
     },
     {
       "term": "Fundament",
@@ -6175,15 +6266,6 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_bd571825"
     },
     {
-      "term": "Militärlager",
-      "alt": [
-        "Lager",
-        "Römisches Lager"
-      ],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_bd64121d"
-    },
-    {
       "term": "Mühlenteich",
       "alt": [],
       "category": "Befund",
@@ -6284,12 +6366,6 @@
       "alt": [],
       "category": "Befund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_c7fcc7a1"
-    },
-    {
-      "term": "Tempel",
-      "alt": [],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_c8111dfa"
     },
     {
       "term": "Wandgraben",
@@ -6996,6 +7072,71 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_ffdd45f2"
     },
     {
+      "term": "Doppelgrabensystem",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/doppelgrabensystem"
+    },
+    {
+      "term": "Handelsstation",
+      "alt": [
+        "Handelsplatz",
+        "Handelsposten"
+      ],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/handelsstation"
+    },
+    {
+      "term": "Holz-Erde-Mauer",
+      "alt": [
+        "Holz-Erde-Befestigung"
+      ],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/holz_erde_mauer"
+    },
+    {
+      "term": "Kleinfestung",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kleinfestung"
+    },
+    {
+      "term": "Portal",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/portal"
+    },
+    {
+      "term": "Risalitvilla",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/risalitvilla"
+    },
+    {
+      "term": "Temenosmauer",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/temenosmauer"
+    },
+    {
+      "term": "Tempelbezirk",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/tempelbezirk"
+    },
+    {
+      "term": "Umfassungsgraben",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/umfassungsgraben"
+    },
+    {
+      "term": "Umfassungsmauer",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/umfassungsmauer"
+    },
+    {
       "term": "Römerstraße",
       "alt": [],
       "category": "Befund",
@@ -7014,6 +7155,25 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland/concept_ecfb37ff"
     },
     {
+      "term": "Heiligtum (Raum)",
+      "alt": [
+        "Heiligtum"
+      ],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_225f05c9"
+    },
+    {
+      "term": "Villa rustica",
+      "alt": [
+        "Gutshof",
+        "Gutshofes",
+        "Gutshöfe",
+        "Landgut"
+      ],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_23106784"
+    },
+    {
       "term": "Pfostenbau",
       "alt": [],
       "category": "Befund",
@@ -7026,10 +7186,10 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_2fd1298d"
     },
     {
-      "term": "Mauer",
+      "term": "Gebäude",
       "alt": [],
       "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_678a30fd"
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_7c0f62b8"
     },
     {
       "term": "Sarg",
@@ -7038,25 +7198,46 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_7e4fbae9"
     },
     {
-      "term": "Siedlung",
-      "alt": [
-        "Besiedlung",
-        "Siedlungsstelle"
-      ],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_84a4e3a5"
-    },
-    {
       "term": "Kirchengebäude",
       "alt": [],
       "category": "Befund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_88f23419"
     },
     {
+      "term": "Brandgrab",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_98bea446"
+    },
+    {
+      "term": "Militärlager",
+      "alt": [
+        "Lager",
+        "Römisches Lager"
+      ],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_bd64121d"
+    },
+    {
+      "term": "Tempel",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_c8111dfa"
+    },
+    {
       "term": "Kloster (Architektur)",
       "alt": [],
       "category": "Befund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_ca47ae79"
+    },
+    {
+      "term": "Pflaster",
+      "alt": [
+        "Belag",
+        "Pflasterung"
+      ],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/pflaster"
     },
     {
       "term": "Kastell Elemente",
@@ -7078,15 +7259,20 @@
     },
     {
       "term": "Weg (Verkehr)",
-      "alt": [],
+      "alt": [
+        "Weg"
+      ],
       "category": "Befund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_38795406"
     },
     {
-      "term": "Brunnen",
-      "alt": [],
+      "term": "Siedlung",
+      "alt": [
+        "Besiedlung",
+        "Siedlungsstelle"
+      ],
       "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_7fdb8338"
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_84a4e3a5"
     },
     {
       "term": "Turm (Bauwerk)",
@@ -7099,6 +7285,12 @@
       "alt": [],
       "category": "Befund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_f0489169"
+    },
+    {
+      "term": "Kulturschicht",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kulturschicht"
     },
     {
       "term": "Festung",
@@ -7119,6 +7311,12 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_492f747f"
     },
     {
+      "term": "Brunnen",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_7fdb8338"
+    },
+    {
       "term": "Kastell",
       "alt": [],
       "category": "Befund",
@@ -7129,6 +7327,12 @@
       "alt": [],
       "category": "Befund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_06678d7e"
+    },
+    {
+      "term": "Mauer",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_678a30fd"
     },
     {
       "term": "Schacht (Bauwesen)",
@@ -7143,12 +7347,6 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_a8a7fc5a"
     },
     {
-      "term": "Befund",
-      "alt": [],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_4c5049c7"
-    },
-    {
       "term": "Sepulkral- und Bestattungsbefund",
       "alt": [],
       "category": "Befund",
@@ -7159,6 +7357,12 @@
       "alt": [],
       "category": "Befund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_902bfe53"
+    },
+    {
+      "term": "Befund",
+      "alt": [],
+      "category": "Befund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_4c5049c7"
     },
     {
       "term": "Geologie, Stratigraphie und Naturform",
@@ -7207,90 +7411,6 @@
       "alt": [],
       "category": "Befund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_53ac9493"
-    },
-    {
-      "term": "Bodenverfärbung",
-      "alt": [
-        "Verfärbung"
-      ],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/bodenverfaerbung"
-    },
-    {
-      "term": "Kulturschicht",
-      "alt": [],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kulturschicht"
-    },
-    {
-      "term": "Brandschicht",
-      "alt": [],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/brandschicht"
-    },
-    {
-      "term": "Fundschicht",
-      "alt": [],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/fundschicht"
-    },
-    {
-      "term": "Planierschicht",
-      "alt": [],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/planierschicht"
-    },
-    {
-      "term": "Pflaster",
-      "alt": [
-        "Pflasterung",
-        "Belag"
-      ],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/pflaster"
-    },
-    {
-      "term": "Kiesstickung",
-      "alt": [
-        "Stickung"
-      ],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kiesstickung"
-    },
-    {
-      "term": "Quarzitbelag",
-      "alt": [],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/quarzitbelag"
-    },
-    {
-      "term": "Pfostenloch",
-      "alt": [
-        "Pfostenlöcher"
-      ],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/pfostenloch"
-    },
-    {
-      "term": "Kleinfestung",
-      "alt": [],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kleinfestung"
-    },
-    {
-      "term": "Handelsstation",
-      "alt": [
-        "Handelsplatz",
-        "Handelsposten"
-      ],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/handelsstation"
-    },
-    {
-      "term": "Umfassungsmauer",
-      "alt": [],
-      "category": "Befund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/umfassungsmauer"
     }
   ],
   "Fund": [
@@ -7349,16 +7469,282 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/altarbild"
     },
     {
+      "term": "Alzei 1",
+      "alt": [
+        "Alzey 1"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_1"
+    },
+    {
+      "term": "Alzei 10",
+      "alt": [
+        "Alzey 10"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_10"
+    },
+    {
+      "term": "Alzei 11",
+      "alt": [
+        "Alzey 11"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_11"
+    },
+    {
+      "term": "Alzei 12",
+      "alt": [
+        "Alzey 12"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_12"
+    },
+    {
+      "term": "Alzei 13",
+      "alt": [
+        "Alzey 13"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_13"
+    },
+    {
+      "term": "Alzei 14",
+      "alt": [
+        "Alzey 14"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_14"
+    },
+    {
+      "term": "Alzei 15",
+      "alt": [
+        "Alzey 15"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_15"
+    },
+    {
+      "term": "Alzei 16",
+      "alt": [
+        "Alzey 16"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_16"
+    },
+    {
+      "term": "Alzei 17",
+      "alt": [
+        "Alzey 17"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_17"
+    },
+    {
+      "term": "Alzei 18",
+      "alt": [
+        "Alzey 18"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_18"
+    },
+    {
+      "term": "Alzei 19",
+      "alt": [
+        "Alzey 19"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_19"
+    },
+    {
+      "term": "Alzei 2",
+      "alt": [
+        "Alzey 2"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_2"
+    },
+    {
+      "term": "Alzei 20",
+      "alt": [
+        "Alzey 20"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_20"
+    },
+    {
+      "term": "Alzei 21",
+      "alt": [
+        "Alzey 21"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_21"
+    },
+    {
+      "term": "Alzei 22",
+      "alt": [
+        "Alzey 22"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_22"
+    },
+    {
+      "term": "Alzei 23",
+      "alt": [
+        "Alzey 23"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_23"
+    },
+    {
+      "term": "Alzei 24",
+      "alt": [
+        "Alzey 24"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_24"
+    },
+    {
+      "term": "Alzei 25",
+      "alt": [
+        "Alzey 25"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_25"
+    },
+    {
+      "term": "Alzei 26",
+      "alt": [
+        "Alzey 26"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_26"
+    },
+    {
+      "term": "Alzei 27",
+      "alt": [
+        "Alzey 27"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_27"
+    },
+    {
+      "term": "Alzei 28",
+      "alt": [
+        "Alzey 28"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_28"
+    },
+    {
+      "term": "Alzei 29",
+      "alt": [
+        "Alzey 29"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_29"
+    },
+    {
+      "term": "Alzei 3",
+      "alt": [
+        "Alzey 3"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_3"
+    },
+    {
+      "term": "Alzei 30",
+      "alt": [
+        "Alzey 30"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_30"
+    },
+    {
+      "term": "Alzei 31",
+      "alt": [
+        "Alzey 31"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_31"
+    },
+    {
+      "term": "Alzei 32",
+      "alt": [
+        "Alzey 32"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_32"
+    },
+    {
+      "term": "Alzei 33",
+      "alt": [
+        "Alzey 33"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_33"
+    },
+    {
+      "term": "Alzei 34",
+      "alt": [
+        "Alzey 34"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_34"
+    },
+    {
+      "term": "Alzei 4",
+      "alt": [
+        "Alzey 4"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_4"
+    },
+    {
+      "term": "Alzei 5",
+      "alt": [
+        "Alzey 5"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_5"
+    },
+    {
+      "term": "Alzei 6",
+      "alt": [
+        "Alzey 6"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_6"
+    },
+    {
+      "term": "Alzei 7",
+      "alt": [
+        "Alzey 7"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_7"
+    },
+    {
+      "term": "Alzei 8",
+      "alt": [
+        "Alzey 8"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_8"
+    },
+    {
+      "term": "Alzei 9",
+      "alt": [
+        "Alzey 9"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_9"
+    },
+    {
       "term": "Amboss (Werkzeug)",
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/amboss_werkzeug"
-    },
-    {
-      "term": "Amphore",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/amphore"
     },
     {
       "term": "Amulett",
@@ -7517,6 +7903,18 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/archivale"
     },
     {
+      "term": "Arentsburg 140",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arentsburg_140"
+    },
+    {
+      "term": "Arentsburg 96",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arentsburg_96"
+    },
+    {
       "term": "Armbrustfibel",
       "alt": [],
       "category": "Fund",
@@ -7655,10 +8053,10 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/bauteil_bauwesen"
     },
     {
-      "term": "Becher",
+      "term": "Befestigung",
       "alt": [],
       "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/becher_trinkgefaess"
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/befestigung"
     },
     {
       "term": "Befestigungselement",
@@ -7697,6 +8095,14 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/bekleidungszubehoer"
     },
     {
+      "term": "Belgische Ware",
+      "alt": [
+        "belgische Keramik"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/belgische_ware"
+    },
+    {
       "term": "Beschlag (Objekt)",
       "alt": [],
       "category": "Fund",
@@ -7725,6 +8131,12 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/bifazielle_spitze"
+    },
+    {
+      "term": "Bilderschüssel",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/bilderschuessel"
     },
     {
       "term": "Blattförmiger Schaber",
@@ -7799,6 +8211,14 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/bogen_schusswaffe"
+    },
+    {
+      "term": "Bohle",
+      "alt": [
+        "Holzbohle"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/bohle"
     },
     {
       "term": "Bohrer (Steinwerkzeug)",
@@ -7975,12 +8395,6 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_8827b91e"
     },
     {
-      "term": "Niederbieber",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe"
-    },
-    {
       "term": "Dupondius",
       "alt": [],
       "category": "Fund",
@@ -7999,10 +8413,14 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/dachrinne"
     },
     {
-      "term": "Dachziegel",
-      "alt": [],
+      "term": "Dachschiefer",
+      "alt": [
+        "Dachschieferfragment",
+        "Dachschieferrest",
+        "Dachschieferreste"
+      ],
       "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/dachziegel"
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/dachschiefer"
     },
     {
       "term": "Daube (Holz)",
@@ -8219,6 +8637,14 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/feile"
+    },
+    {
+      "term": "Feine Ware",
+      "alt": [
+        "Feinware"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/feine_ware"
     },
     {
       "term": "Fenster (Architektur)",
@@ -8569,6 +8995,66 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/glocke_idiofon"
     },
     {
+      "term": "Gose 484",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_484"
+    },
+    {
+      "term": "Gose 485",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_485"
+    },
+    {
+      "term": "Gose 486",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_486"
+    },
+    {
+      "term": "Gose 504",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_504"
+    },
+    {
+      "term": "Gose 517",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_517"
+    },
+    {
+      "term": "Gose 533",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_533"
+    },
+    {
+      "term": "Gose 542",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_542"
+    },
+    {
+      "term": "Gose 546",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_546"
+    },
+    {
+      "term": "Gose 555",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_555"
+    },
+    {
+      "term": "Gose 556",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_556"
+    },
+    {
       "term": "Grabinschrift",
       "alt": [],
       "category": "Fund",
@@ -8779,6 +9265,14 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/halsring"
     },
     {
+      "term": "Halterner Kochtopf",
+      "alt": [
+        "Halterner Kochtöpfe"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/halterner_kochtopf"
+    },
+    {
       "term": "Hammer (Werkzeug)",
       "alt": [],
       "category": "Fund",
@@ -8837,6 +9331,30 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/hobel"
+    },
+    {
+      "term": "Hofheim 86A",
+      "alt": [
+        "Hofh. 86A",
+        "Hofheim 86",
+        "Hofheim 86 A"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/hofheim_86a"
+    },
+    {
+      "term": "Holdeurn",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/holdeurn"
+    },
+    {
+      "term": "Holzspaten",
+      "alt": [
+        "Spaten"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/holzspaten"
     },
     {
       "term": "Horn (Musikinstrument)",
@@ -9124,6 +9642,12 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/knauf"
     },
     {
+      "term": "Knickwandschüssel",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/knickwandschuessel"
+    },
+    {
       "term": "Kniefibel",
       "alt": [],
       "category": "Fund",
@@ -9224,6 +9748,12 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kurzer_kratzer"
+    },
+    {
+      "term": "La Graufesenque",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/la_graufesenque"
     },
     {
       "term": "Lacan-Stichel",
@@ -9520,6 +10050,15 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/moerser_werkzeug"
     },
     {
+      "term": "Mörtel",
+      "alt": [
+        "Mörtelreste",
+        "Trassmörtel"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/moertel"
+    },
+    {
       "term": "Monstranz",
       "alt": [],
       "category": "Fund",
@@ -9536,6 +10075,22 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/mosaikstein"
+    },
+    {
+      "term": "Mühlstein",
+      "alt": [
+        "Mühlsteinfragment",
+        "Mühlsteinrest",
+        "Mühlsteinreste"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/muehlstein"
+    },
+    {
+      "term": "Münzfund",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/muenzfund"
     },
     {
       "term": "Mundblech",
@@ -9608,6 +10163,966 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/netzsenker"
+    },
+    {
+      "term": "Niederbieber 1",
+      "alt": [
+        "NB 1"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_1"
+    },
+    {
+      "term": "Niederbieber 10",
+      "alt": [
+        "NB 10"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_10"
+    },
+    {
+      "term": "Niederbieber 100",
+      "alt": [
+        "NB 100"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_100"
+    },
+    {
+      "term": "Niederbieber 101",
+      "alt": [
+        "NB 101"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_101"
+    },
+    {
+      "term": "Niederbieber 102",
+      "alt": [
+        "NB 102"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_102"
+    },
+    {
+      "term": "Niederbieber 103",
+      "alt": [
+        "NB 103"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_103"
+    },
+    {
+      "term": "Niederbieber 104",
+      "alt": [
+        "NB 104"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_104"
+    },
+    {
+      "term": "Niederbieber 105",
+      "alt": [
+        "NB 105"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_105"
+    },
+    {
+      "term": "Niederbieber 106",
+      "alt": [
+        "NB 106"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_106"
+    },
+    {
+      "term": "Niederbieber 107",
+      "alt": [
+        "NB 107"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_107"
+    },
+    {
+      "term": "Niederbieber 108",
+      "alt": [
+        "NB 108"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_108"
+    },
+    {
+      "term": "Niederbieber 109",
+      "alt": [
+        "NB 109"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_109"
+    },
+    {
+      "term": "Niederbieber 11",
+      "alt": [
+        "NB 11"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_11"
+    },
+    {
+      "term": "Niederbieber 110",
+      "alt": [
+        "NB 110"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_110"
+    },
+    {
+      "term": "Niederbieber 111",
+      "alt": [
+        "NB 111"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_111"
+    },
+    {
+      "term": "Niederbieber 112",
+      "alt": [
+        "NB 112"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_112"
+    },
+    {
+      "term": "Niederbieber 113",
+      "alt": [
+        "NB 113"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_113"
+    },
+    {
+      "term": "Niederbieber 114",
+      "alt": [
+        "NB 114"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_114"
+    },
+    {
+      "term": "Niederbieber 115",
+      "alt": [
+        "NB 115"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_115"
+    },
+    {
+      "term": "Niederbieber 116",
+      "alt": [
+        "NB 116"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_116"
+    },
+    {
+      "term": "Niederbieber 117",
+      "alt": [
+        "NB 117"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_117"
+    },
+    {
+      "term": "Niederbieber 118",
+      "alt": [
+        "NB 118"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_118"
+    },
+    {
+      "term": "Niederbieber 119",
+      "alt": [
+        "NB 119"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_119"
+    },
+    {
+      "term": "Niederbieber 12",
+      "alt": [
+        "NB 12"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_12"
+    },
+    {
+      "term": "Niederbieber 120",
+      "alt": [
+        "NB 120"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_120"
+    },
+    {
+      "term": "Niederbieber 13",
+      "alt": [
+        "NB 13"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_13"
+    },
+    {
+      "term": "Niederbieber 14",
+      "alt": [
+        "NB 14"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_14"
+    },
+    {
+      "term": "Niederbieber 15",
+      "alt": [
+        "NB 15"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_15"
+    },
+    {
+      "term": "Niederbieber 16",
+      "alt": [
+        "NB 16"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_16"
+    },
+    {
+      "term": "Niederbieber 17",
+      "alt": [
+        "NB 17"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_17"
+    },
+    {
+      "term": "Niederbieber 18",
+      "alt": [
+        "NB 18"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_18"
+    },
+    {
+      "term": "Niederbieber 19",
+      "alt": [
+        "NB 19"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_19"
+    },
+    {
+      "term": "Niederbieber 2",
+      "alt": [
+        "NB 2"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_2"
+    },
+    {
+      "term": "Niederbieber 20",
+      "alt": [
+        "NB 20"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_20"
+    },
+    {
+      "term": "Niederbieber 21",
+      "alt": [
+        "NB 21"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_21"
+    },
+    {
+      "term": "Niederbieber 22",
+      "alt": [
+        "NB 22"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_22"
+    },
+    {
+      "term": "Niederbieber 23",
+      "alt": [
+        "NB 23"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_23"
+    },
+    {
+      "term": "Niederbieber 24",
+      "alt": [
+        "NB 24"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_24"
+    },
+    {
+      "term": "Niederbieber 25",
+      "alt": [
+        "NB 25"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_25"
+    },
+    {
+      "term": "Niederbieber 26",
+      "alt": [
+        "NB 26"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_26"
+    },
+    {
+      "term": "Niederbieber 27",
+      "alt": [
+        "NB 27"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_27"
+    },
+    {
+      "term": "Niederbieber 28",
+      "alt": [
+        "NB 28"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_28"
+    },
+    {
+      "term": "Niederbieber 29",
+      "alt": [
+        "NB 29"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_29"
+    },
+    {
+      "term": "Niederbieber 3",
+      "alt": [
+        "NB 3"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_3"
+    },
+    {
+      "term": "Niederbieber 30",
+      "alt": [
+        "NB 30"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_30"
+    },
+    {
+      "term": "Niederbieber 31",
+      "alt": [
+        "NB 31"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_31"
+    },
+    {
+      "term": "Niederbieber 32",
+      "alt": [
+        "NB 32"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_32"
+    },
+    {
+      "term": "Niederbieber 33",
+      "alt": [
+        "NB 33"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_33"
+    },
+    {
+      "term": "Niederbieber 34",
+      "alt": [
+        "NB 34"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_34"
+    },
+    {
+      "term": "Niederbieber 35",
+      "alt": [
+        "NB 35"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_35"
+    },
+    {
+      "term": "Niederbieber 36",
+      "alt": [
+        "NB 36"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_36"
+    },
+    {
+      "term": "Niederbieber 37",
+      "alt": [
+        "NB 37"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_37"
+    },
+    {
+      "term": "Niederbieber 38",
+      "alt": [
+        "NB 38"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_38"
+    },
+    {
+      "term": "Niederbieber 39",
+      "alt": [
+        "NB 39"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_39"
+    },
+    {
+      "term": "Niederbieber 4",
+      "alt": [
+        "NB 4"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_4"
+    },
+    {
+      "term": "Niederbieber 40",
+      "alt": [
+        "NB 40"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_40"
+    },
+    {
+      "term": "Niederbieber 41",
+      "alt": [
+        "NB 41"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_41"
+    },
+    {
+      "term": "Niederbieber 42",
+      "alt": [
+        "NB 42"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_42"
+    },
+    {
+      "term": "Niederbieber 43",
+      "alt": [
+        "NB 43"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_43"
+    },
+    {
+      "term": "Niederbieber 44",
+      "alt": [
+        "NB 44"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_44"
+    },
+    {
+      "term": "Niederbieber 45",
+      "alt": [
+        "NB 45"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_45"
+    },
+    {
+      "term": "Niederbieber 46",
+      "alt": [
+        "NB 46"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_46"
+    },
+    {
+      "term": "Niederbieber 47",
+      "alt": [
+        "NB 47"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_47"
+    },
+    {
+      "term": "Niederbieber 48",
+      "alt": [
+        "NB 48"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_48"
+    },
+    {
+      "term": "Niederbieber 49",
+      "alt": [
+        "NB 49"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_49"
+    },
+    {
+      "term": "Niederbieber 5",
+      "alt": [
+        "NB 5"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_5"
+    },
+    {
+      "term": "Niederbieber 50",
+      "alt": [
+        "NB 50"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_50"
+    },
+    {
+      "term": "Niederbieber 51",
+      "alt": [
+        "NB 51"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_51"
+    },
+    {
+      "term": "Niederbieber 52",
+      "alt": [
+        "NB 52"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_52"
+    },
+    {
+      "term": "Niederbieber 53",
+      "alt": [
+        "NB 53"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_53"
+    },
+    {
+      "term": "Niederbieber 54",
+      "alt": [
+        "NB 54"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_54"
+    },
+    {
+      "term": "Niederbieber 55",
+      "alt": [
+        "NB 55"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_55"
+    },
+    {
+      "term": "Niederbieber 56",
+      "alt": [
+        "NB 56"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_56"
+    },
+    {
+      "term": "Niederbieber 57",
+      "alt": [
+        "NB 57"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_57"
+    },
+    {
+      "term": "Niederbieber 58",
+      "alt": [
+        "NB 58"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_58"
+    },
+    {
+      "term": "Niederbieber 59",
+      "alt": [
+        "NB 59"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_59"
+    },
+    {
+      "term": "Niederbieber 6",
+      "alt": [
+        "NB 6"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_6"
+    },
+    {
+      "term": "Niederbieber 60",
+      "alt": [
+        "NB 60"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_60"
+    },
+    {
+      "term": "Niederbieber 61",
+      "alt": [
+        "NB 61"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_61"
+    },
+    {
+      "term": "Niederbieber 62",
+      "alt": [
+        "NB 62"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_62"
+    },
+    {
+      "term": "Niederbieber 63",
+      "alt": [
+        "NB 63"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_63"
+    },
+    {
+      "term": "Niederbieber 64",
+      "alt": [
+        "NB 64"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_64"
+    },
+    {
+      "term": "Niederbieber 65",
+      "alt": [
+        "NB 65"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_65"
+    },
+    {
+      "term": "Niederbieber 66",
+      "alt": [
+        "NB 66"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_66"
+    },
+    {
+      "term": "Niederbieber 67",
+      "alt": [
+        "NB 67"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_67"
+    },
+    {
+      "term": "Niederbieber 68",
+      "alt": [
+        "NB 68"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_68"
+    },
+    {
+      "term": "Niederbieber 69",
+      "alt": [
+        "NB 69"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_69"
+    },
+    {
+      "term": "Niederbieber 7",
+      "alt": [
+        "NB 7"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_7"
+    },
+    {
+      "term": "Niederbieber 70",
+      "alt": [
+        "NB 70"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_70"
+    },
+    {
+      "term": "Niederbieber 71",
+      "alt": [
+        "NB 71"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_71"
+    },
+    {
+      "term": "Niederbieber 72",
+      "alt": [
+        "NB 72"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_72"
+    },
+    {
+      "term": "Niederbieber 73",
+      "alt": [
+        "NB 73"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_73"
+    },
+    {
+      "term": "Niederbieber 74",
+      "alt": [
+        "NB 74"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_74"
+    },
+    {
+      "term": "Niederbieber 75",
+      "alt": [
+        "NB 75"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_75"
+    },
+    {
+      "term": "Niederbieber 76",
+      "alt": [
+        "NB 76"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_76"
+    },
+    {
+      "term": "Niederbieber 77",
+      "alt": [
+        "NB 77"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_77"
+    },
+    {
+      "term": "Niederbieber 78",
+      "alt": [
+        "NB 78"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_78"
+    },
+    {
+      "term": "Niederbieber 79",
+      "alt": [
+        "NB 79"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_79"
+    },
+    {
+      "term": "Niederbieber 8",
+      "alt": [
+        "NB 8"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_8"
+    },
+    {
+      "term": "Niederbieber 80",
+      "alt": [
+        "NB 80"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_80"
+    },
+    {
+      "term": "Niederbieber 81",
+      "alt": [
+        "NB 81"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_81"
+    },
+    {
+      "term": "Niederbieber 82",
+      "alt": [
+        "NB 82"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_82"
+    },
+    {
+      "term": "Niederbieber 83",
+      "alt": [
+        "NB 83"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_83"
+    },
+    {
+      "term": "Niederbieber 84",
+      "alt": [
+        "NB 84"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_84"
+    },
+    {
+      "term": "Niederbieber 85",
+      "alt": [
+        "NB 85"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_85"
+    },
+    {
+      "term": "Niederbieber 86",
+      "alt": [
+        "NB 86"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_86"
+    },
+    {
+      "term": "Niederbieber 87",
+      "alt": [
+        "NB 87"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_87"
+    },
+    {
+      "term": "Niederbieber 88",
+      "alt": [
+        "NB 88"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_88"
+    },
+    {
+      "term": "Niederbieber 89",
+      "alt": [
+        "NB 89"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_89"
+    },
+    {
+      "term": "Niederbieber 9",
+      "alt": [
+        "NB 9"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_9"
+    },
+    {
+      "term": "Niederbieber 90",
+      "alt": [
+        "NB 90"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_90"
+    },
+    {
+      "term": "Niederbieber 91",
+      "alt": [
+        "NB 91"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_91"
+    },
+    {
+      "term": "Niederbieber 92",
+      "alt": [
+        "NB 92"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_92"
+    },
+    {
+      "term": "Niederbieber 93",
+      "alt": [
+        "NB 93"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_93"
+    },
+    {
+      "term": "Niederbieber 94",
+      "alt": [
+        "NB 94"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_94"
+    },
+    {
+      "term": "Niederbieber 95",
+      "alt": [
+        "NB 95"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_95"
+    },
+    {
+      "term": "Niederbieber 96",
+      "alt": [
+        "NB 96"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_96"
+    },
+    {
+      "term": "Niederbieber 97",
+      "alt": [
+        "NB 97"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_97"
+    },
+    {
+      "term": "Niederbieber 98",
+      "alt": [
+        "NB 98"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_98"
+    },
+    {
+      "term": "Niederbieber 99",
+      "alt": [
+        "NB 99"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_99"
     },
     {
       "term": "Niet",
@@ -9826,6 +11341,12 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/pilum"
     },
     {
+      "term": "Pingsdorfer Ware",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/pingsdorfer_ware"
+    },
+    {
       "term": "Pinzette",
       "alt": [],
       "category": "Fund",
@@ -9976,6 +11497,14 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/radspeiche"
     },
     {
+      "term": "Rädchensigillata",
+      "alt": [
+        "Rädchen-Sigillata"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/raedchensigillata"
+    },
+    {
       "term": "Räuchergerät",
       "alt": [],
       "category": "Fund",
@@ -9998,6 +11527,15 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/rassel_musikinstrument"
+    },
+    {
+      "term": "Rauhwandige Ware",
+      "alt": [
+        "Rauwandige Ware",
+        "rauhwandige Keramik"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/rauhwandige_ware"
     },
     {
       "term": "Rechen (Bodenbearbeitungsgerät)",
@@ -10040,6 +11578,12 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/relief_kunst"
+    },
+    {
+      "term": "Reliefschüssel",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/reliefschuessel"
     },
     {
       "term": "Reliquiar",
@@ -10162,6 +11706,12 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/samen_botanik"
     },
     {
+      "term": "Sandsteinquader",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/sandsteinquader"
+    },
+    {
       "term": "Sanduhr",
       "alt": [],
       "category": "Fund",
@@ -10258,6 +11808,15 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/scheibenkeule"
+    },
+    {
+      "term": "Scheibenware",
+      "alt": [
+        "Drehscheibenkeramik",
+        "Drehscheibenware"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/scheibenware"
     },
     {
       "term": "Scheide (Behälter)",
@@ -10431,6 +11990,12 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/schneide_geraetebestandteil"
     },
     {
+      "term": "Schrägrandbecher",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/schraegrandbecher"
+    },
+    {
       "term": "Schrank (Möbel)",
       "alt": [],
       "category": "Fund",
@@ -10453,12 +12018,6 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/schuerhaken"
-    },
-    {
-      "term": "Schüssel (Gefäß)",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/schuessel_gefaess"
     },
     {
       "term": "Schuh (Fußbekleidung)",
@@ -10557,6 +12116,15 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/siegel"
     },
     {
+      "term": "Silex",
+      "alt": [
+        "Feuerstein",
+        "Silexartefakt"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/silex"
+    },
+    {
       "term": "Skalpell",
       "alt": [],
       "category": "Fund",
@@ -10585,6 +12153,16 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/sonnenuhr"
+    },
+    {
+      "term": "Soßenamphore",
+      "alt": [
+        "Fischsoßenamphore",
+        "Garumamphore",
+        "Saucenamphore"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/sossenamphore"
     },
     {
       "term": "Spachtel",
@@ -10821,6 +12399,14 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/streuer_behaelter"
     },
     {
+      "term": "Streufund",
+      "alt": [
+        "Lesefund"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/streufund"
+    },
+    {
       "term": "Strigilis",
       "alt": [],
       "category": "Fund",
@@ -10843,6 +12429,12 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/stuhl_moebel"
+    },
+    {
+      "term": "Südgallische Ware",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/suedgallische_ware"
     },
     {
       "term": "Tabakspfeife",
@@ -10969,12 +12561,6 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/toilettegeraet"
-    },
-    {
-      "term": "Topf (Behälter)",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/topf_behaelter"
     },
     {
       "term": "Tor (Architektur)",
@@ -11267,6 +12853,14 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/weihrauchfass"
     },
     {
+      "term": "Weinamphore",
+      "alt": [
+        "Weinamphoren"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/weinamphore"
+    },
+    {
       "term": "Wellenfuß",
       "alt": [],
       "category": "Fund",
@@ -11393,12 +12987,10 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland/concept_ebc5bc9a"
     },
     {
-      "term": "Keramik",
-      "alt": [
-        "Scherbe"
-      ],
+      "term": "Becher",
+      "alt": [],
       "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_01b77638"
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/becher_trinkgefaess"
     },
     {
       "term": "Klassifizierung",
@@ -11413,10 +13005,36 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/helm_kopfbedeckung"
     },
     {
-      "term": "Münze (Tauschmittel)",
+      "term": "Hofheim",
+      "alt": [
+        "Hofh."
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/hofheim"
+    },
+    {
+      "term": "Kochtopf",
+      "alt": [
+        "Kochtöpfe"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kochtopf"
+    },
+    {
+      "term": "Südgallische Terra Sigillata",
+      "alt": [
+        "südgallisch",
+        "südgallische",
+        "südgallischen"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/suedgallische_terra_sigillata"
+    },
+    {
+      "term": "Topf (Behälter)",
       "alt": [],
       "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/muenze_tauschmittel"
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/topf_behaelter"
     },
     {
       "term": "Weihedenkmal",
@@ -11427,16 +13045,36 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/weihedenkmal"
     },
     {
+      "term": "Amphore",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/amphore"
+    },
+    {
+      "term": "Arentsburg",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arentsburg"
+    },
+    {
+      "term": "Dachziegel",
+      "alt": [
+        "Dachziegelfragment"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/dachziegel"
+    },
+    {
       "term": "Lanze (Waffe)",
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/lanze_waffe"
     },
     {
-      "term": "Mauer",
+      "term": "Münze (Tauschmittel)",
       "alt": [],
       "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/mauer"
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/muenze_tauschmittel"
     },
     {
       "term": "Schild (Waffe)",
@@ -11445,10 +13083,33 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/schild_waffe"
     },
     {
+      "term": "Ziegel",
+      "alt": [
+        "Ziegelbruchstück",
+        "Ziegelbruchstücke",
+        "Ziegelfragment",
+        "Ziegelfragmente",
+        "Ziegelreste",
+        "Ziegelstein",
+        "Ziegelstück",
+        "Ziegelstücke"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/ziegel"
+    },
+    {
       "term": "Gefäß und Behältnis",
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/Gefaess_und_Behaeltnis"
+    },
+    {
+      "term": "Keramik",
+      "alt": [
+        "Scherbe"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_01b77638"
     },
     {
       "term": "Archäologie",
@@ -11457,14 +13118,16 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_25c54f17"
     },
     {
-      "term": "Terra Sigillata",
-      "alt": [
-        "Sigilata",
-        "Sigilaten",
-        "TS"
-      ],
+      "term": "Mauer",
+      "alt": [],
       "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_e2c50426"
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/mauer"
+    },
+    {
+      "term": "Schüssel (Gefäß)",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/schuessel_gefaess"
     },
     {
       "term": "Schwert (Waffe)",
@@ -11479,12 +13142,6 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_225cb316"
     },
     {
-      "term": "Römische Keramik",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dd749656"
-    },
-    {
       "term": "Schmuckring",
       "alt": [],
       "category": "Fund",
@@ -11495,6 +13152,16 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/fibel_verschluss"
+    },
+    {
+      "term": "Terra Sigillata",
+      "alt": [
+        "Sigilata",
+        "Sigilaten",
+        "TS"
+      ],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_e2c50426"
     },
     {
       "term": "Münze, Gewicht und Tauschmittel",
@@ -11509,6 +13176,12 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/Organisches_und_Naturmaterial"
     },
     {
+      "term": "Gose",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose"
+    },
+    {
       "term": "Fund",
       "alt": [],
       "category": "Fund",
@@ -11519,6 +13192,12 @@
       "alt": [],
       "category": "Fund",
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/Kult_Sakral_und_Bestattungsobjekt"
+    },
+    {
+      "term": "Römische Keramik",
+      "alt": [],
+      "category": "Fund",
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dd749656"
     },
     {
       "term": "Tracht und Schmuck",
@@ -11545,99 +13224,6 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/Waffe_und_Ruestung"
     },
     {
-      "term": "Bau- und Architekturelement",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/Bau_und_Architekturelement"
-    },
-    {
-      "term": "Werkzeug und Gerät",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/Werkzeug_und_Geraet"
-    },
-    {
-      "term": "Weinamphore",
-      "alt": [
-        "Weinamphoren"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/weinamphore"
-    },
-    {
-      "term": "Soßenamphore",
-      "alt": [
-        "Saucenamphore",
-        "Garumamphore",
-        "Fischsoßenamphore"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/sossenamphore"
-    },
-    {
-      "term": "Kochtopf",
-      "alt": [
-        "Kochtöpfe"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/kochtopf"
-    },
-    {
-      "term": "Halterner Kochtopf",
-      "alt": [
-        "Halterner Kochtöpfe"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/halterner_kochtopf"
-    },
-    {
-      "term": "Schrägrandbecher",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/schraegrandbecher"
-    },
-    {
-      "term": "Rauhwandige Ware",
-      "alt": [
-        "Rauwandige Ware",
-        "rauhwandige Keramik"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/rauhwandige_ware"
-    },
-    {
-      "term": "Feine Ware",
-      "alt": [
-        "Feinware"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/feine_ware"
-    },
-    {
-      "term": "Scheibenware",
-      "alt": [
-        "Drehscheibenware",
-        "Drehscheibenkeramik"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/scheibenware"
-    },
-    {
-      "term": "Ziegel",
-      "alt": [
-        "Ziegelstück",
-        "Ziegelstücke",
-        "Ziegelbruchstück",
-        "Ziegelbruchstücke",
-        "Ziegelfragment",
-        "Ziegelfragmente",
-        "Ziegelreste",
-        "Ziegelstein"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/ziegel"
-    },
-    {
       "term": "Alzei",
       "alt": [
         "Alzey"
@@ -11646,1419 +13232,22 @@
       "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei"
     },
     {
-      "term": "Alzei 1",
-      "alt": [
-        "Alzey 1"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_1"
-    },
-    {
-      "term": "Alzei 2",
-      "alt": [
-        "Alzey 2"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_2"
-    },
-    {
-      "term": "Alzei 3",
-      "alt": [
-        "Alzey 3"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_3"
-    },
-    {
-      "term": "Alzei 4",
-      "alt": [
-        "Alzey 4"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_4"
-    },
-    {
-      "term": "Alzei 5",
-      "alt": [
-        "Alzey 5"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_5"
-    },
-    {
-      "term": "Alzei 6",
-      "alt": [
-        "Alzey 6"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_6"
-    },
-    {
-      "term": "Alzei 7",
-      "alt": [
-        "Alzey 7"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_7"
-    },
-    {
-      "term": "Alzei 8",
-      "alt": [
-        "Alzey 8"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_8"
-    },
-    {
-      "term": "Alzei 9",
-      "alt": [
-        "Alzey 9"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_9"
-    },
-    {
-      "term": "Alzei 10",
-      "alt": [
-        "Alzey 10"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_10"
-    },
-    {
-      "term": "Alzei 11",
-      "alt": [
-        "Alzey 11"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_11"
-    },
-    {
-      "term": "Alzei 12",
-      "alt": [
-        "Alzey 12"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_12"
-    },
-    {
-      "term": "Alzei 13",
-      "alt": [
-        "Alzey 13"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_13"
-    },
-    {
-      "term": "Alzei 14",
-      "alt": [
-        "Alzey 14"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_14"
-    },
-    {
-      "term": "Alzei 15",
-      "alt": [
-        "Alzey 15"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_15"
-    },
-    {
-      "term": "Alzei 16",
-      "alt": [
-        "Alzey 16"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_16"
-    },
-    {
-      "term": "Alzei 17",
-      "alt": [
-        "Alzey 17"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_17"
-    },
-    {
-      "term": "Alzei 18",
-      "alt": [
-        "Alzey 18"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_18"
-    },
-    {
-      "term": "Alzei 19",
-      "alt": [
-        "Alzey 19"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_19"
-    },
-    {
-      "term": "Alzei 20",
-      "alt": [
-        "Alzey 20"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_20"
-    },
-    {
-      "term": "Alzei 21",
-      "alt": [
-        "Alzey 21"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_21"
-    },
-    {
-      "term": "Alzei 22",
-      "alt": [
-        "Alzey 22"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_22"
-    },
-    {
-      "term": "Alzei 23",
-      "alt": [
-        "Alzey 23"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_23"
-    },
-    {
-      "term": "Alzei 24",
-      "alt": [
-        "Alzey 24"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_24"
-    },
-    {
-      "term": "Alzei 25",
-      "alt": [
-        "Alzey 25"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_25"
-    },
-    {
-      "term": "Alzei 26",
-      "alt": [
-        "Alzey 26"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_26"
-    },
-    {
-      "term": "Alzei 27",
-      "alt": [
-        "Alzey 27"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_27"
-    },
-    {
-      "term": "Alzei 28",
-      "alt": [
-        "Alzey 28"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_28"
-    },
-    {
-      "term": "Alzei 29",
-      "alt": [
-        "Alzey 29"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_29"
-    },
-    {
-      "term": "Alzei 30",
-      "alt": [
-        "Alzey 30"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_30"
-    },
-    {
-      "term": "Alzei 31",
-      "alt": [
-        "Alzey 31"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_31"
-    },
-    {
-      "term": "Alzei 32",
-      "alt": [
-        "Alzey 32"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_32"
-    },
-    {
-      "term": "Alzei 33",
-      "alt": [
-        "Alzey 33"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_33"
-    },
-    {
-      "term": "Alzei 34",
-      "alt": [
-        "Alzey 34"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_34"
-    },
-    {
-      "term": "Niederbieber 1",
-      "alt": [
-        "NB 1"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_1"
-    },
-    {
-      "term": "Niederbieber 2",
-      "alt": [
-        "NB 2"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_2"
-    },
-    {
-      "term": "Niederbieber 3",
-      "alt": [
-        "NB 3"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_3"
-    },
-    {
-      "term": "Niederbieber 4",
-      "alt": [
-        "NB 4"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_4"
-    },
-    {
-      "term": "Niederbieber 5",
-      "alt": [
-        "NB 5"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_5"
-    },
-    {
-      "term": "Niederbieber 6",
-      "alt": [
-        "NB 6"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_6"
-    },
-    {
-      "term": "Niederbieber 7",
-      "alt": [
-        "NB 7"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_7"
-    },
-    {
-      "term": "Niederbieber 8",
-      "alt": [
-        "NB 8"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_8"
-    },
-    {
-      "term": "Niederbieber 9",
-      "alt": [
-        "NB 9"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_9"
-    },
-    {
-      "term": "Niederbieber 10",
-      "alt": [
-        "NB 10"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_10"
-    },
-    {
-      "term": "Niederbieber 11",
-      "alt": [
-        "NB 11"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_11"
-    },
-    {
-      "term": "Niederbieber 12",
-      "alt": [
-        "NB 12"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_12"
-    },
-    {
-      "term": "Niederbieber 13",
-      "alt": [
-        "NB 13"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_13"
-    },
-    {
-      "term": "Niederbieber 14",
-      "alt": [
-        "NB 14"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_14"
-    },
-    {
-      "term": "Niederbieber 15",
-      "alt": [
-        "NB 15"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_15"
-    },
-    {
-      "term": "Niederbieber 16",
-      "alt": [
-        "NB 16"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_16"
-    },
-    {
-      "term": "Niederbieber 17",
-      "alt": [
-        "NB 17"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_17"
-    },
-    {
-      "term": "Niederbieber 18",
-      "alt": [
-        "NB 18"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_18"
-    },
-    {
-      "term": "Niederbieber 19",
-      "alt": [
-        "NB 19"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_19"
-    },
-    {
-      "term": "Niederbieber 20",
-      "alt": [
-        "NB 20"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_20"
-    },
-    {
-      "term": "Niederbieber 21",
-      "alt": [
-        "NB 21"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_21"
-    },
-    {
-      "term": "Niederbieber 22",
-      "alt": [
-        "NB 22"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_22"
-    },
-    {
-      "term": "Niederbieber 23",
-      "alt": [
-        "NB 23"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_23"
-    },
-    {
-      "term": "Niederbieber 24",
-      "alt": [
-        "NB 24"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_24"
-    },
-    {
-      "term": "Niederbieber 25",
-      "alt": [
-        "NB 25"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_25"
-    },
-    {
-      "term": "Niederbieber 26",
-      "alt": [
-        "NB 26"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_26"
-    },
-    {
-      "term": "Niederbieber 27",
-      "alt": [
-        "NB 27"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_27"
-    },
-    {
-      "term": "Niederbieber 28",
-      "alt": [
-        "NB 28"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_28"
-    },
-    {
-      "term": "Niederbieber 29",
-      "alt": [
-        "NB 29"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_29"
-    },
-    {
-      "term": "Niederbieber 30",
-      "alt": [
-        "NB 30"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_30"
-    },
-    {
-      "term": "Niederbieber 31",
-      "alt": [
-        "NB 31"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_31"
-    },
-    {
-      "term": "Niederbieber 32",
-      "alt": [
-        "NB 32"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_32"
-    },
-    {
-      "term": "Niederbieber 33",
-      "alt": [
-        "NB 33"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_33"
-    },
-    {
-      "term": "Niederbieber 34",
-      "alt": [
-        "NB 34"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_34"
-    },
-    {
-      "term": "Niederbieber 35",
-      "alt": [
-        "NB 35"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_35"
-    },
-    {
-      "term": "Niederbieber 36",
-      "alt": [
-        "NB 36"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_36"
-    },
-    {
-      "term": "Niederbieber 37",
-      "alt": [
-        "NB 37"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_37"
-    },
-    {
-      "term": "Niederbieber 38",
-      "alt": [
-        "NB 38"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_38"
-    },
-    {
-      "term": "Niederbieber 39",
-      "alt": [
-        "NB 39"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_39"
-    },
-    {
-      "term": "Niederbieber 40",
-      "alt": [
-        "NB 40"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_40"
-    },
-    {
-      "term": "Niederbieber 41",
-      "alt": [
-        "NB 41"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_41"
-    },
-    {
-      "term": "Niederbieber 42",
-      "alt": [
-        "NB 42"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_42"
-    },
-    {
-      "term": "Niederbieber 43",
-      "alt": [
-        "NB 43"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_43"
-    },
-    {
-      "term": "Niederbieber 44",
-      "alt": [
-        "NB 44"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_44"
-    },
-    {
-      "term": "Niederbieber 45",
-      "alt": [
-        "NB 45"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_45"
-    },
-    {
-      "term": "Niederbieber 46",
-      "alt": [
-        "NB 46"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_46"
-    },
-    {
-      "term": "Niederbieber 47",
-      "alt": [
-        "NB 47"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_47"
-    },
-    {
-      "term": "Niederbieber 48",
-      "alt": [
-        "NB 48"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_48"
-    },
-    {
-      "term": "Niederbieber 49",
-      "alt": [
-        "NB 49"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_49"
-    },
-    {
-      "term": "Niederbieber 50",
-      "alt": [
-        "NB 50"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_50"
-    },
-    {
-      "term": "Niederbieber 51",
-      "alt": [
-        "NB 51"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_51"
-    },
-    {
-      "term": "Niederbieber 52",
-      "alt": [
-        "NB 52"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_52"
-    },
-    {
-      "term": "Niederbieber 53",
-      "alt": [
-        "NB 53"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_53"
-    },
-    {
-      "term": "Niederbieber 54",
-      "alt": [
-        "NB 54"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_54"
-    },
-    {
-      "term": "Niederbieber 55",
-      "alt": [
-        "NB 55"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_55"
-    },
-    {
-      "term": "Niederbieber 56",
-      "alt": [
-        "NB 56"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_56"
-    },
-    {
-      "term": "Niederbieber 57",
-      "alt": [
-        "NB 57"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_57"
-    },
-    {
-      "term": "Niederbieber 58",
-      "alt": [
-        "NB 58"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_58"
-    },
-    {
-      "term": "Niederbieber 59",
-      "alt": [
-        "NB 59"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_59"
-    },
-    {
-      "term": "Niederbieber 60",
-      "alt": [
-        "NB 60"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_60"
-    },
-    {
-      "term": "Niederbieber 61",
-      "alt": [
-        "NB 61"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_61"
-    },
-    {
-      "term": "Niederbieber 62",
-      "alt": [
-        "NB 62"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_62"
-    },
-    {
-      "term": "Niederbieber 63",
-      "alt": [
-        "NB 63"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_63"
-    },
-    {
-      "term": "Niederbieber 64",
-      "alt": [
-        "NB 64"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_64"
-    },
-    {
-      "term": "Niederbieber 65",
-      "alt": [
-        "NB 65"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_65"
-    },
-    {
-      "term": "Niederbieber 66",
-      "alt": [
-        "NB 66"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_66"
-    },
-    {
-      "term": "Niederbieber 67",
-      "alt": [
-        "NB 67"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_67"
-    },
-    {
-      "term": "Niederbieber 68",
-      "alt": [
-        "NB 68"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_68"
-    },
-    {
-      "term": "Niederbieber 69",
-      "alt": [
-        "NB 69"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_69"
-    },
-    {
-      "term": "Niederbieber 70",
-      "alt": [
-        "NB 70"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_70"
-    },
-    {
-      "term": "Niederbieber 71",
-      "alt": [
-        "NB 71"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_71"
-    },
-    {
-      "term": "Niederbieber 72",
-      "alt": [
-        "NB 72"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_72"
-    },
-    {
-      "term": "Niederbieber 73",
-      "alt": [
-        "NB 73"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_73"
-    },
-    {
-      "term": "Niederbieber 74",
-      "alt": [
-        "NB 74"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_74"
-    },
-    {
-      "term": "Niederbieber 75",
-      "alt": [
-        "NB 75"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_75"
-    },
-    {
-      "term": "Niederbieber 76",
-      "alt": [
-        "NB 76"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_76"
-    },
-    {
-      "term": "Niederbieber 77",
-      "alt": [
-        "NB 77"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_77"
-    },
-    {
-      "term": "Niederbieber 78",
-      "alt": [
-        "NB 78"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_78"
-    },
-    {
-      "term": "Niederbieber 79",
-      "alt": [
-        "NB 79"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_79"
-    },
-    {
-      "term": "Niederbieber 80",
-      "alt": [
-        "NB 80"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_80"
-    },
-    {
-      "term": "Niederbieber 81",
-      "alt": [
-        "NB 81"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_81"
-    },
-    {
-      "term": "Niederbieber 82",
-      "alt": [
-        "NB 82"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_82"
-    },
-    {
-      "term": "Niederbieber 83",
-      "alt": [
-        "NB 83"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_83"
-    },
-    {
-      "term": "Niederbieber 84",
-      "alt": [
-        "NB 84"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_84"
-    },
-    {
-      "term": "Niederbieber 85",
-      "alt": [
-        "NB 85"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_85"
-    },
-    {
-      "term": "Niederbieber 86",
-      "alt": [
-        "NB 86"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_86"
-    },
-    {
-      "term": "Niederbieber 87",
-      "alt": [
-        "NB 87"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_87"
-    },
-    {
-      "term": "Niederbieber 88",
-      "alt": [
-        "NB 88"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_88"
-    },
-    {
-      "term": "Niederbieber 89",
-      "alt": [
-        "NB 89"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_89"
-    },
-    {
-      "term": "Niederbieber 90",
-      "alt": [
-        "NB 90"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_90"
-    },
-    {
-      "term": "Niederbieber 91",
-      "alt": [
-        "NB 91"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_91"
-    },
-    {
-      "term": "Niederbieber 92",
-      "alt": [
-        "NB 92"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_92"
-    },
-    {
-      "term": "Niederbieber 93",
-      "alt": [
-        "NB 93"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_93"
-    },
-    {
-      "term": "Niederbieber 94",
-      "alt": [
-        "NB 94"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_94"
-    },
-    {
-      "term": "Niederbieber 95",
-      "alt": [
-        "NB 95"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_95"
-    },
-    {
-      "term": "Niederbieber 96",
-      "alt": [
-        "NB 96"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_96"
-    },
-    {
-      "term": "Niederbieber 97",
-      "alt": [
-        "NB 97"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_97"
-    },
-    {
-      "term": "Niederbieber 98",
-      "alt": [
-        "NB 98"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_98"
-    },
-    {
-      "term": "Niederbieber 99",
-      "alt": [
-        "NB 99"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_99"
-    },
-    {
-      "term": "Niederbieber 100",
-      "alt": [
-        "NB 100"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_100"
-    },
-    {
-      "term": "Niederbieber 101",
-      "alt": [
-        "NB 101"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_101"
-    },
-    {
-      "term": "Niederbieber 102",
-      "alt": [
-        "NB 102"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_102"
-    },
-    {
-      "term": "Niederbieber 103",
-      "alt": [
-        "NB 103"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_103"
-    },
-    {
-      "term": "Niederbieber 104",
-      "alt": [
-        "NB 104"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_104"
-    },
-    {
-      "term": "Niederbieber 105",
-      "alt": [
-        "NB 105"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_105"
-    },
-    {
-      "term": "Niederbieber 106",
-      "alt": [
-        "NB 106"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_106"
-    },
-    {
-      "term": "Niederbieber 107",
-      "alt": [
-        "NB 107"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_107"
-    },
-    {
-      "term": "Niederbieber 108",
-      "alt": [
-        "NB 108"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_108"
-    },
-    {
-      "term": "Niederbieber 109",
-      "alt": [
-        "NB 109"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_109"
-    },
-    {
-      "term": "Niederbieber 110",
-      "alt": [
-        "NB 110"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_110"
-    },
-    {
-      "term": "Niederbieber 111",
-      "alt": [
-        "NB 111"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_111"
-    },
-    {
-      "term": "Niederbieber 112",
-      "alt": [
-        "NB 112"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_112"
-    },
-    {
-      "term": "Niederbieber 113",
-      "alt": [
-        "NB 113"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_113"
-    },
-    {
-      "term": "Niederbieber 114",
-      "alt": [
-        "NB 114"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_114"
-    },
-    {
-      "term": "Niederbieber 115",
-      "alt": [
-        "NB 115"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_115"
-    },
-    {
-      "term": "Niederbieber 116",
-      "alt": [
-        "NB 116"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_116"
-    },
-    {
-      "term": "Niederbieber 117",
-      "alt": [
-        "NB 117"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_117"
-    },
-    {
-      "term": "Niederbieber 118",
-      "alt": [
-        "NB 118"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_118"
-    },
-    {
-      "term": "Niederbieber 119",
-      "alt": [
-        "NB 119"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_119"
-    },
-    {
-      "term": "Niederbieber 120",
-      "alt": [
-        "NB 120"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_120"
-    },
-    {
-      "term": "Gose",
+      "term": "Bau- und Architekturelement",
       "alt": [],
       "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose"
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/Bau_und_Architekturelement"
     },
     {
-      "term": "Gose 484",
+      "term": "Niederbieber",
       "alt": [],
       "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_484"
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe"
     },
     {
-      "term": "Gose 485",
+      "term": "Werkzeug und Gerät",
       "alt": [],
       "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_485"
-    },
-    {
-      "term": "Gose 486",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_486"
-    },
-    {
-      "term": "Gose 504",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_504"
-    },
-    {
-      "term": "Gose 517",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_517"
-    },
-    {
-      "term": "Gose 533",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_533"
-    },
-    {
-      "term": "Gose 542",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_542"
-    },
-    {
-      "term": "Gose 546",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_546"
-    },
-    {
-      "term": "Gose 555",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_555"
-    },
-    {
-      "term": "Gose 556",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_556"
-    },
-    {
-      "term": "Arentsburg",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arentsburg"
-    },
-    {
-      "term": "Arentsburg 96",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arentsburg_96"
-    },
-    {
-      "term": "Arentsburg 140",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arentsburg_140"
-    },
-    {
-      "term": "Knickwandschüssel",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/knickwandschuessel"
-    },
-    {
-      "term": "Bilderschüssel",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/bilderschuessel"
-    },
-    {
-      "term": "Reliefschüssel",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/reliefschuessel"
-    },
-    {
-      "term": "Südgallische Terra Sigillata",
-      "alt": [
-        "südgallisch",
-        "südgallische",
-        "südgallischen"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/suedgallische_terra_sigillata"
-    },
-    {
-      "term": "La Graufesenque",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/la_graufesenque"
-    },
-    {
-      "term": "Rädchensigillata",
-      "alt": [
-        "Rädchen-Sigillata"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/raedchensigillata"
-    },
-    {
-      "term": "Hofheim",
-      "alt": [
-        "Hofh."
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/hofheim"
-    },
-    {
-      "term": "Holdeurn",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/holdeurn"
-    },
-    {
-      "term": "Belgische Ware",
-      "alt": [
-        "belgische Keramik"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/belgische_ware"
-    },
-    {
-      "term": "Pingsdorfer Ware",
-      "alt": [],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/pingsdorfer_ware"
-    },
-    {
-      "term": "Mörtel",
-      "alt": [
-        "Mörtelreste",
-        "Trassmörtel"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/moertel"
-    },
-    {
-      "term": "Dachschiefer",
-      "alt": [
-        "Dachschieferreste",
-        "Dachschieferrest",
-        "Dachschieferfragment"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/dachschiefer"
-    },
-    {
-      "term": "Mühlstein",
-      "alt": [
-        "Mühlsteinrest",
-        "Mühlsteinreste",
-        "Mühlsteinfragment"
-      ],
-      "category": "Fund",
-      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/muehlstein"
+      "uri": "http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/Werkzeug_und_Geraet"
     }
   ]
 }

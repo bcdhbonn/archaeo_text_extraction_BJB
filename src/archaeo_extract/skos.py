@@ -164,12 +164,13 @@ GLOBAL_CONCEPT_PATTERNS: list[tuple[str, str, str]] = [
     (r"Bodenverfärbung(?:en)?|Verfärbung(?:en)?", "befund", "Bodenverfärbung (SKOS)"),
     (r"Kulturschicht(?:en)?|Brandschicht(?:en)?|Fundschicht(?:en)?|Planierschicht(?:en)?|Laufhorizont(?:e)?", "befund", "Kulturschicht (SKOS)"),
     (r"Pflasterung(?:en)?|Kiesstickung(?:en)?|Stickung(?:en)?|Steinsetzung(?:en)?|Quarzitbelag|Belag", "befund", "Pflaster (SKOS)"),
-    (r"Mauerwerk|Mauerrest(?:e)?|Mauerzug|Mauer(?:n)?", "befund", "Mauer (SKOS)"),
+    (r"Mauerwerk|Mauerrest(?:befunde?|e)?|Mauerzug|Mauer(?:n)?", "befund", "Mauer (SKOS)"),
     (r"Pfostenlöcher|Pfostenloch|Pfostengruben(?:verfüllungen)?|Pfostengrube", "befund", "Pfostengrube (SKOS)"),
     (r"Pfostenbau(?:ten)?", "befund", "Pfostenbau (SKOS)"),
     (r"Kleinere\s+Gruben|Siedlungsgrube|Gruben(?:verfüllungen)?|Grube", "befund", "Grube (SKOS)"),
-    (r"Brandgräberfeld(?:es|s)?|Brandgräber|Brandgrab|Einzelgräber|Einzelgrab|Gräberfeld(?:es|s)?|Grab\s+\d+", "befund", "Brandgrab (SKOS)"),
-    (r"Bestattungsplatz(?:es|en|e|s)?", "befund", "Gräberfeld (SKOS)"),
+    (r"Brandgräberfeld(?:es|s)?|Brandgräber|Brandgrab", "befund", "Brandgrab (SKOS)"),
+    (r"Gräberfeld(?:es|s)?|Bestattungsplatz(?:es|en|e|s)?", "befund", "Gräberfeld (SKOS)"),
+    (r"Einzelgräber|Einzelgrab|Körpergräber|Körpergrab|Grab\s+\d+", "befund", "Grab (SKOS)"),
     (r"Siedlungsbefund|Siedlungsplatz|Siedlung(?:sreste)?|Streugehöften|Gehöft", "befund", "Siedlung (SKOS)"),
     (r"Villa rustica", "befund", "Villa rustica (SKOS)"),
     (r"Brunnenu\.|Brunnen", "befund", "Brunnen (SKOS)"),
@@ -240,7 +241,8 @@ GLOBAL_CONCEPT_PATTERNS: list[tuple[str, str, str]] = [
     (r"frührömisch(?:e|en|er|es|em)?|frühröm\.", "datierung", "Frührömische Zeit (SKOS)"),
     (r"römerzeitlich(?:e|en|er|es|em)?|römisch(?:e|en|er|es|em)?\s+Zeit|römisch(?:e|en|er|es|em)?|römerzeitl\.|röm\.", "datierung", "Römische Zeit (SKOS)"),
     (r"spätbronzezeitlich(?:e|en|er|es)?|spätbronze-", "datierung", "Spätbronzezeit (SKOS)"),
-    (r"früheisenzeitlich(?:e|en|er|es)?|früheisenzeitl\.", "datierung", "Frühe Eisenzeit (SKOS)"),
+    (r"späteisenzeitlich(?:e|en|er|es)?|späteisenzeitl\.?", "datierung", "Späteisenzeit (SKOS)"),
+    (r"früheisenzeitlich(?:e|en|er|es)?|früheisenzeitl\.?", "datierung", "Frühe Eisenzeit (SKOS)"),
     (r"mittleren\s+Eisenzeit|mittlere\s+Eisenzeit", "datierung", "Mittlere Eisenzeit (SKOS)"),
     (r"frühe\s+Eisenzeit", "datierung", "Frühe Eisenzeit (SKOS)"),
     (r"neolithisch(?:e|en|er|es|em)?|neolith\.", "datierung", "Neolithikum (SKOS)"),
@@ -259,10 +261,11 @@ GLOBAL_CONCEPT_PATTERNS: list[tuple[str, str, str]] = [
     (r"\d+\.\s*[-–/]\s*\d+\.\s*(?:Jahrh\.|Jahrhundert[es]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?", "datierung", "Datierung"),
     (r"\d+\.\s*(?:Jahrh\.|Jahrhundert[es]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?", "datierung", "Datierung"),
     (r"(?:etwa|um|ca\.?)?\s*\d{1,4}\s*[-–]\s*\d{1,4}\s*[nv]\.\s*Chr\.?", "datierung", "Datierung"),
-    (r"(?:früh|spät)?flavisch(?:e|en|er|es|em)?|augusteisch-tiberisch(?:e|en|er|es|em)?(?:\s+Zeit)?|Niederbieberhorizont|trajanisch(?:e|en|er|es)?|hadrianisch(?:e|en|er|es)?|antoninisch(?:e|en|er|es)?|severisch(?:e|en|er|es)?", "datierung", "Römische Kaiserzeit (SKOS)"),
-    (r"mittlere[rn]?\s+Kaiserzeit|spätere\s+Kaiserzeit|Kaiserzeit", "datierung", "Römische Kaiserzeit (SKOS)"),
-    # 90s Activity / Measure Numbers
-    (r"\(\s*(?:[A-Z]{1,3}\s*\d{2,4}/\d{3,4}|\d{3,4}/\d{3,4}(?:,\s*\d{3,4})*)\s*\)|\b[A-Z]{1,3}\s*\d{2,4}/\d{3,4}\b|\b\d{3,4}/\d{3,4}(?:,\s*\d{3,4})*\b", "aktivitaet", "Maßnahme (SKOS)"),
+    (r"(?:(?:früh|spät)-?)?flavisch(?:e|en|er|es|em)?(?:\s+Zeit)?|augusteisch-tiberisch(?:e|en|er|es|em)?(?:\s+Zeit)?|Niederbieberhorizont|trajanisch(?:e|en|er|es)?(?:\s+Zeit)?|hadrianisch(?:e|en|er|es)?(?:\s+Zeit)?|antoninisch(?:e|en|er|es)?(?:\s+Zeit)?|severisch(?:e|en|er|es)?(?:\s+Zeit)?", "datierung", "Datierung"),
+    (r"La\s+[Tt][eè]ne\s*[A-D](?:\s*/\s*[A-D])?", "datierung", "Latène C/D (SKOS)"),
+    (r"mittlere[rn]?\s+Kaiserzeit|spätere\s+Kaiserzeit|kaiserzeitlich(?:e|en|er|es)?|kaiserzeitl\.?|Kaiserzeit", "datierung", "Römische Kaiserzeit (SKOS)"),
+    # 90s/2000s LVR Activity / Measure Numbers (incl. "(PR2008/3019 u. 3020)", "(nW2008/0342)", "(0387/010)")
+    (r"\(\s*(?:[A-Za-z]{1,3}\s*\d{2,4}/\d{3,4}(?:\s*(?:u\.|und|,|[-–])\s*\d{3,4})*|\d{3,4}/\d{3,4}(?:\s*(?:u\.|und|,|[-–])\s*\d{3,4})*)\s*\)|\b[A-Za-z]{2,3}\d{2,4}/\d{3,4}\b|\b\d{4}/\d{3,4}(?:,\s*\d{3,4})*\b", "aktivitaet", "Maßnahme (SKOS)"),
 ]
 
 
@@ -345,12 +348,42 @@ def build_vocab_json(ttl_path: str | Path | None = None, output_json: str | Path
 
 
 def stem_german_word(word: str) -> str:
-    """Strip common German inflectional and plural suffixes (never stripping semantic heads like 'bau'/'grab')."""
+    """Strip common German inflectional and plural suffixes (incl. dative plural -ern, never stripping semantic heads)."""
     w = word.lower().strip()
-    for end in ("en", "er", "es", "em", "e", "n", "s"):
+    for end in ("ern", "en", "er", "es", "em", "e", "n", "s"):
         if len(w) - len(end) >= 4 and w.endswith(end):
             return w[: -len(end)]
     return w
+
+
+def german_morph_key(word: str) -> str:
+    """Morphological normalizer for German nouns/adjectives: strips inflectional suffixes (incl. -ern)
+    and folds umlauts (äu->au, ä->a, ö->o, ü->u) so 'Wohnhäusern' == 'Wohnhaus' and 'Heiligtümern' == 'Heiligtum'."""
+    s = stem_german_word(word)
+    # Fold German stem umlauts (longest diphthong 'äu' first)
+    s = s.replace("äu", "au").replace("ä", "a").replace("ö", "o").replace("ü", "u")
+    return s
+
+
+def generate_german_umlaut_stems(lemma: str) -> list[str]:
+    """Generate the regular German umlaut plural stem(s) for a single-word lemma (e.g. 'Wohnhaus' -> ['wohnhäus'],
+    'Heiligtum' -> ['heiligtüm'], 'Topf' -> ['töpf'], 'Graben' -> ['gräben'], 'Ofen' -> ['öfen'])."""
+    w = lemma.strip().lower()
+    if not w or " " in w or len(w) < 4:
+        return []
+    out: list[str] = []
+    # Match the last umlautable vowel/diphthong in the final syllable (including words ending in -en/-el/-er like Graben/Ofen/Hammer)
+    base = w[:-2] if (len(w) >= 5 and w.endswith(("en", "el", "er"))) else w
+    tail = w[len(base):]
+    m = re.search(r"(au|[aou])([^aeiouäöüy]*)$", base)
+    if m:
+        v = m.group(1)
+        uml = {"au": "äu", "a": "ä", "o": "ö", "u": "ü"}[v]
+        umlauted = base[: m.start(1)] + uml + base[m.end(1) :] + tail
+        if umlauted != w:
+            out.append(umlauted)
+            # Also add truncated stem when lemma ends in -en (e.g. "Ofen" -> "öfen" already, "Graben" -> "gräben")
+    return out
 
 
 def detect_massnahme_art(text: str) -> str:
@@ -414,28 +447,76 @@ def extract_dating_prefix(term: str) -> tuple[str | None, str]:
     return None, clean
 
 
+def normalize_massnahme_art(raw_art: str, context_text: str = "") -> str:
+    """Normalize any free-text measure type into the controlled 6-value archaeological vocabulary:
+    Ausgrabung | Baubeobachtung | Begehung | Prospektion | Zufallsfund | Literaturverweis
+    """
+    src = f"{raw_art or ''} {context_text[:280] if context_text else ''}".lower()
+    raw_low = (raw_art or "").strip().lower()
+    # Explicit pure literature cross-reference ("s. o. S. 251", "siehe Ausgr. im Rheinland...", "vgl. ...")
+    if any(k in raw_low for k in ("literatur", "verweis", "fundvorlage", "fund vorlage")):
+        return "Literaturverweis"
+    if context_text and len(context_text.strip()) < 260 and re.search(r"\b(?:s\.\s*[ou]\.\s*S\.|siehe\s+[A-Z]|vgl\.\s+(?:oben|unten|Arch\.|Ausgr\.))", context_text, re.IGNORECASE):
+        if not re.search(r"\b(?:ausgrabung|grabung|begehung|baubeobachtung|fand(?:en)?\s+sich|kamen\s+zutage)\b", context_text, re.IGNORECASE):
+            return "Literaturverweis"
+    if any(k in raw_low for k in ("luftbild", "geophysik", "geomagnetik", "georadar", "prospektion", "bohrung", "sondage", "feldsondierung", "sondierung")):
+        return "Prospektion"
+    if any(k in raw_low for k in ("begehung", "feldbegehung", "flächenbegehung", "oberflächenfund", "lesefund", "aufsammlung")):
+        return "Begehung"
+    if any(k in raw_low for k in ("baubeobachtung", "baubegleitung", "bauüberwachung", "beobachtung", "bauausschachtung", "baumaßnahme", "sachverhaltsermittlung")):
+        return "Baubeobachtung"
+    if any(k in raw_low for k in ("ausgrabung", "grabung", "rettungsgrabung", "notgrabung", "notbergung", "forschungsgrabung", "testgrabung", "untersuchung")):
+        return "Ausgrabung"
+    if any(k in raw_low for k in ("zufallsfund", "einzelfund", "fundmeldung", "funderfassung")):
+        return "Zufallsfund"
+    # Fallback to context-based detection mapped to 6-value vocabulary
+    det = detect_massnahme_art(src)
+    map_6 = {
+        "Luftbildprospektion": "Prospektion",
+        "Geophysik": "Prospektion",
+        "Sondage": "Prospektion",
+        "Bohrung": "Prospektion",
+        "Rettungsgrabung": "Ausgrabung",
+        "Ausgrabung": "Ausgrabung",
+        "Baubeobachtung": "Baubeobachtung",
+        "Feldbegehung": "Begehung",
+        "Zufallsfund": "Zufallsfund",
+        "Fundmeldung": "Zufallsfund",
+        "Unbestimmt": "Zufallsfund",
+    }
+    return map_6.get(det, "Zufallsfund")
+
+
 def expand_compound_phrases(text_value: str) -> list[str]:
-    """Expand German coordinated compounds like 'Ziegel- und Keramikbruchstücke'."""
+    """Expand German coordinated compounds including BJB 'u.' and 3-part lists
+    (e.g. 'Pfosten-, Abfall- u. Maukegruben', 'Tuff-, Grauwacke- u. Schieferbruchstücke').
+    """
     if not isinstance(text_value, str):
         return []
-    items = [x.strip() for x in re.split(r"[,|;]", text_value) if x.strip()]
-    expanded: list[str] = []
-    for item in items:
-        m = re.match(r"^([A-ZÄÖÜa-zäöüß]+)-\s+und\s+([A-ZÄÖÜa-zäöüß\s]+)$", item)
-        if m:
-            first_part, second_part = m.group(1), m.group(2)
-            words2 = second_part.split()
-            suffix = words2[-1] if words2 else ""
-            m_sub = re.search(
-                r"(bruchstücke|bruchstück|scherben|scherbe|ziegel|gefäße|gefäß|steine|stein)$",
-                suffix,
-                re.IGNORECASE,
-            )
-            first_part_full = first_part + m_sub.group(1) if m_sub else first_part
-            expanded.extend([first_part_full, second_part])
-        else:
-            expanded.append(item)
-    return expanded
+    # Strip prompt synonym leaks like "(Syn: Kaiserzeit, kaiserzeitlich)" BEFORE splitting on commas!
+    cleaned_val = re.sub(r"\s*\(Syn:[^)]*\)", "", text_value, flags=re.IGNORECASE)
+    # Handle 3-part or 2-part hyphen coordinations across commas before splitting:
+    # e.g. "Pfosten-, Abfall- u. Maukegruben" -> "Pfostengruben, Abfallgruben, Maukegruben"
+    def _expand_multi(m: re.Match[str]) -> str:
+        prefixes_raw = m.group(1)
+        last_word = m.group(2).strip()
+        m_sub = re.search(
+            r"(bruchstücke|bruchstück|scherben|scherbe|ziegel|gefäße|gefäß|steine|stein|gruben|grube|gräber|grab|reste|rest|funde|fund|befunde|befund)$",
+            last_word,
+            re.IGNORECASE,
+        )
+        tail = m_sub.group(1) if m_sub else ""
+        prefixes = [p.strip().rstrip("-") for p in re.split(r"[,]", prefixes_raw) if p.strip()]
+        out_parts = [(p + tail if tail else p) for p in prefixes]
+        out_parts.append(last_word)
+        return ", ".join(out_parts)
+
+    cleaned_val = re.sub(
+        r"\b((?:[A-ZÄÖÜa-zäöüß]+-\s*,\s*)*[A-ZÄÖÜa-zäöüß]+-)\s*(?:und|u\.)\s+(?:(?:ein|zwei|drei|mehrere|\d+)\s+)?([A-ZÄÖÜa-zäöüß]+)",
+        _expand_multi,
+        cleaned_val,
+    )
+    return [x.strip() for x in re.split(r"[,|;]", cleaned_val) if x.strip()]
 
 
 def parse_raw_fragments(val: Any) -> list[str]:
@@ -472,6 +553,7 @@ class SkosVocabulary:
         self.fund_lookup: dict[str, str] = {}
         self.all_lookup: dict[str, tuple[str, str]] = {}
         self.concept_map: dict[str, str] = {}
+        self.morph_map: dict[str, str] = {}
         self._build_indices()
 
     @classmethod
@@ -501,6 +583,12 @@ class SkosVocabulary:
                         continue
                     v_low = v.lower()
                     self.concept_map[v_low] = main_term
+                    if " " not in v_low and len(v_low) >= 4:
+                        raw_fold = v_low.replace("äu", "au").replace("ä", "a").replace("ö", "o").replace("ü", "u")
+                        self.morph_map.setdefault(raw_fold, main_term)
+                        mk = german_morph_key(v_low)
+                        if len(mk) >= 4:
+                            self.morph_map.setdefault(mk, main_term)
                     if "konstantin der große" in v_low or "constantine the great" in v_low:
                         variants.extend(["Konstantin I.", "Constantin I.", "Konstantin I", "Constantin I", "Constantin"])
                     if "philippus arabs" in v_low or "philip the arab" in v_low:
@@ -621,6 +709,12 @@ class SkosVocabulary:
         if clean_l in self.concept_map:
             return self.concept_map[clean_l], "direct"
 
+        # Automatic German morphological inflection & umlaut resolution (e.g. 'Wohnhäusern' -> 'Wohnhaus', 'Heiligtümern' -> 'Heiligtum (Raum)')
+        if " " not in clean_l and len(clean_l) >= 4:
+            mk = german_morph_key(clean_l)
+            if mk in self.morph_map:
+                return self.morph_map[mk], "direct"
+
         if clean_l in ARCHAEO_ABBREV_SYNONYMS:
             syn_label, _ = ARCHAEO_ABBREV_SYNONYMS[clean_l]
             return self.concept_map.get(syn_label.lower(), syn_label), "broader"
@@ -644,6 +738,27 @@ class SkosVocabulary:
 
         is_bc = bool(re.search(r"\bv\.\s*chr\.?", clean_l))
         era = "v. Chr." if is_bc else "n. Chr."
+
+        # Roman dynasty & ceramic horizon phases
+        _DYNASTY_LABELS = (
+            ("frühflavisch", "Frühflavisch (69–85 n. Chr.)"),
+            ("spätflavisch", "Spätflavisch (85–96 n. Chr.)"),
+            ("flavisch", "Flavisch (69–96 n. Chr.)"),
+            ("augusteisch-tiberisch", "Augusteisch-tiberische Zeit"),
+            ("niederbieberhorizont", "Niederbieberhorizont (190–260 n. Chr.)"),
+            ("trajanisch", "Trajanisch (98–117 n. Chr.)"),
+            ("hadrianisch", "Hadrianisch (117–138 n. Chr.)"),
+            ("antoninisch", "Antoninisch (138–192 n. Chr.)"),
+            ("severisch", "Severisch (193–235 n. Chr.)"),
+        )
+        for dk, d_lbl in _DYNASTY_LABELS:
+            if dk in clean_l:
+                return d_lbl, "broader"
+
+        # Explicit year range (e.g. "etwa 70-80 n. Chr.")
+        m_yr = re.search(r"(\d{1,4})\s*[-–]\s*(\d{1,4})\s*([nv]\.\s*chr\.?)", clean_l)
+        if m_yr:
+            return f"{m_yr.group(1)}–{m_yr.group(2)} {m_yr.group(3).replace('chr', 'Chr.')}", "broader"
 
         # Compositional "Von ... bis ..." century phrases (e.g. "Mitte bis zweite Hälfte 2. Jahrh.", "Ende 1. bis Anfang 2. Jh.")
         m_vonbis = re.search(
@@ -673,7 +788,7 @@ class SkosVocabulary:
             left_part = f"{q1} {c1}." if c1 else q1
             return f"{left_part} bis {q2} {c2}. Jh. {era}", "broader"
 
-        m_half = re.search(r"(erste|1\.|zweite|2\.)\s*hälfte\s*(?:des\s+)?(\d+)\.\s*(?:jh\.|jahrhundert|jhs\.)", clean_l)
+        m_half = re.search(r"(erste|1\.|zweite|2\.)\s*hälfte\s*(?:des\s+)?(\d+)\.\s*(?:jhs?\.?|jahrh(?:undert[es]?)?\.?)", clean_l)
         if m_half:
             num_str = "1." if ("1" in m_half.group(1) or "erste" in m_half.group(1)) else "2."
             cent_num = m_half.group(2)
@@ -686,14 +801,19 @@ class SkosVocabulary:
             return cent_term, "broader"
 
         m_crange = re.search(
-            r"(\d{1,2})\.\s*(?:und|u\.|bis|[–\-/])\s*(\d{1,2})\.\s*(?:jh\.|jahrhundert|jhs\.)",
+            r"(\d{1,2})\.\s*(?:und|u\.|bis|[–\-/])\s*(\d{1,2})\.\s*(?:jhs?\.?|jahrh(?:undert[es]?)?\.?)",
             clean_l,
         )
         if m_crange:
             c1, c2 = m_crange.group(1), m_crange.group(2)
             return f"{c1}.–{c2}. Jahrhundert {era}", "broader"
 
-        m_cent = re.search(r"(\d+)\.\s*(?:jh\.|jahrhundert|jhs\.)", clean_l)
+        m_qcent = re.search(r"(anfang|mitte|ende|ausgehend(?:e[nsr]?|es)?)\s+(?:des\s+)?(\d{1,2})\.\s*(?:jhs?\.?|jahrh(?:undert[es]?)?\.?)", clean_l)
+        if m_qcent:
+            q_lbl = m_qcent.group(1).capitalize()
+            return f"{q_lbl} {m_qcent.group(2)}. Jh. {era}", "broader"
+
+        m_cent = re.search(r"(\d+)\.\s*(?:jhs?\.?|jahrh(?:undert[es]?)?\.?)", clean_l)
         if m_cent:
             cent_num = m_cent.group(1)
             skos_term = f"{cent_num}. Jahrhundert {era}"
@@ -886,6 +1006,8 @@ class SkosVocabulary:
                 final_f_list.append(f)
         f_list = final_f_list
 
+        # Guard architectural features (Ofen, Feuerstelle, Herdstelle, Kalkofen) from being moved to funde!
+        _STRICT_BEFUNDE = {"ofen", "ofen (vorrichtung)", "töpferofen", "kalkofen", "ziegelofen", "feuerstelle", "herdstelle"}
         final_b_list: list[str] = []
         for b in b_list:
             clean_key = re.sub(r"\s*\(skos\)", "", b, flags=re.IGNORECASE).strip().lower()
@@ -897,7 +1019,7 @@ class SkosVocabulary:
                 or (clean_key in self.all_lookup and self.all_lookup[clean_key][1] == "Datierung")
             ):
                 d_list.append(b)
-            elif clean_key in self.fund_lookup and clean_key not in self.befund_lookup:
+            elif clean_key in self.fund_lookup and clean_key not in self.befund_lookup and clean_key not in _STRICT_BEFUNDE:
                 f_list.append(b)
             else:
                 final_b_list.append(b)
@@ -907,19 +1029,29 @@ class SkosVocabulary:
             "keine angaben", "keine angabe", "ohne funde", "keine funde",
             "ohne datierende funde", "keine datierenden funde", "ohne befunde",
             "keine befunde", "ohne befund", "unbekannt", "nicht angegeben", "n/a",
-            "fund (objekt)", "fund", "befund",
+            "fund (objekt)", "fund", "befund", "flur",
         }
         raw_dat_low = str(item.get("datierung_roh", "") or "").lower()
+        full_low = full_item_text.lower()
+
+        # Catch common BJB epoch abbreviations missed in raw text ("kelt.", "röm.", "vorgesch.")
+        if re.search(r"\bkelt(?:isch\w*|\.)", full_low):
+            d_list.append("Latènezeit (SKOS)")
+        if re.search(r"\bröm\.(?!\s*eisenzeit)", raw_dat_low):
+            d_list.append("Römische Zeit (SKOS)")
 
         def _dedup(lst: list[str], *, is_dating: bool = False) -> list[str]:
             by_key: dict[str, str] = {}
             order: list[str] = []
             for x in lst:
-                val = str(x).strip()
+                val = re.sub(r"\s*\(Syn:[^)]*\)", "", str(x), flags=re.IGNORECASE).strip()
                 if not val or val == "-":
                     continue
-                if is_dating and val.lower().startswith("römische eisenzeit") and "eisenzeit" not in raw_dat_low:
+                if is_dating and val.lower().startswith("römische eisenzeit") and "römische eisenzeit" not in raw_dat_low:
                     val = "Römische Zeit (SKOS)"
+                # Guard: never map "kelt." to "Germanisch" when "german" isn't in text
+                if is_dating and val.lower().startswith("germanisch") and "german" not in full_low:
+                    continue
                 clean_key = re.sub(r"\s*\(skos\)", "", val, flags=re.IGNORECASE).strip()
                 ck_low = clean_key.lower()
                 if (
@@ -932,7 +1064,6 @@ class SkosVocabulary:
                     by_key[ck_low] = val
                     order.append(ck_low)
                 elif "(skos)" in val.lower() and "(skos)" not in by_key[ck_low].lower():
-                    # Prefer the SKOS-linked version over raw duplicate (e.g. "Brunnen (SKOS)" over "Brunnen")
                     by_key[ck_low] = val
             return [by_key[k] for k in order]
 

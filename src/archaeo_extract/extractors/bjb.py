@@ -24,7 +24,7 @@ from ..config import DEFAULT_GEMINI_MODEL, get_google_api_key
 from ..epoch_slicer import detect_roman_section, is_roman_segment, trim_text_to_roman_section
 from ..ocr_cleaner import clean_ocr_text
 from ..pdf_reader import extract_pdf_pages
-from ..skos import INVALID_ORTS, SkosVocabulary, detect_massnahme_art
+from ..skos import INVALID_ORTS, SkosVocabulary, detect_massnahme_art, normalize_massnahme_art
 from .base import BaseExtractor, ExtractionResult
 
 BJB_RESPONSE_SCHEMA: dict[str, Any] = {
@@ -74,11 +74,12 @@ def segment_bjb_reports(full_text: str) -> list[dict[str, str]]:
     if not full_text or not full_text.strip():
         return []
 
-    # Pattern for typical BJB location headings: "Alfter, Rhein-Sieg-Kreis." or "Bonn (TK 5208)." (kreisfreie Städte)
+    # Pattern for typical BJB location headings: 1970s-2010s including "Rhein-Sieg-Kr.", "Rhein-Erft-Kr.",
+    # "Rhein-Kr. Neuss", lowercase OCR "Kr. euskirchen", and kreisfreie Städte ("Bonn (TK 5208)", "Aachen 1.")
     loc_header_re = re.compile(
         r"(?:^|\n\n|\n)\s*(?:"
-        r"([A-ZÄÖÜ][a-zäöüß\-]+(?:\s+[A-ZÄÖÜ][a-zäöüß\-]+)?)\s*,\s*((?:Rhein-Sieg-Kreis|Rhein-Erft-Kreis|Erftkreis|Kreis\s+[A-ZÄÖÜ][a-zäöüß\-]+|Kr\.\s*[A-ZÄÖÜ][a-zäöüß\-]+|Stadt\s+[A-ZÄÖÜ][a-zäöüß\-]+|[A-ZÄÖÜ][a-zäöüß\-]+kreis))\b\.?"
-        r"|(Bonn|Köln|Aachen|Düsseldorf|Duisburg|Essen|Krefeld|Mönchengladbach|Oberhausen|Mülheim|Solingen|Remscheid|Wuppertal|Leverkusen)\s*(?:\(TK\s*\d{4}[^)]*\)|\.\s*(?:1\.|I\.|\(\d))"
+        r"([A-ZÄÖÜ][a-zäöüß\-]+(?:\s+[A-ZÄÖÜ][a-zäöüß\-]+)?)\s*,\s*((?:Rhein-Sieg-Kr(?:eis|\.)|Rhein-Erft-Kr(?:eis|\.)|Rhein-Kr\.\s*[A-Za-zÄÖÜäöüß\-]+|Erftkreis|Kreis\s+[A-Za-zÄÖÜäöüß\-]+|Kr\.\s*[A-Za-zÄÖÜäöüß\-]+|Stadt\s+[A-Za-zÄÖÜäöüß\-]+|[A-ZÄÖÜ][a-zäöüß\-]+kreis))\b\.?"
+        r"|(Bonn|Köln|Aachen|Düsseldorf|Duisburg|Essen|Krefeld|Mönchengladbach|Oberhausen|Mülheim|Solingen|Remscheid|Wuppertal|Leverkusen)\s*(?:\(TK\s*\d{4}[^)]*\)|\.\s*(?:1\.|I\.|\(\d)|\s+1\.\s*\()"
         r")",
     )
 
@@ -134,15 +135,15 @@ def verify_evidence_grounding(record: dict[str, Any], source_text: str) -> dict[
         rec["evidence_grounded"] = False
         rec["confidence"] = "low"
 
-    # 2. Negation check inside the evidence quote (preceding & trailing clause negations)
+    # 2. Negation check inside the evidence quote (preceding & trailing clause negations incl. present tense "fehlen", "nicht belegt")
     if _NEGATION_RE.search(quote) or re.search(
-        r"\b(?:wurde[n]?|konnte[n]?)\s+nicht\s+(?:beobachtet|festgestellt|angetroffen|nachgewiesen|gefunden)\b|\bfehlte[n]?\b",
+        r"\b(?:wurde[n]?|konnte[n]?)\s+nicht\s+(?:beobachtet|festgestellt|angetroffen|nachgewiesen|gefunden|belegt)\b|\bfehl(?:t|te|ten|en)\b",
         quote,
         re.IGNORECASE,
     ):
         if re.search(r"keine\s+(?:datierenden\s+)?funde|fundfrei|ziegel[^.]{0,40}nicht\s+beobachtet", quote, re.IGNORECASE):
             rec["funde_norm"] = "-"
-        if re.search(r"ohne\s+(?:archäologischen\s+)?befund|keine\s+befunde|befundfrei|mauerreste[^.]{0,40}nicht\s+beobachtet", quote, re.IGNORECASE):
+        if re.search(r"ohne\s+(?:archäologischen\s+)?befund|keine\s+befunde|befundfrei|mauerreste[^.]{0,40}nicht\s+beobachtet|straße[^.]{0,40}nicht\s+belegt", quote, re.IGNORECASE):
             rec["befunde_norm"] = "-"
 
     # 3. Parallel-comparison guard: if extracted `ort` ONLY appears as a comparative parallel in source_text
@@ -266,8 +267,11 @@ class BjbExtractor(BaseExtractor):
                     item["ort"] = unit["ort_hint"]
                 if (not item.get("kreis") or item.get("kreis") == "-") and unit["kreis_hint"]:
                     item["kreis"] = unit["kreis_hint"]
-                if not item.get("massnahme_art") or str(item.get("massnahme_art")).strip() in ("", "-"):
-                    item["massnahme_art"] = detect_massnahme_art(unit["text"])
+                item["massnahme_art"] = normalize_massnahme_art(
+                    str(item.get("massnahme_art", "") or ""),
+                    str(item.get("evidence_quote", "") or unit["text"][:300]),
+                )
+                item["is_literature_reference"] = (item["massnahme_art"] == "Literaturverweis")
                 verified = verify_evidence_grounding(item, unit["text"])
                 processed = self.vocab.postprocess_record(verified)
                 processed["model_used"] = model_used

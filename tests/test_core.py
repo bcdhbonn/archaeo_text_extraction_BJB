@@ -429,6 +429,88 @@ class TestPrecisionRecallUpgrades(unittest.TestCase):
         for expected in ("1. Der", "östlich", "Römerstraße", "führende", "Fußweg", "südgallischen", "Bilderschüssel", "Reliefschüssel", "Töpfers", "Bruchstück", "Frühflavisch"):
             self.assertIn(expected, cleaned)
 
+    def test_three_sprint_panel_upgrades(self):
+        from archaeo_extract.editor_builder import _is_negated_span
+        from archaeo_extract.ocr_cleaner import clean_ocr_text
+        from archaeo_extract.skos import expand_compound_phrases, normalize_massnahme_art
+
+        # Sprint 1A: NFKC Unicode ligatures (ﬁ, ﬂ, ﬀ)
+        lig = clean_ocr_text("Scharnierﬁbel, oberﬂächenfunde, oﬀenbar beim Pﬂügen gefunden.")
+        self.assertIn("Scharnierfibel", lig)
+        self.assertIn("oberflächenfunde", lig)
+        self.assertIn("offenbar", lig)
+        self.assertIn("Pflügen", lig)
+
+        # Sprint 1B: 3-part u.-compound expansion & (Syn: ...) stripping
+        exp = expand_compound_phrases("Pfosten-, Abfall- u. Maukegruben, Römische Kaiserzeit (Syn: Kaiserzeit, kaiserzeitlich)")
+        self.assertIn("Pfostengruben", exp)
+        self.assertIn("Abfallgruben", exp)
+        self.assertIn("Maukegruben", exp)
+        self.assertTrue(all("(Syn:" not in x for x in exp))
+
+        # Sprint 1B: Controlled 6-value massnahme_art
+        self.assertEqual(normalize_massnahme_art("Archäologische Baubegleitung"), "Baubeobachtung")
+        self.assertEqual(normalize_massnahme_art("Feldbegehung"), "Begehung")
+        self.assertEqual(normalize_massnahme_art("Geomagnetik"), "Prospektion")
+        self.assertEqual(normalize_massnahme_art("", "Zu neuen Funden s. o. S. 251."), "Literaturverweis")
+
+        # Sprint 1B: SKOS postprocess guards (kelt. != Germanisch, Ofen stays Befund, no Römische Eisenzeit)
+        vocab = SkosVocabulary.load()
+        rec = vocab.postprocess_record({
+            "ort": "Zülpich",
+            "datierung_roh": "kelt. Münzen, röm.",
+            "datierung_norm": "Germanisch (SKOS), Römische Eisenzeit (SKOS)",
+            "befunde_roh": "Töpferofen",
+            "befunde_norm": "Ofen (Vorrichtung) (SKOS)",
+            "funde_roh": "Münzen",
+            "funde_norm": "Münze (SKOS)",
+        })
+        self.assertNotIn("Germanisch", rec["datierung_norm"])
+        self.assertNotIn("Römische Eisenzeit", rec["datierung_norm"])
+        self.assertIn("Latènezeit", rec["datierung_norm"])
+        self.assertIn("Ofen", rec["befunde_norm"])
+        self.assertNotIn("Ofen", rec["funde_norm"])
+
+        # Sprint 3: Present-tense & contrastive negations
+        s1 = "Nadel u. Scharnierstift fehlen."
+        self.assertTrue(_is_negated_span(s1, 0, 5))
+        s2 = "Sie stammen eher aus Siedlungsgruben als aus Gräbern."
+        self.assertFalse(_is_negated_span(s2, s2.index("Siedlungsgruben"), s2.index("Siedlungsgruben") + 15))
+        self.assertTrue(_is_negated_span(s2, s2.index("Gräbern"), s2.index("Gräbern") + 7))
+        s3 = "Die Straße konnte nicht belegt werden."
+        self.assertTrue(_is_negated_span(s3, s3.index("Straße"), s3.index("Straße") + 6))
+
+    def test_german_morphological_nlp_and_multi_dating(self) -> None:
+        from archaeo_extract.chronology import parse_chronology_span
+        from archaeo_extract.skos import SkosVocabulary, generate_german_umlaut_stems, german_morph_key
+
+        # Automatic umlaut & dative-plural (-ern) normalization without grammatical altLabels
+        self.assertEqual(german_morph_key("Wohnhäusern"), "wohnhaus")
+        self.assertEqual(german_morph_key("Heiligtümern"), "heiligtum")
+        self.assertIn("wohnhäus", generate_german_umlaut_stems("Wohnhaus"))
+        self.assertIn("heiligtüm", generate_german_umlaut_stems("Heiligtum"))
+        self.assertIn("töpf", generate_german_umlaut_stems("Topf"))
+
+        vocab = SkosVocabulary.load()
+        for inflected, expected in (
+            ("Wohnhäusern", "Wohnhaus"),
+            ("Heiligtums", "Heiligtum (Raum)"),
+            ("Heiligtümern", "Heiligtum (Raum)"),
+            ("Tempelbezirks", "Tempelbezirk"),
+            ("Antentempeln", "Antentempel"),
+            ("Münzfunde", "Münzfund"),
+            ("Sandsteinquadern", "Sandsteinquader"),
+        ):
+            lbl, mtype = vocab.resolve_concept(inflected)
+            self.assertEqual(lbl, expected, f"Failed for {inflected}")
+            self.assertEqual(mtype, "direct", f"Expected direct for {inflected}")
+
+        # Multi-dating clause splitting & merging
+        self.assertEqual(
+            parse_chronology_span("Ende des 1. Jahrh. n. Chr. und insbesondere im 2. und 3. Jahrh. n. Chr."),
+            (75, 300),
+        )
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

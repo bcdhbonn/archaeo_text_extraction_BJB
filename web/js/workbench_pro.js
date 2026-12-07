@@ -572,6 +572,66 @@
             if (btnT) btnT.classList.toggle('active', currentTableDisplayMode === 'table');
         }
 
+        var currentCurationFilter = 'all';
+        var hideLiteratureRefs = false;
+
+        function setCurationFilter(mode) {
+            currentCurationFilter = mode || 'all';
+            document.querySelectorAll('#curationFilterPills .curation-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-cfilter') === currentCurationFilter);
+            });
+            if (typeof renderPipelineTable === 'function') renderPipelineTable();
+        }
+
+        function toggleHideLitRefs(checked) {
+            hideLiteratureRefs = Boolean(checked);
+            if (typeof renderPipelineTable === 'function') renderPipelineTable();
+        }
+
+        function splitChipsSafe(arr) {
+            if (Array.isArray(arr)) return arr.map(x => String(x || '').trim()).filter(Boolean);
+            // Strip "(Syn: ...)" and split on commas/semicolons outside parentheses
+            const cleaned = String(arr || '').replace(/\s*\(Syn:[^)]*\)/gi, '');
+            return cleaned.split(/[,;](?![^(]*\))/).map(x => x.trim()).filter(Boolean);
+        }
+
+        function isNumericDatingLabel(cleanLbl) {
+            return /\d+\.\s*(?:[-–]|bis|und|u\.)|\b(?:jahrhundert|jh\.|hälfte|viertel|drittel|flavisch|augusteisch|trajanisch|hadrianisch|antoninisch|severisch|niederbieberhorizont)\b|\d{2,4}\s*[-–]\s*\d{2,4}/i.test(cleanLbl || '');
+        }
+
+        function rowHasGenuineNewSkos(r) {
+            const genericBad = new Set(['-', 'none', 'nan', 'fund', 'befund', 'datierung']);
+            for (const field of ['befunde', 'funde']) {
+                for (const raw of splitChipsSafe(r[field])) {
+                    if (/\(skos\)/i.test(raw)) continue;
+                    const cl = raw.trim().toLowerCase();
+                    if (cl && !genericBad.has(cl)) return true;
+                }
+            }
+            return false;
+        }
+
+        function updateCurationCockpit(rows) {
+            const all = rows || [];
+            const verifiedCnt = all.filter(r => r.verified).length;
+            const unverifiedCnt = all.length - verifiedCnt;
+            const noGeoCnt = all.filter(r => !(r.lat && r.lon && !isNaN(parseFloat(r.lat)) && !isNaN(parseFloat(r.lon)))).length;
+            const newSkosCnt = all.filter(r => rowHasGenuineNewSkos(r)).length;
+            const uncCnt = all.filter(r => r.has_uncertainty).length;
+
+            const txtEl = document.getElementById('curationProgressText');
+            const fillEl = document.getElementById('curationProgressFill');
+            if (txtEl) txtEl.innerText = `✓ ${verifiedCnt} / ${all.length} geprüft`;
+            if (fillEl) fillEl.style.width = `${all.length ? Math.round((verifiedCnt / all.length) * 100) : 0}%`;
+
+            const counts = { all: all.length, unverified: unverifiedCnt, nogeo: noGeoCnt, newskos: newSkosCnt, uncertain: uncCnt };
+            const labels = { all: 'Alle', unverified: 'Ungeprüft', nogeo: '⚠️ Ohne Karte', newskos: '🏷️ Neu f. SKOS', uncertain: '❓ Unsicher' };
+            document.querySelectorAll('#curationFilterPills .curation-pill').forEach(btn => {
+                const k = btn.getAttribute('data-cfilter');
+                if (k && labels[k]) btn.innerText = `${labels[k]} (${counts[k] || 0})`;
+            });
+        }
+
         function renderSiteCardsView(rows, filterQuery = '') {
             const container = document.getElementById('siteCardsContainer');
             if (!container) return;
@@ -579,15 +639,22 @@
 
             const isCva = (typeof currentExtractionProfile !== 'undefined' && currentExtractionProfile === 'cva');
             const q = (filterQuery || '').toLowerCase().trim();
+            updateCurationCockpit(rows);
 
             const filtered = (rows || []).filter(r => {
+                if (hideLiteratureRefs && r.is_literature_reference) return false;
+                const hasGeo = Boolean(r.lat && r.lon && !isNaN(parseFloat(r.lat)) && !isNaN(parseFloat(r.lon)));
+                if (currentCurationFilter === 'unverified' && r.verified) return false;
+                if (currentCurationFilter === 'nogeo' && hasGeo) return false;
+                if (currentCurationFilter === 'newskos' && !rowHasGenuineNewSkos(r)) return false;
+                if (currentCurationFilter === 'uncertain' && !r.has_uncertainty) return false;
                 if (!q) return true;
-                const s = `${r.page} ${r.ort} ${r.kreis} ${r.massnahme} ${(r.datierung || []).join(' ')} ${(r.befunde || []).join(' ')} ${(r.funde || []).join(' ')}`.toLowerCase();
+                const s = `${r.page} ${r.ort} ${r.kreis} ${r.massnahme} ${r.massnahme_art || ''} ${splitChipsSafe(r.datierung).join(' ')} ${splitChipsSafe(r.befunde).join(' ')} ${splitChipsSafe(r.funde).join(' ')}`.toLowerCase();
                 return s.includes(q);
             });
 
             if (filtered.length === 0) {
-                container.innerHTML = `<div style="text-align:center; padding:36px 16px; color:var(--text-muted); font-size:13px;">Keine Einträge gefunden.</div>`;
+                container.innerHTML = `<div style="text-align:center; padding:36px 16px; color:var(--text-muted); font-size:13px;">Keine Einträge für diesen Filter.</div>`;
                 return;
             }
 
@@ -605,9 +672,7 @@
 
                 const renderGroup = (label, arr, cat, emptyText = '') => {
                     const genericBad = new Set(['-', 'none', 'nan', 'fund', 'fund (skos)', 'fund (objekt)', 'fund (objekt) (skos)', 'befund', 'befund (skos)', 'datierung', 'datierung (skos)']);
-                    const rawList = (Array.isArray(arr) ? arr : String(arr || '').split(/[,;]/))
-                        .map(x => String(x || '').trim())
-                        .filter(x => x && !genericBad.has(x.toLowerCase()));
+                    const rawList = splitChipsSafe(arr).filter(x => x && !genericBad.has(x.toLowerCase()));
                     // Deduplicate by normalized base term, preferring the (SKOS) version
                     const dedupMap = new Map();
                     rawList.forEach(x => {
@@ -623,21 +688,28 @@
                             ? `<div class="site-card-chip-group"><span class="site-card-group-label">${label}</span><span style="color:var(--text-subtle); font-style:italic; font-size:11px;">${emptyText}</span></div>`
                             : '';
                     }
-                    const chips = items.map(it => {
+                    const CHIP_CAP = 8;
+                    const renderOneChip = (it, extraCls = '') => {
                         const isSkos = /\(skos\)/i.test(it);
                         const cleanLbl = it.replace(/\s*\(skos\)/gi, '').trim();
                         const delBtn = `<span class="chip-del-x" onclick="event.stopPropagation(); removeTermByLabel('${r.id}', '${cat}', '${escapeHtml(cleanLbl)}')" title="Begriff aus Maßnahme entfernen & im Text demarkieren">×</span>`;
-                        if (!isCva && (cat === 'befund' || cat === 'fund' || cat === 'datierung')) {
-                            const statusBadge = isSkos
-                                ? `<span class="skos-micro-ok" title="Im HECTOR SKOS-Vokabular vorhanden">SKOS</span>`
-                                : `<span class="skos-micro-new" title="Noch nicht im SKOS-Vokabular">neu</span>`;
-                            const cls = isSkos ? `badge-tag ${cat} badge-is-skos` : `badge-tag ${cat} badge-missing-skos`;
-                            const tip = isSkos ? `✓ Im SKOS-Vokabular: ${cleanLbl}` : `⚠️ Fehlt noch im SKOS-Vokabular: ${cleanLbl}`;
-                            return `<span class="${cls}" title="${escapeHtml(tip)}" onclick="event.stopPropagation(); focusTermInText('${r.id}', '${escapeHtml(cleanLbl)}')">${escapeHtml(cleanLbl)}${statusBadge}${delBtn}</span>`;
+                        // Exception-First: SKOS & numeric datings are calm defaults; ONLY genuine missing SKOS terms get dashed border + 1-click "+ SKOS"
+                        const isGenuineMissing = !isCva && !isSkos && (cat === 'befund' || cat === 'fund') && !isNumericDatingLabel(cleanLbl);
+                        if (isGenuineMissing) {
+                            const addBtn = `<span class="skos-micro-new" title="Direkt in SKOS-Export-Liste (.ttl) aufnehmen" onclick="event.stopPropagation(); if(typeof addTermToSkosExportList==='function') addTermToSkosExportList('${escapeHtml(cleanLbl)}', '${cat}', 'Direkt von Site Card hinzugefügt');">+ SKOS</span>`;
+                            return `<span class="badge-tag ${cat} badge-missing-skos ${extraCls}" title="Noch nicht im SKOS-Vokabular · Klick zeigt im Text · '+ SKOS' für Export" onclick="event.stopPropagation(); focusTermInText('${r.id}', '${escapeHtml(cleanLbl)}')">${escapeHtml(cleanLbl)}${addBtn}${delBtn}</span>`;
                         }
-                        return `<span class="badge-tag ${cat}" onclick="event.stopPropagation(); focusTermInText('${r.id}', '${escapeHtml(it)}')">${escapeHtml(it)}${delBtn}</span>`;
-                    }).join('');
-                    return `<div class="site-card-chip-group"><span class="site-card-group-label">${label}</span>${chips}</div>`;
+                        const tip = isSkos ? `✓ Im SKOS-Vokabular: ${cleanLbl}` : cleanLbl;
+                        return `<span class="badge-tag ${cat} ${extraCls}" title="${escapeHtml(tip)}" onclick="event.stopPropagation(); focusTermInText('${r.id}', '${escapeHtml(cleanLbl)}')">${escapeHtml(cleanLbl)}${delBtn}</span>`;
+                    };
+
+                    const visibleHtml = items.slice(0, CHIP_CAP).map(it => renderOneChip(it)).join('');
+                    const hiddenCount = items.length - CHIP_CAP;
+                    const overflowHtml = hiddenCount > 0
+                        ? `<span class="chip-overflow-wrap" style="display:none;">${items.slice(CHIP_CAP).map(it => renderOneChip(it)).join('')}</span>`
+                          + `<button type="button" class="chip-more-btn" onclick="event.stopPropagation(); toggleChipOverflow(this, ${hiddenCount})">+${hiddenCount} weitere</button>`
+                        : '';
+                    return `<div class="site-card-chip-group"><span class="site-card-group-label">${label}</span>${visibleHtml}${overflowHtml}</div>`;
                 };
 
                 const geoBtn = hasGeo
@@ -645,13 +717,15 @@
                     : `<button type="button" class="geo-badge-off" onclick="event.stopPropagation(); jumpToRowOnMap('${r.id}')" title="Noch nicht verortet">⚠️ Ort?</button>`;
 
                 const martIcons = {
-                    'Luftbildprospektion': '✈️', 'Geophysik': '📡', 'Sondage': '📐',
-                    'Rettungsgrabung': '🚨', 'Baubeobachtung': '🏗️', 'Feldbegehung': '🔎',
-                    'Bohrung': '🔩', 'Ausgrabung': '⛏️', 'Zufallsfund': '🎲', 'Fundmeldung': '📄'
+                    'Prospektion': '📡', 'Baubeobachtung': '🏗️', 'Begehung': '🔎',
+                    'Ausgrabung': '⛏️', 'Zufallsfund': '🎲', 'Literaturverweis': '📚'
                 };
                 const martLabel = r.massnahme_art && r.massnahme_art !== '-' ? r.massnahme_art : '';
                 const martBadge = martLabel
-                    ? `<span class="site-card-id" style="background:var(--primary-light); color:var(--primary); border-color:transparent; font-family:inherit; font-weight:600;">${martIcons[martLabel] || '📌'} ${escapeHtml(martLabel)}</span>`
+                    ? `<span class="site-card-id" style="background:${martLabel === 'Literaturverweis' ? '#f1f5f9' : 'var(--primary-light)'}; color:${martLabel === 'Literaturverweis' ? '#475569' : 'var(--primary)'}; border-color:transparent; font-family:inherit; font-weight:600;">${martIcons[martLabel] || '📌'} ${escapeHtml(martLabel)}</span>`
+                    : '';
+                const uncBadge = r.has_uncertainty
+                    ? `<span class="site-card-id" style="background:#fffbeb; color:#b45309; border-color:#fcd34d;" title="Bericht enthält archäologische Unsicherheiten (wohl / vermutl. / evtl. / ?)">❓</span>`
                     : '';
 
                 const buildItemTooltip = (it) => {
@@ -741,6 +815,7 @@
                                 <span>${escapeHtml(r.ort || 'Unbekannt')}</span>
                                 ${r.massnahme && r.massnahme !== '-' ? `<span class="site-card-id">${escapeHtml(r.massnahme)}</span>` : ''}
                                 ${martBadge}
+                                ${uncBadge}
                             </div>
                             <div class="site-card-meta">
                                 ${r.kreis && r.kreis !== '-' ? `<span>${escapeHtml(r.kreis)}</span><span>·</span>` : ''}
@@ -749,12 +824,12 @@
                             </div>
                         </div>
                         <div class="site-card-actions">
-                            ${isCva ? `<button type="button" class="btn-outline" onclick="event.stopPropagation(); openCvaPlateModal('${escapeHtml(r.tafel || '')}', '${escapeHtml(r.katalognr || '')}')" style="font-size:10.5px; padding:2px 7px;" title="CVA-Tafelbild mit erkannten Formen, Figuren & Motiven öffnen">🖼️ Tafel</button>` : ''}
-                            <button type="button" class="btn-outline" onclick="event.stopPropagation(); openQuickEditRowModal('${r.id}')" style="font-size:10.5px; padding:2px 6px;" title="Eintrag für Goldstandard korrigieren">✏️</button>
+                            ${isCva ? `<button type="button" class="btn-outline card-secondary-action" onclick="event.stopPropagation(); openCvaPlateModal('${escapeHtml(r.tafel || '')}', '${escapeHtml(r.katalognr || '')}')" style="font-size:10.5px; padding:2px 7px;" title="CVA-Tafelbild mit erkannten Formen, Figuren & Motiven öffnen">🖼️ Tafel</button>` : ''}
+                            <button type="button" class="btn-outline card-secondary-action" onclick="event.stopPropagation(); openQuickEditRowModal('${r.id}')" style="font-size:10.5px; padding:2px 6px;" title="Eintrag für Goldstandard korrigieren">✏️</button>
+                            <button type="button" class="btn-outline card-secondary-action" onclick="event.stopPropagation(); openMeasureGraphModal('${r.id}')" style="font-size:10.5px; padding:2px 7px;" title="Semantischen Zusammenhangs-Graphen öffnen">🕸️ Graph</button>
                             <button type="button" class="${r.verified ? 'geo-badge-on' : 'btn-outline'}" onclick="event.stopPropagation(); toggleRowVerified('${r.id}')" style="font-size:10.5px; padding:2px 7px;" title="Als geprüft für Goldstandard markieren (Taste V im Review-Modus)">${r.verified ? '✓ Geprüft' : '✓'}</button>
-                            <button type="button" class="btn-outline" onclick="event.stopPropagation(); openMeasureGraphModal('${r.id}')" style="font-size:10.5px; padding:2px 7px;" title="Semantischen Zusammenhangs-Graphen öffnen">🕸️ Graph</button>
                             ${geoBtn}
-                            <button type="button" class="btn-icon" onclick="event.stopPropagation(); scrollToMeasureInText('${r.id}')" title="Im Text zeigen">🔍</button>
+                            <button type="button" class="btn-icon card-secondary-action" onclick="event.stopPropagation(); scrollToMeasureInText('${r.id}')" title="Im Text zeigen">🔍</button>
                         </div>
                     </div>
                     <div class="site-card-chips">
@@ -769,6 +844,14 @@
                 `;
                 container.appendChild(card);
             });
+        }
+
+        function toggleChipOverflow(btnEl, hiddenCount) {
+            const wrap = btnEl.previousElementSibling;
+            if (!wrap) return;
+            const isHidden = wrap.style.display === 'none';
+            wrap.style.display = isHidden ? 'contents' : 'none';
+            btnEl.innerText = isHidden ? 'weniger' : `+${hiddenCount} weitere`;
         }
 
         function toggleSubcomplexAccordion(headEl) {
@@ -831,6 +914,50 @@
             quickEditRowId = null;
         }
 
+        // Recompute row.start_year & row.end_year live in the browser whenever datierung is edited
+        function recomputeRowChronology(row) {
+            if (!row) return;
+            const raw = Array.isArray(row.datierung) ? row.datierung.join(', ') : String(row.datierung || '');
+            const low = raw.toLowerCase();
+            const isBc = /v\.\s*chr/.test(low);
+            let st = null, en = null;
+
+            const mYr = low.match(/(\d{2,4})\s*[–\-/]\s*(\d{2,4})\s*(v\.\s*chr\.?|n\.\s*chr\.?)?/);
+            const mCR = low.match(/(\d{1,2})\.\s*(?:und|u\.|bis|[–\-/])\s*(?:(?:anfang|mitte|ende)\s+(?:des\s+)?)?(\d{1,2})\.\s*(?:jhs?\.?|jahrh)/);
+            const mHalf = low.match(/(1\.|erste[ns]?|2\.|zweite[ns]?)\s*hälfte\s*(?:des\s+)?(\d{1,2})\.\s*(?:jhs?\.?|jahrh)/);
+            const mCent = low.match(/(\d{1,2})\.\s*(?:jhs?\.?|jahrh)/);
+
+            if (mYr) {
+                const y1 = parseInt(mYr[1], 10), y2 = parseInt(mYr[2], 10);
+                const bc = (mYr[3] && mYr[3].includes('v.')) || (!mYr[3] && y1 > y2);
+                st = bc ? -Math.max(y1, y2) : Math.min(y1, y2);
+                en = bc ? -Math.min(y1, y2) : Math.max(y1, y2);
+            } else if (mCR) {
+                const c1 = parseInt(mCR[1], 10), c2 = parseInt(mCR[2], 10);
+                st = isBc ? -Math.max(c1, c2) * 100 : (Math.min(c1, c2) - 1) * 100;
+                en = isBc ? -(Math.min(c1, c2) - 1) * 100 : Math.max(c1, c2) * 100;
+            } else if (mHalf) {
+                const c = parseInt(mHalf[2], 10);
+                const first = mHalf[1].includes('1') || mHalf[1].includes('erste');
+                const base = isBc ? -c * 100 : (c - 1) * 100;
+                st = first ? base : base + 50;
+                en = first ? base + 50 : base + 100;
+            } else if (mCent) {
+                const c = parseInt(mCent[1], 10);
+                st = isBc ? -c * 100 : (c - 1) * 100;
+                en = isBc ? -(c - 1) * 100 : c * 100;
+            } else if (low.includes('frühflavisch')) { st = 69; en = 85; }
+            else if (low.includes('flavisch')) { st = 69; en = 96; }
+            else if (low.includes('niederbieberhorizont')) { st = 190; en = 260; }
+            else if (low.includes('augusteisch-tiberisch')) { st = -27; en = 37; }
+            else if (low.includes('frührömisch')) { st = -30; en = 70; }
+            else if (low.includes('spätrömisch')) { st = 284; en = 450; }
+            else if (low.includes('römisch') || low.includes('kaiserzeit')) { st = -50; en = 450; }
+
+            row.start_year = st;
+            row.end_year = en;
+        }
+
         function saveQuickEditRow(markVerified = true) {
             if (!quickEditRowId) return;
             const docData = EMBEDDED_DOCS[activeDocKey];
@@ -851,6 +978,7 @@
             r.datierung = toArrOrStr(document.getElementById('qeDatierung').value, r.datierung);
             r.befunde = toArrOrStr(document.getElementById('qeBefunde').value, r.befunde);
             r.funde = toArrOrStr(document.getElementById('qeFunde').value, r.funde);
+            recomputeRowChronology(r);
             if (markVerified) r.verified = true;
 
             closeQuickEditRowModal();

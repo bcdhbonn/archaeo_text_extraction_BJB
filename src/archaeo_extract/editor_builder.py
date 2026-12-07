@@ -25,7 +25,7 @@ from .config import get_gazetteer_path, get_project_root, get_vocab_json_path
 from .cva_iconography import extract_cva_iconography, scan_cva_iconography_spans
 from .ocr_cleaner import clean_ocr_text, reflow_paragraphs
 from .profiles import load_all_profiles
-from .skos import GLOBAL_CONCEPT_PATTERNS, SkosVocabulary, detect_massnahme_art
+from .skos import GLOBAL_CONCEPT_PATTERNS, SkosVocabulary, detect_massnahme_art, generate_german_umlaut_stems, normalize_massnahme_art
 
 _STOPWORDS: set[str] = {
     "in", "im", "an", "am", "er", "es", "en", "oder", "und", "mit", "von", "aus",
@@ -53,17 +53,21 @@ _FULL_SKOS_STOPWORDS: set[str] = {
     "unbekannt", "unbestimmt", "sonstige", "andere", "allgemein", "neu", "alt", "jung",
     "groß", "klein", "hoch", "tief", "lang", "kurz", "breit", "schmal", "dick", "dünn",
     "hell", "dunkel", "rot", "blau", "grün", "gelb", "weiß", "schwarz", "braun", "grau",
+    "positiv", "positive", "negativ", "negative",
     "baugrube", "kabelgraben", "leitungsgraben", "acker", "begehung", "baustelle", "verfüllung",
 }
 
 
-# Preceding & trailing clause-level negation guards (e.g. "keine Funde", "Ziegel oder Mauerreste wurden nicht beobachtet.")
-_PRE_NEGATION_RE = re.compile(r"\b(?:keine|kein|ohne|keinerlei|nicht)\s+(?:[a-zäöüß]+\s+){0,2}$", re.IGNORECASE)
+# Preceding, contrastive ("eher aus X als aus Y") & trailing clause-level negation guards (incl. present tense "fehlen", "nicht belegt")
+_PRE_NEGATION_RE = re.compile(
+    r"\b(?:keine|kein|ohne|keinerlei|nicht|als\s+aus)\s+(?:[a-zäöüß]+\s+){0,2}$",
+    re.IGNORECASE,
+)
 _POST_NEGATION_RE = re.compile(
-    r"^[^\.!?\n;]{0,85}\b(?:"
+    r"^(?:[^\.!?\n;]|\bu\.){0,85}\b(?:"
     r"(?:wurde[n]?|konnte[n]?|lie[ßs]en\s+sich|sind|war(?:en)?)\s+(?:nicht|keine?|nirgends)\s+"
-    r"(?:beobachtet|festgestellt|angetroffen|nachgewiesen|gefunden|erhalten|erkennbar|vorhanden)"
-    r"|fehlte[n]?"
+    r"(?:beobachtet|festgestellt|angetroffen|nachgewiesen|gefunden|erhalten|erkennbar|vorhanden|belegt)"
+    r"|fehl(?:t|te|ten|en)"
     r")\b",
     re.IGNORECASE,
 )
@@ -98,33 +102,27 @@ def _compile_full_skos_scanners(vocab: SkosVocabulary) -> list[tuple[str, re.Pat
                 if c_low.isdigit():
                     continue
                 label_to_pref.setdefault(c_low, pref)
+                # Automatically generate German umlaut plural stems for all 2,000+ SKOS lemmas
+                # (e.g. 'Wohnhaus' -> 'wohnhäus(er/ern)', 'Heiligtum' -> 'heiligtüm(er/ern)', 'Topf' -> 'töpf(e/en)')
+                for u_stem in generate_german_umlaut_stems(c_low):
+                    if len(u_stem) >= 4 and u_stem not in _STOPWORDS and u_stem not in _FULL_SKOS_STOPWORDS:
+                        label_to_pref.setdefault(u_stem, pref)
 
         if not label_to_pref:
             continue
-        # Add common German umlaut plurals & archaeological synonyms so words like "Töpfen", "Krüge", "Gräber", "Wurt", "Lager" always match
-        _UMLAUT_EXTRAS: dict[str, tuple[tuple[str, str], ...]] = {
-            "fund": (
-                ("töpfe", "Topf (Behälter)"), ("töpfen", "Topf (Behälter)"),
-                ("krüge", "Krug (Gefäß)"), ("krügen", "Krug (Gefäß)"),
-                ("näpfe", "Napf"), ("näpfen", "Napf"),
-                ("schüsseln", "Schüssel (Gefäß)"),
-            ),
+        # Only genuine non-inflectional archaeological synonyms (umlaut plurals are now auto-generated above!)
+        _SYNONYM_EXTRAS: dict[str, tuple[tuple[str, str], ...]] = {
             "befund": (
-                ("gräber", "Grab"), ("gräbern", "Grab"),
-                ("gräben", "Graben"), ("öfen", "Ofen"),
-                ("wälle", "Wall"), ("wällen", "Wall"),
-                ("türme", "Turm"), ("türmen", "Turm"),
-                ("schächte", "Schacht"), ("höfe", "Hof"),
-                ("wurt", "Wurt"), ("wurten", "Wurt"),
+                ("wurt", "Wurt"),
             ),
         }
-        for extra_k, extra_pref in _UMLAUT_EXTRAS.get(span_cat, ()):
+        for extra_k, extra_pref in _SYNONYM_EXTRAS.get(span_cat, ()):
             label_to_pref.setdefault(extra_k, extra_pref)
 
         # Longest terms first so specific concepts ('Brandgräberfeld') win over shorter prefixes
         ordered = sorted(label_to_pref.keys(), key=len, reverse=True)
         big_pat = re.compile(
-            r"(?<![A-Za-zäöüÄÖÜß0-9])(" + "|".join(re.escape(lbl) for lbl in ordered) + r")(?:e|en|er|es|em|n|s)?(?![A-Za-zäöüÄÖÜß0-9])",
+            r"(?<![A-Za-zäöüÄÖÜß0-9])(" + "|".join(re.escape(lbl) for lbl in ordered) + r")(?:ern|en|er|es|em|e|n|s)?(?![A-Za-zäöüÄÖÜß0-9])",
             re.IGNORECASE,
         )
         scanners.append((span_cat, big_pat, label_to_pref))
@@ -162,7 +160,7 @@ def _process_bjb_document(
     vocab: SkosVocabulary,
 ) -> dict[str, Any]:
     df = pd.read_csv(csv_path, sep=";")
-    raw_text = reflow_paragraphs(clean_ocr_text(txt_path.read_text(encoding="utf-8"), strip_bjb_headers=False))
+    raw_text = reflow_paragraphs(clean_ocr_text(txt_path.read_text(encoding="utf-8"), strip_bjb_headers=True))
 
     df = df[
         ~(
@@ -174,28 +172,122 @@ def _process_bjb_document(
 
     row_sections: list[tuple[int, str, int, Any]] = []
     search_cursor = 0
+    used_starts: set[int] = set()
+    last_ort_pos: dict[str, int] = {}
+
+    def _mid_to_fuzzy_regex(mid_v: str) -> str:
+        """Convert a massnahme_id like '3. (PR2008/3019u. 3020)(ni2008/0100)' into a whitespace-tolerant regex."""
+        # Normalize spaces around punctuation and allow optional spaces between parens / prefix letters
+        toks = re.findall(r"[A-Za-zÄÖÜäöüß]+|\d+|[^\sA-Za-zÄÖÜäöüß\d]", mid_v)
+        parts: list[str] = []
+        for t in toks:
+            if len(t) == 2 and t.isalpha():
+                # Allow OCR-split 2-letter LVR prefix like "nW" -> "n\s*W"
+                parts.append(re.escape(t[0]) + r"\s*" + re.escape(t[1]))
+            else:
+                parts.append(re.escape(t))
+        return r"\s*".join(parts)
+
+    def _find_measure_pos(ort_v: str, mid_v: str, start_from: int) -> int:
+        hay = raw_text[start_from:]
+        has_ort = bool(ort_v and ort_v not in ("-", "nan", "None"))
+        has_mid = bool(mid_v and mid_v not in ("-", "nan", "None"))
+        sub_num_m = re.match(r"^(\d+\.)\s*(.*)$", mid_v) if has_mid else None
+        sub_num = sub_num_m.group(1) if sub_num_m else ""
+        is_sub_gt1 = bool(sub_num and sub_num != "1.")
+
+        if has_mid:
+            fuzzy_mid = _mid_to_fuzzy_regex(mid_v)
+            # 1) For main heading or "1. ...", prefer "Ort ... mid"
+            if has_ort and not is_sub_gt1:
+                m = re.search(
+                    r"(?<!Kr\.\s)(?<!Kreis\s)\b" + re.escape(ort_v) + r"[\s\S]{0,90}?" + fuzzy_mid,
+                    hay,
+                    re.IGNORECASE,
+                )
+                if m and (start_from + m.start()) not in used_starts:
+                    return start_from + m.start()
+
+            # 2) Direct whitespace-tolerant match of full mid_v (e.g. "3. (PR2008/3019 u. 3020) (ni2008/0100)")
+            if len(mid_v) > 3:
+                m_full = re.search(r"(?:^|\n|\.\s+|\)\s+|f\.\s+|ff\.\s+|\s)" + fuzzy_mid, hay, re.IGNORECASE)
+                if m_full:
+                    pos = start_from + m_full.start()
+                    while pos < len(raw_text) and raw_text[pos] in " \t\n.)f":
+                        pos += 1
+                    if pos not in used_starts:
+                        return pos
+
+                # 2b) Fallback: match sub-number + first activity code (e.g. "2. (0472/101)" or "4. (2899/334)")
+                code_m = re.search(r"([A-Za-z]{0,3}\d{2,4}/\d{3,4})", mid_v)
+                if code_m:
+                    code_pat = _mid_to_fuzzy_regex(code_m.group(1))
+                    lead_pat = (re.escape(sub_num) + r"\s*\(?\s*") if sub_num else r"\(?\s*"
+                    m_code = re.search(lead_pat + code_pat, hay, re.IGNORECASE)
+                    if m_code:
+                        pos = start_from + m_code.start()
+                        if pos not in used_starts:
+                            return pos
+
+            # 3) Standalone numbered sub-measure "2. Zur ...", "3. Zu ...", "2. (TK ..."
+            # ONLY when mid_v has NO specific activity code (e.g. bare "2." or "3.") so a row with an explicit code
+            # like "Vettweiß 2. (0723/052)" NEVER steals another city's "2. (0472/101)"!
+            has_explicit_code = bool(re.search(r"\d{2,4}/\d{3,4}", mid_v))
+            if sub_num and not has_explicit_code:
+                local_hay = hay[:1800]
+                m2 = re.search(
+                    r"(?:^|\n|\.\s+|\)\s+|f\.\s+|ff\.\s+)" + re.escape(sub_num) + r"\s*(?:\(|Bei|Im|In|Am|Auf|Zu|Zur|Zum|Der|Die|Das|Nach|An|Aus|Von|Ein|Zwei|Drei|Vor|Süd|Nord|Ost|West|Östl|Westl)",
+                    local_hay,
+                    re.IGNORECASE,
+                )
+                if m2:
+                    pos = start_from + m2.start()
+                    while pos < len(raw_text) and raw_text[pos] in " \t\n.)f":
+                        pos += 1
+                    if pos not in used_starts:
+                        return pos
+
+        # Do NOT fall back to plain Ort name for numbered sub-measures >= 2 (prevents hijacking unrelated Ort mentions!)
+        if has_ort and not is_sub_gt1:
+            # Prefer Ort as a real report heading ("Elsdorf, Erftkreis", "Frechen, Erftkreis", "Bonn (TK", "Euskirchen 1.")
+            m_hdr = re.search(
+                r"(?<!Kr\.\s)(?<!Kreis\s)(?<!aus\s)(?<!bei\s)(?<!von\s)\b" + re.escape(ort_v) + r"\s*(?:,\s*(?:Kr\.|Kreis|Erftkreis|Rhein-|Oberberg|Stadt)|\(TK|\(\d|\.\s|\s+1\.)",
+                hay,
+                re.IGNORECASE,
+            )
+            if m_hdr and (start_from + m_hdr.start()) not in used_starts:
+                return start_from + m_hdr.start()
+            m_plain = re.search(r"(?<!Kr\.\s)(?<!Kreis\s)(?<!von\s)(?<!nach\s)\b" + re.escape(ort_v) + r"\b", hay, re.IGNORECASE)
+            if m_plain and (start_from + m_plain.start()) not in used_starts:
+                return start_from + m_plain.start()
+        return -1
+
     for idx, row in df.iterrows():
         row_id = f"row_{idx}"
         ort_val = str(row.get("ort", "")).strip()
         mid_val = str(row.get("massnahme_id", "")).strip()
+        ort_low = ort_val.lower()
+        is_sub_gt1 = bool(re.match(r"^[2-9]\.|^\d{2,}\.", mid_val))
 
-        match_pos = -1
-        if mid_val and mid_val not in ("-", "nan", "None"):
-            pat = r"(?:" + re.escape(ort_val) + r"[\s\S]{0,100}?" + re.escape(mid_val) + r"|" + re.escape(mid_val) + r"\s+(?:Bei|Im|In|Am)\b)"
-            m = re.search(pat, raw_text[search_cursor:], re.IGNORECASE)
-            if m:
-                match_pos = search_cursor + m.start()
-
-        if match_pos == -1 and ort_val and ort_val not in ("-", "nan", "None"):
-            m = re.search(r"\b" + re.escape(ort_val) + r"\b", raw_text[search_cursor:], re.IGNORECASE)
-            if m:
-                match_pos = search_cursor + m.start()
+        effective_start = max(search_cursor, last_ort_pos.get(ort_low, 0)) if is_sub_gt1 else search_cursor
+        match_pos = _find_measure_pos(ort_val, mid_val, effective_start)
+        if match_pos == -1 and effective_start > 0:
+            # For sub-measures >= 2, only search back to the parent Ort heading (never index 0!)
+            fallback_start = last_ort_pos.get(ort_low, 0) if is_sub_gt1 else 0
+            match_pos = _find_measure_pos(ort_val, mid_val, fallback_start)
 
         if match_pos != -1:
             row_sections.append((match_pos, row_id, idx, row))
-            search_cursor = match_pos
+            used_starts.add(match_pos)
+            if not is_sub_gt1 and ort_low:
+                last_ort_pos[ort_low] = match_pos
+            if match_pos >= search_cursor:
+                search_cursor = match_pos + 1
         else:
             row_sections.append((search_cursor, row_id, idx, row))
+
+    # Sort sections by document order for clean section slicing
+    row_sections.sort(key=lambda t: t[0])
 
     spans: list[dict[str, Any]] = []
     section_texts_by_row: dict[str, str] = {}
@@ -231,6 +323,13 @@ def _process_bjb_document(
                     candidates.append((dm, "fund", vocab.resolve_concept(dm)))
             for tok in re.split(r"[,|;]", combined):
                 c = re.sub(r"\s*\(skos\)", "", tok, flags=re.IGNORECASE).strip().strip("'\"[]")
+                # Strip leading German articles/numerals so "zwei Brandgrubengräber" -> "Brandgrubengräber"
+                c = re.sub(
+                    r"^(?:ein(?:e[nsrm]?)?|zwei|drei|vier|fünf|sechs|sieben|mehrere|einige|zahlreiche|verschiedene|weitere)\s+",
+                    "",
+                    c,
+                    flags=re.IGNORECASE,
+                ).strip()
                 if not c or c in ("-", "nan", "None") or len(c) < 3:
                     continue
                 if cat == "befund" and re.match(r"^(Bei|Im|In|Am|Eine|Auf)\b", c):
@@ -257,6 +356,18 @@ def _process_bjb_document(
                     "skos": skos_label, "skos_type": skos_type,
                 })
 
+    # Precompute section boundaries so inline activity codes resolve directly to their owning Maßnahme row
+    _sec_ranges: list[tuple[int, int, str]] = []
+    for i, (s_start, r_id, _, _) in enumerate(row_sections):
+        s_end = row_sections[i + 1][0] if i + 1 < len(row_sections) else len(raw_text)
+        _sec_ranges.append((s_start, s_end, r_id))
+
+    def _row_for_offset(pos: int) -> str:
+        for s_start, s_end, r_id in _sec_ranges:
+            if s_start <= pos < s_end:
+                return r_id
+        return ""
+
     for pat_str, cat, skos_raw in GLOBAL_CONCEPT_PATTERNS:
         # Enforce right word boundary so 'Hütte' never slices 'Hüttenlehmfragmente' and 'Pfostenbau' never slices 'Pfostenbauten'
         word_pat = re.compile(r"(?<![a-zA-ZäöüÄÖÜß0-9])(?:" + pat_str + r")(?![a-zA-ZäöüÄÖÜß0-9])", re.IGNORECASE)
@@ -265,7 +376,12 @@ def _process_bjb_document(
             if _is_negated_span(raw_text, st, en):
                 continue
             match_text = raw_text[st:en]
-            if cat == "datierung" and any(k in match_text.lower() for k in ("hälfte", "jahrh", "jh.")):
+            span_row_id = ""
+            if cat == "aktivitaet":
+                span_row_id = _row_for_offset(st)
+                skos_label = f"Aktivitätsnr.: {match_text.strip()}"
+                skos_type = "direct"
+            elif cat == "datierung" and any(k in match_text.lower() for k in ("hälfte", "jahrh", "jh.", "jhs.", "flavisch", "augusteisch", "niederbieberhorizont", "trajanisch", "hadrianisch", "antoninisch", "severisch", "n. chr", "v. chr")):
                 skos_label, skos_type = vocab.resolve_concept(match_text)
             elif re.match(r"^(?:Niederbieber|Alzei|Alzey|Gose|Arentsburg|Holdeurn|Hofheim|Hofh\.)\s*\d+", match_text, re.IGNORECASE):
                 skos_label, skos_type = vocab.resolve_concept(match_text)
@@ -276,7 +392,7 @@ def _process_bjb_document(
                 skos_label, skos_type = vocab.resolve_concept(skos_raw)
             spans.append({
                 "start": st, "end": en, "category": cat,
-                "text": match_text, "row_id": "",
+                "text": match_text, "row_id": span_row_id,
                 "skos": skos_label, "skos_type": skos_type,
             })
 
@@ -291,12 +407,20 @@ def _process_bjb_document(
                 "skos": f"{skos_lbl} (SKOS)", "skos_type": "direct",
             })
 
-    # Pass 2b: Full HECTOR SKOS Vocabulary Scanner across ALL 1,877 concepts (prefLabel + altLabel + German inflections)
+    # Pass 2b: Full HECTOR SKOS Vocabulary Scanner across ALL 2,000+ concepts (prefLabel + altLabel + automatic German umlaut/inflection NLP)
+    _AUTHOR_INITIAL_RE = re.compile(r"\b[A-ZÄÖÜ]\.\s+$")
     for span_cat, big_pat, label_to_pref in _compile_full_skos_scanners(vocab):
         for match in big_pat.finditer(raw_text):
             st, en = match.span()
             if _is_negated_span(raw_text, st, en):
                 continue
+            # Skip person surnames preceded by an initial (e.g. "T. Krüger", "H. Haken")
+            if span_cat in ("fund", "befund") and _AUTHOR_INITIAL_RE.search(raw_text[max(0, st - 6) : st]):
+                continue
+            # Skip hyphenated place-name prefixes like "Burg - altendorf"
+            if span_cat == "befund" and match.group(0).lower() in ("burg", "hof", "feld", "berg", "tal"):
+                if re.match(r"\s*[-–]\s*[a-zäöüß]", raw_text[en : en + 12]):
+                    continue
             base_key = match.group(1).lower()
             pref_label = label_to_pref.get(base_key, match.group(0))
             spans.append({
@@ -343,8 +467,9 @@ def _process_bjb_document(
             "skos": f"Ort/Ortsteil: {topo}", "skos_type": "broader",
         })
 
-    cat_order = {"datierung": 5, "befund": 4, "fund": 3, "aktivitaet": 2, "ort": 1}
-    spans.sort(key=lambda s: (s["start"], -cat_order.get(s["category"], 0), -(s["end"] - s["start"])))
+    cat_order = {"aktivitaet": 10, "datierung": 5, "befund": 4, "fund": 3, "ort": 1}
+    # Prefer direct SKOS matches over unresolved 'missing' CSV spans at the same start position
+    spans.sort(key=lambda s: (s["start"], -cat_order.get(s["category"], 0), -(1 if s.get("skos_type") == "direct" else 0), -(s["end"] - s["start"])))
 
     filtered_spans: list[dict[str, Any]] = []
     last_end = 0
@@ -361,18 +486,28 @@ def _process_bjb_document(
         s = _clean_cell(raw_val)
         if s == "-":
             return "-"
+        # Strip "(Syn: ...)" prompt leaks BEFORE splitting on commas!
+        s = re.sub(r"\s*\(Syn:[^)]*\)", "", s, flags=re.IGNORECASE)
         skip = {
-            "fund (objekt)", "fund", "befund", "keine angaben", "keine angabe",
+            "fund (objekt)", "fund", "befund", "flur", "keine angaben", "keine angabe",
             "ohne funde", "keine funde", "ohne datierende funde", "ohne befunde", "keine befunde",
         }
         by_key: dict[str, str] = {}
         order: list[str] = []
-        for tok in re.split(r"[,;]", s):
+        # Parenthesis-aware comma split (+ multi-dating connectors like "und insbesondere im" when is_dating=True)
+        split_pat = (
+            r"[,;](?![^(]*\))|\b(?:und\s+(?:insbesondere|vor\s+allem|auch)\s+(?:im|in\s+der)?|sowie\s+(?:im|in\s+der)?)\b"
+            if is_dating
+            else r"[,;](?![^(]*\))"
+        )
+        for tok in re.split(split_pat, s, flags=re.IGNORECASE):
             t = tok.strip()
             if not t or t == "-":
                 continue
             if is_dating and t.lower().startswith("römische eisenzeit") and "römische eisenzeit" not in sec_low:
                 t = "Römische Zeit (SKOS)"
+            if is_dating and t.lower().startswith("germanisch") and "german" not in sec_low:
+                continue
             ck = re.sub(r"\s*\(skos\)", "", t, flags=re.IGNORECASE).strip().lower()
             if not ck or ck in skip:
                 continue
@@ -404,7 +539,9 @@ def _process_bjb_document(
         dat_str = _dedup_norm_field(row.get("datierung_norm", "-"), is_dating=True, sec_low=sec_low)
         st_yr, en_yr = parse_chronology_span(dat_str)
         raw_mart = _clean_cell(row.get("massnahme_art", ""))
-        m_art = raw_mart if raw_mart != "-" else detect_massnahme_art(sec_txt or _clean_cell(row.get("evidence_quote", "")))
+        m_art = normalize_massnahme_art(raw_mart if raw_mart != "-" else "", sec_txt or _clean_cell(row.get("evidence_quote", "")))
+        is_lit_ref = (m_art == "Literaturverweis")
+        has_uncertainty = bool(re.search(r"\(\?\)|\b(?:wohl|vermutl(?:ich|\.)|evtl\.|fragl(?:ich|\.)|vielleicht|ähnlich)\b", sec_txt, re.IGNORECASE))
 
         cx_data = parse_measure_complexes(sec_txt, vocab)
         if cx_data and cx_data.get("aggregated_dating"):
@@ -414,7 +551,8 @@ def _process_bjb_document(
             if cx_data.get("aggregated_end_year") is not None:
                 en_yr = cx_data["aggregated_end_year"]
 
-        # Sync specific newly-matched SKOS spans in this measure's text into befunde/funde
+        # Sync specific newly-matched SKOS spans in this measure's text into datierung/befunde/funde
+        extra_d: list[str] = []
         extra_b: list[str] = []
         extra_f: list[str] = []
         s_lo, s_hi = section_bounds_by_row.get(row_id, (-1, -1))
@@ -423,15 +561,32 @@ def _process_bjb_document(
                 if s_lo <= sp["start"] < s_hi:
                     skos_val = str(sp.get("skos") or "").strip()
                     skos_clean = re.sub(r"\s*\(skos\)", "", skos_val, flags=re.IGNORECASE).strip()
-                    if skos_clean and _SYNC_SPAN_RE.match(skos_clean):
+                    if sp.get("category") == "datierung":
+                        # Sync specific century / Von-Bis / year-range datings (e.g. "2.–3. Jahrhundert n. Chr.", "Mitte bis 2. Hälfte 2. Jh. n. Chr.")
+                        if skos_clean and re.search(r"\d+\.\s*(?:[-–]|bis|und|u\.)|\b(?:hälfte|viertel|drittel|jahrhundert|jh\.|niederbieberhorizont|flavisch|augusteisch)|\d{2,4}\s*[-–]\s*\d{2,4}", skos_clean, re.IGNORECASE):
+                            extra_d.append(skos_clean)
+                    elif skos_clean and _SYNC_SPAN_RE.match(skos_clean):
                         tagged = f"{skos_clean} (SKOS)"
                         if sp.get("category") == "befund":
                             extra_b.append(tagged)
                         elif sp.get("category") == "fund":
                             extra_f.append(tagged)
 
+        if extra_d and not (cx_data and cx_data.get("aggregated_dating")):
+            dat_combined = ", ".join(([dat_str] if dat_str != "-" else []) + extra_d)
+            dat_str = _dedup_norm_field(dat_combined, is_dating=True, sec_low=sec_low)
+            # Recompute start_year / end_year preferring the most specific dating expression
+            spec_st, spec_en = parse_chronology_span(", ".join(extra_d))
+            if spec_st is not None and spec_en is not None:
+                st_yr, en_yr = spec_st, spec_en
+            else:
+                st_yr, en_yr = parse_chronology_span(dat_str)
+
         bef_raw = _clean_cell(row.get("befunde_norm", "-"))
         fun_raw = _clean_cell(row.get("funde_norm", "-"))
+        # Suppress morphological false-positive "Haken" when text only says "zum Haken gebogen" / "Hakenöse" (part of Anhänger)
+        if re.search(r"\bzum\s+haken\s+gebogen|\bhakenöse\b", sec_low) and not re.search(r"\beisenhaken\b|\bwandhaken\b|\bfleischhaken\b|\bangelhaken\b", sec_low):
+            fun_raw = re.sub(r",?\s*\bHaken\b(?:\s*\([^)]*\))?(?:\s*\(SKOS\))?", "", fun_raw, flags=re.IGNORECASE).strip(" ,;") or "-"
         if extra_b:
             bef_raw = (", ".join(([bef_raw] if bef_raw != "-" else []) + extra_b))
         if extra_f:
@@ -468,6 +623,8 @@ def _process_bjb_document(
             "kreis": kreis_clean,
             "massnahme": _clean_cell(row.get("massnahme_id", "-")),
             "massnahme_art": m_art,
+            "is_literature_reference": is_lit_ref,
+            "has_uncertainty": has_uncertainty,
             "datierung": dat_str,
             "befunde": _dedup_norm_field(bef_raw),
             "funde": _dedup_norm_field(fun_raw),

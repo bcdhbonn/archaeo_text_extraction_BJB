@@ -325,8 +325,12 @@
                     const cat = (s.category || 'fund').toLowerCase();
                     const catLabelMap = { datierung: 'Datierung', befund: 'Befund', fund: 'Fund', ort: 'Ort', aktivitaet: 'Maßnahme' };
                     const catLabel = catLabelMap[cat] || cat;
-                    const skosStatus = hasSkos ? `✓ Im SKOS: ${s.skos}` : `⚠️ Noch nicht im SKOS`;
-                    const tooltipText = `${catLabel} · ${skosStatus} · Klick: + SKOS-Export · Rechtsklick: Demarkieren`;
+                    const skosStatus = cat === 'aktivitaet'
+                        ? `✓ ${s.skos || 'Aktivitätsnummer'}`
+                        : (hasSkos ? `✓ Im SKOS: ${s.skos}` : `⚠️ Noch nicht im SKOS`);
+                    const tooltipText = cat === 'aktivitaet'
+                        ? `${catLabel} · ${skosStatus} · Klick: Maßnahme aktivieren`
+                        : `${catLabel} · ${skosStatus} · Klick: + SKOS-Export · Rechtsklick: Demarkieren`;
                     tag = `<mark class="${cat} ${hasSkos ? 'has-skos-direct' : 'missing-skos'}" data-row="${s.row_id || ''}" id="mark_${i}" data-skos="${escapeHtml(s.skos || '')}" title="${escapeHtml(tooltipText)}" onclick="handleMarkClick(event, 'mark_${i}')" oncontextmenu="handleMarkUnmark(event, 'mark_${i}')">${spanText}</mark>`;
                 }
 
@@ -514,6 +518,7 @@
                             arr.push(term);
                         }
                         row[field] = Array.isArray(row[field]) ? arr : arr.join(', ');
+                        if (field === 'datierung' && typeof recomputeRowChronology === 'function') recomputeRowChronology(row);
                     }
                     if (typeof renderPipelineTable === 'function') renderPipelineTable();
                 }
@@ -2004,6 +2009,7 @@
                 : String(row[field] || '').split(/[,;]/).map(s => s.trim()).filter(Boolean);
             const filtered = arr.filter(x => x.replace(/\s*\(SKOS\)/gi, '').trim().toLowerCase() !== cleanTarget);
             row[field] = Array.isArray(row[field]) ? filtered : (filtered.join(', ') || '-');
+            if (field === 'datierung' && typeof recomputeRowChronology === 'function') recomputeRowChronology(row);
 
             // Unwrap matching <mark> elements in the text body
             document.querySelectorAll('#textBody mark').forEach(m => {
@@ -2061,10 +2067,15 @@
             const rowId = mark.getAttribute('data-row');
             if (rowId) {
                 setActiveMeasure(rowId);
-                const tblRow = document.getElementById(`tbl_${rowId}`);
-                if (tblRow) {
-                    tblRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                const cardEl = document.getElementById(`card_${rowId}`) || document.getElementById(`tbl_${rowId}`);
+                if (cardEl) {
+                    cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }
+            }
+
+            // Activity codes jump to their linked Maßnahme and should never be added as SKOS concepts
+            if (mark.classList.contains('aktivitaet')) {
+                return;
             }
 
             // 1-Click SKOS-Export collector (allow click even if user had a tiny 1-2 char mouse jitter)

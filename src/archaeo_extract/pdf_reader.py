@@ -139,8 +139,10 @@ def extract_page_multi_band(
     """Extract text from a single PyMuPDF page with automatic multi-band 1/2-column reading order."""
     pdf_page_num = page.number + 1
     full_raw = page.get_text("text") or ""
-    m_book = re.search(r"\b(\d{3,4})\b", full_raw[:150] + " " + full_raw[-150:])
-    book_page_label = m_book.group(1) if m_book else str(pdf_page_num)
+    # Find printed book page number in header/footer while strictly ignoring report years (1900-2035)
+    hdr_ftr = full_raw[:180] + " " + full_raw[-180:]
+    page_nums = [n for n in re.findall(r"\b(\d{2,4})\b", hdr_ftr) if not (1900 <= int(n) <= 2035)]
+    book_page_label = page_nums[0] if page_nums else str(pdf_page_num)
 
     words = _extract_words_from_fitz_page(page)
     if force_layout == "1col":
@@ -281,6 +283,17 @@ def extract_pdf_pages(
                     strip_bjb_headers=strip_bjb_headers,
                 )
             )
+        # Document-level majority layout guard: if >=60% of pages are 2-column, re-extract outlier transition pages as 2-column
+        if force_layout == "auto" and len(pages) >= 3:
+            two_col_cnt = sum(1 for p in pages if p.is_two_column)
+            if two_col_cnt / len(pages) >= 0.6:
+                for i, pg in enumerate(pages):
+                    if not pg.is_two_column:
+                        pages[i] = extract_page_multi_band(
+                            doc[p_start + i],
+                            force_layout="2col",
+                            strip_bjb_headers=strip_bjb_headers,
+                        )
     return pages
 
 

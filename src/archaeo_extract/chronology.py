@@ -65,6 +65,8 @@ EPOCH_YEAR_RANGES: dict[str, tuple[int, int]] = {
     "constantin": (306, 337),
     # Roman dynasty & ceramic horizon phases
     "augusteisch-tiberisch": (-27, 37),
+    "augusteisch": (-27, 14),
+    "gallo-römisch": (-50, 450),
     "frühflavisch": (69, 85),
     "flavisch": (69, 96),
     "spätflavisch": (85, 96),
@@ -116,12 +118,10 @@ def _extract_century_num(expr: str) -> int | None:
     return None
 
 
-def parse_chronology_span(text: str) -> tuple[int | None, int | None]:
-    """Return (start_year, end_year) in astronomical/historical integers (negative = BCE), or (None, None)."""
-    if not text or not isinstance(text, str):
+def _parse_single_chronology_span(s: str) -> tuple[int | None, int | None]:
+    low = s.strip().lower()
+    if not low:
         return None, None
-    s = text.strip()
-    low = s.lower()
 
     # 1. Explicit year range e.g. "750–690 v. Chr." or "120-180 n. Chr."
     m_yr = re.search(r"(\d{2,4})\s*[–\-/]\s*(\d{2,4})\s*(v\.\s*chr\.?|n\.\s*chr\.?)?", low)
@@ -143,7 +143,6 @@ def parse_chronology_span(text: str) -> tuple[int | None, int | None]:
             left_expr, right_expr = parts[0].strip(), parts[1].strip()
             c_right = _extract_century_num(right_expr)
             c_left = _extract_century_num(left_expr)
-            # Inherit century from right to left when omitted on the left ("Mitte bis 2. Hälfte 2. Jh.")
             if c_left is None:
                 c_left = c_right
             if c_right is None:
@@ -170,7 +169,7 @@ def parse_chronology_span(text: str) -> tuple[int | None, int | None]:
         c = int(m_cent.group(1))
         return _century_subspan(low[: m_cent.end()], c, is_bc)
 
-    # 3. Named epoch / emperor / CVA style phase
+    # 5. Named epoch / emperor / CVA style phase
     starts: list[int] = []
     ends: list[int] = []
     for key, (st, en) in EPOCH_YEAR_RANGES.items():
@@ -181,3 +180,39 @@ def parse_chronology_span(text: str) -> tuple[int | None, int | None]:
         return min(starts), max(ends)
 
     return None, None
+
+
+_MULTI_DATING_SPLIT_RE = re.compile(
+    r"[,;]|\b(?:und\s+(?:insbesondere|vor\s+allem|auch|ferner)\s+(?:im|in\s+der|aus\s+dem)?|sowie\s+(?:im|in\s+der|aus\s+dem)?|und\s+(?:im|in\s+der)\b)",
+    re.IGNORECASE,
+)
+
+
+def parse_chronology_span(text: str) -> tuple[int | None, int | None]:
+    """Return (start_year, end_year) in astronomical/historical integers (negative = BCE), or (None, None).
+
+    Automatically splits multi-dating phrases (e.g. 'Ende des 1. Jahrh. n. Chr. und insbesondere im 2. und 3. Jahrh. n. Chr.')
+    and merges all sub-spans (preferring specific century/year spans over broad 'Römische Zeit' when combined).
+    """
+    if not text or not isinstance(text, str):
+        return None, None
+    s = text.strip()
+    clauses = [c.strip() for c in _MULTI_DATING_SPLIT_RE.split(s) if c and c.strip()]
+    if len(clauses) <= 1:
+        return _parse_single_chronology_span(s)
+
+    specific_spans: list[tuple[int, int]] = []
+    broad_spans: list[tuple[int, int]] = []
+    for cl in clauses:
+        st, en = _parse_single_chronology_span(cl)
+        if st is None or en is None:
+            continue
+        if (en - st) >= 450 and re.search(r"\brömisch", cl, re.IGNORECASE) and not re.search(r"\d", cl):
+            broad_spans.append((st, en))
+        else:
+            specific_spans.append((st, en))
+
+    chosen = specific_spans or broad_spans
+    if not chosen:
+        return _parse_single_chronology_span(s)
+    return min(x[0] for x in chosen), max(x[1] for x in chosen)

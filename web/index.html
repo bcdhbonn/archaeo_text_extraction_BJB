@@ -227,7 +227,8 @@
 
                 <div class="reading-tools-group" style="position: relative;">
                     <button class="tool-btn" id="btnTypoPopover" onclick="toggleTypoPopover(event)" title="Schriftart, Größe, Breite & Text-Glättung">Aa</button>
-                    <button class="tool-btn" onclick="togglePdfSidePreview()" title="Gerenderte Original-PDF-Seite ein-/ausblenden">📄 PDF-Scan</button>
+                    <button class="tool-btn" onclick="openPdfProcessingModal()" title="Neues PDF laden (Schritt 1)">📄 PDF</button>
+                    <button class="tool-btn" onclick="togglePdfSidePreview()" title="Gerenderte Original-PDF-Seite ein-/ausblenden">👁️ Scan</button>
 
                     <!-- Clean Aa Typography Popover -->
                     <div class="typo-popover" id="typoPopover" onclick="event.stopPropagation()">
@@ -258,6 +259,25 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- 3-Step Guided Extraction Stepper (visible after loading a PDF) -->
+            <div id="pipelineStepperBar" class="pipeline-stepper-bar" style="display: none;">
+                <button type="button" class="stepper-step done" id="stepBtn1" onclick="openPdfProcessingModal()" title="Schritt 1: PDF, Seiten & Layout wählen">
+                    <span class="step-num">1</span>
+                    <span class="step-label" id="step1Label">PDF & Seiten</span>
+                </button>
+                <span class="stepper-arrow">→</span>
+                <button type="button" class="stepper-step active" id="stepBtn2" onclick="runStep2SkosExactMatch()" title="Schritt 2: Lokaler 1:1 Abgleich gegen das gesamte SKOS-Vokabular (kostenlos)">
+                    <span class="step-num">2</span>
+                    <span class="step-label" id="step2Label">⚡ SKOS Exact-Match</span>
+                </button>
+                <span class="stepper-arrow">→</span>
+                <button type="button" class="stepper-step" id="stepBtn3" onclick="runStep3AiExtractionFromEditor()" title="Schritt 3: Bereinigten Text inkl. SKOS-Treffern an die KI schicken">
+                    <span class="step-num">3</span>
+                    <span class="step-label" id="step3Label">🤖 An KI senden</span>
+                </button>
+                <button type="button" class="stepper-close" onclick="document.getElementById('pipelineStepperBar').style.display='none'" title="Leiste ausblenden">✕</button>
             </div>
 
             <!-- Collapsible Original PDF Page Preview -->
@@ -306,6 +326,22 @@
                     </div>
                     <button class="btn-outline" id="btnReviewMode" onclick="toggleReviewMode()" style="font-size: 11px; white-space: nowrap;" title="Tastatur-Review aktivieren: J (weiter), K (zurück), V (geprüft)">🔍 Review</button>
                     <button class="btn-outline" id="btnAddMeasureRow" onclick="openNewMeasureModal()" style="font-size: 11px; white-space: nowrap;">➕ Neu</button>
+                </div>
+
+                <!-- Curation Cockpit: Progress & Exception-First Filter Pills -->
+                <div class="curation-cockpit" id="curationCockpit">
+                    <div class="curation-progress-row">
+                        <span id="curationProgressText" style="font-weight:700; font-size:11px; color:var(--text-main);">✓ 0 / 0 geprüft</span>
+                        <div class="curation-progress-track"><div class="curation-progress-fill" id="curationProgressFill" style="width:0%;"></div></div>
+                    </div>
+                    <div class="curation-pills-row" id="curationFilterPills">
+                        <button type="button" class="curation-pill active" data-cfilter="all" onclick="setCurationFilter('all')">Alle</button>
+                        <button type="button" class="curation-pill" data-cfilter="unverified" onclick="setCurationFilter('unverified')">Ungeprüft</button>
+                        <button type="button" class="curation-pill" data-cfilter="nogeo" onclick="setCurationFilter('nogeo')">⚠️ Ohne Karte</button>
+                        <button type="button" class="curation-pill" data-cfilter="newskos" onclick="setCurationFilter('newskos')">🏷️ Neu f. SKOS</button>
+                        <button type="button" class="curation-pill" data-cfilter="uncertain" onclick="setCurationFilter('uncertain')">❓ Unsicher</button>
+                        <label class="curation-hide-refs" title="Reine Literaturverweise (s. o. S. ...) ausblenden"><input type="checkbox" id="chkHideLitRefs" onchange="toggleHideLitRefs(this.checked)"> Ohne Verweise</label>
+                    </div>
                 </div>
 
                 <!-- Modern Archaeological Site Cards View (Default) -->
@@ -671,12 +707,14 @@
 
     <!-- Modal: PDF Processing & Ingestion Modal -->
     <div class="modal-backdrop" id="pdfProcessingModal">
-        <div class="modal-content" style="width: 700px; max-height: 90vh; display: flex; flex-direction: column;">
+        <div class="modal-content" style="width: 1040px; max-width: 96vw; max-height: 92vh; display: flex; flex-direction: column;">
             <div class="modal-header">
-                <h3>📄 PDF im Browser verarbeiten & analysieren</h3>
+                <h3>📄 Schritt 1: PDF, Seiten & Layout vorbereiten</h3>
                 <button class="btn-icon" onclick="closePdfProcessingModal()">✕</button>
             </div>
-            <div class="modal-body" style="overflow-y: auto; max-height: calc(90vh - 130px); gap: 14px;">
+            <div class="modal-body" style="overflow: hidden; max-height: calc(92vh - 130px); display: flex; gap: 16px; padding: 14px 18px;">
+                <!-- Left Column: File Picker, Auto-Detect, Page Selection & Layout -->
+                <div style="flex: 1.15; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px;">
                 
                 <!-- PDF File Selector -->
                 <div style="padding: 12px; border: 2px dashed var(--border-strong); border-radius: 8px; background: var(--bg-card-subtle); display: flex; align-items: center; justify-content: space-between; gap: 10px;">
@@ -690,14 +728,21 @@
                     <input type="file" id="pdfModalFileInput" accept=".pdf" style="display:none" onchange="handlePdfSelectedForModal(event)">
                 </div>
 
+                <!-- Auto-Detection Summary Banner (Roman Epoch + Layout) -->
+                <div id="pdfAutoDetectBanner" style="display: none; padding: 10px 12px; border-radius: 8px; background: #f0fdf4; border: 1px solid #bbf7d0; font-size: 12px; color: #14532d; flex-direction: column; gap: 4px;">
+                    <div id="pdfAutoRomanStatus" style="font-weight: 600;">🔍 Analysiere Kapitel „Römische Zeit“…</div>
+                    <div id="pdfAutoLayoutStatus" style="font-size: 11.5px; color: #166534;">📐 Erkenne Spalten-Layout…</div>
+                </div>
+
                 <!-- Section: Page Selection ("Seiten markieren") -->
                 <div class="form-group" id="pdfPageSelectionGroup" style="display: none;">
                     <label style="font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: space-between;">
                         <span>📑 Seiten markieren / auswählen:</span>
                         <span style="font-weight: 400; font-size: 11px; color: var(--text-muted);" id="pdfSelectedPageCountLabel">0 Seiten gewählt</span>
                     </label>
-                    <div style="display: flex; gap: 8px; align-items: center; margin-top: 4px;">
-                        <input type="text" class="form-input" id="pdfPageRangeInput" placeholder="z. B. 1-10 oder Buchseiten wie 598-620" value="1-10" oninput="handlePdfRangeInput(this.value)" style="flex: 1; font-family: monospace; font-size: 12.5px;">
+                    <div style="display: flex; gap: 6px; align-items: center; margin-top: 4px; flex-wrap: wrap;">
+                        <input type="text" class="form-input" id="pdfPageRangeInput" placeholder="z. B. 37-44 oder 1-10" value="1-10" oninput="handlePdfRangeInput(this.value)" style="flex: 1; min-width: 140px; font-family: monospace; font-size: 12.5px;">
+                        <button type="button" class="btn-soft-primary" id="btnPresetRoman" onclick="setPdfRangePreset('roman')" style="font-size: 11px; padding: 4px 9px; font-weight: 600;" title="Automatisch erkanntes Kapitel „Römische Zeit“ auswählen">🏛️ Römische Zeit</button>
                         <button type="button" class="btn-outline" onclick="setPdfRangePreset('all')" style="font-size: 11px; padding: 4px 8px;">Alle</button>
                         <button type="button" class="btn-outline" onclick="setPdfRangePreset('1-5')" style="font-size: 11px; padding: 4px 8px;">1-5</button>
                         <button type="button" class="btn-outline" onclick="setPdfRangePreset('1-10')" style="font-size: 11px; padding: 4px 8px;">1-10</button>
@@ -767,29 +812,31 @@
                     </div>
                 </div>
 
-                <!-- Section: Action Mode (Text Only vs AI Extraction) -->
+                <!-- Next-Steps Explanation (Clear 3-Step Separation) -->
                 <div class="form-group" id="pdfActionModeGroup" style="display: none; border-top: 1px solid var(--border-color); padding-top: 10px;">
-                    <label style="font-weight: 700; font-size: 13px;">🤖 Verarbeitungsmethode:</label>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px;">
-                        <div class="skos-option-card selected" id="cardActionTextOnly" onclick="setPdfActionMode('text')">
-                            <div style="font-weight: 700; font-size: 12.5px; display: flex; align-items: center; gap: 6px;">
-                                <input type="radio" name="pdfActionRadio" id="radioActionText" value="text" checked onchange="setPdfActionMode('text')">
-                                📖 Nur Text laden
-                            </div>
-                            <div style="font-size: 11px; color: var(--text-muted); margin-left: 20px; margin-top: 4px;">
-                                Extrahiert den reinen bereinigten Text sofort in den Editor (sekundenschnell, ohne KI/API-Key).
-                            </div>
-                        </div>
+                    <div style="font-size: 12px; color: var(--text-muted); background: var(--bg-card-subtle); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 12px; line-height: 1.5;">
+                        <strong>Ablauf in 3 getrennten Schritten:</strong><br>
+                        <strong>1.</strong> Gewählte Seiten laden & bereinigen (Spalten, Silbentrennung, Kolumnentitel)<br>
+                        <strong>2.</strong> Im Editor <strong>⚡ SKOS Exact-Match</strong> über das Vokabular laufen lassen (lokal & sofort)<br>
+                        <strong>3.</strong> Den vorannotierten Text inkl. SKOS-Treffern per <strong>🤖 An KI senden</strong> vervollständigen
+                    </div>
+                </div>
+                </div><!-- /Left Column -->
 
-                        <div class="skos-option-card" id="cardActionAi" onclick="setPdfActionMode('ai')">
-                            <div style="font-weight: 700; font-size: 12.5px; display: flex; align-items: center; gap: 6px;">
-                                <input type="radio" name="pdfActionRadio" id="radioActionAi" value="ai" onchange="setPdfActionMode('ai')">
-                                🤖 KI-Extraktion starten
-                            </div>
-                            <div style="font-size: 11px; color: var(--text-muted); margin-left: 20px; margin-top: 4px;">
-                                Extrahiert Maßnahmen, Befunde, Funde & Datierungen mit <strong id="pdfActiveModelNameDisplay">Gemini 3.5 Flash</strong> direkt in die Tabelle.
-                            </div>
+                <!-- Right Column: Live PDF Page Preview -->
+                <div id="pdfModalPreviewCol" style="flex: 0.85; min-width: 300px; display: none; flex-direction: column; border: 1px solid var(--border-color); border-radius: 10px; background: #1e293b; overflow: hidden;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; background: #0f172a; color: #f8fafc; font-size: 12px; border-bottom: 1px solid #334155;">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <button type="button" class="btn-outline" onclick="stepPdfModalPreview(-1)" style="padding: 2px 7px; font-size: 11px; color: #f8fafc; border-color: #475569; background: #1e293b;">◀</button>
+                            <span id="pdfModalPreviewLabel" style="font-weight: 700; min-width: 96px; text-align: center;">Seite 1</span>
+                            <button type="button" class="btn-outline" onclick="stepPdfModalPreview(1)" style="padding: 2px 7px; font-size: 11px; color: #f8fafc; border-color: #475569; background: #1e293b;">▶</button>
                         </div>
+                        <button type="button" id="btnTogglePreviewPageSelect" onclick="toggleCurrentPreviewPageSelection()" style="padding: 3px 9px; font-size: 11px; font-weight: 600; border-radius: 999px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; cursor: pointer;">
+                            ✓ Gewählt
+                        </button>
+                    </div>
+                    <div style="flex: 1; overflow: auto; display: flex; justify-content: center; align-items: flex-start; padding: 10px;">
+                        <canvas id="pdfModalPreviewCanvas" style="max-width: 100%; height: auto; border-radius: 4px; box-shadow: 0 4px 16px rgba(0,0,0,0.45); background: #fff;"></canvas>
                     </div>
                 </div>
 
@@ -798,7 +845,7 @@
                 <button class="btn-outline" onclick="closePdfProcessingModal()">Abbrechen</button>
                 <div style="display: flex; gap: 8px;">
                     <button class="btn-primary" id="btnRunPdfExtraction" onclick="runPdfProcessing()" disabled style="font-weight: 700;">
-                        🚀 Ausführen
+                        1️⃣ Seiten laden & Text bereinigen
                     </button>
                 </div>
             </div>

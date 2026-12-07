@@ -80,12 +80,12 @@ _OCR_WORD_FIXES: list[tuple[str, str]] = [
     # Measure numbering OCR glitch: "(TK 5208). I. Der vom..." -> "(TK 5208). 1. Der vom..."
     (r"(\(TK\s*\d{4}[^)]*\)\.?\s+)I\.(\s+[A-ZÄÖÜ])", r"\g<1>1.\2"),
     # Additional 1970s OCR patterns (Ee->ße, fbrmig->förmig, bse->öse, Mbrtel, Miihlstein, Triimmer, Radchensigillata...)
-    (r"([a-zäöü])\s*Ee(n|s|r|m)?\b", r"\1ße\2"),
-    (r"([a-zäöü])\s+E(stempel|erdem|)\b", r"\1ß\2"),
+    (r"\bGefa\s*(?:E|ß)(es|e|en)?\b", r"Gefäß\1"),
     (r"\bAu\s*Eerdem\b", "Außerdem"),
     (r"\bUmri\s*E\b", "Umriß"),
-    (r"\bGefa\s*E(es|e|en)?\b", r"Gefäß\1"),
     (r"\bFu\s*Estempel\b", "Fußstempel"),
+    (r"([a-zäöü])\s*Ee(n|s|r|m)?\b", r"\1ße\2"),
+    (r"([a-zäöü])\s+E(stempel|erdem)\b", r"\1ß\2"),
     (r"fbrmig(e|en|er|es|em)?\b", r"förmig\1"),
     (r"bse(n)?\b", r"öse\1"),
     (r"\bkbnnte(n)?\b", r"könnte\1"),
@@ -101,6 +101,8 @@ _OCR_WORD_FIXES: list[tuple[str, str]] = [
     (r"\bRadchensigillata\b", "Rädchensigillata"),
     (r"\b(?:a)?ugusteischtiberisch(e|en|er|es)?\b", r"augusteisch-tiberisch\1"),
     (r"\bGrabern\b", "Gräbern"),
+    (r"\bBurg\s*[-–]\s*altendor\s*f\b", "Burgaltendorf"),
+    (r"\bLangendor\s+f\b", "Langendorf"),
 ]
 
 _ABBREVIATION_EXPANSIONS: list[tuple[str, str]] = [
@@ -171,9 +173,9 @@ _EPOCH_ABBREV_EXPANSIONS: list[tuple[str, str]] = [
 
 def dehyphenate(text: str) -> str:
     """Strip inline BJB figure captions / scale bars, then rejoin hyphenated words."""
-    # Remove inline figure captions & scale-bar OCR (e.g. "9 Terra sigillata aus\nBonn. - Maßstab 1 : 2..." or "0 m L—I_ ... 12 Bonn, ... - Maßstab 1 20. :")
+    # Remove inline figure captions & scale-bar OCR (both line-based and inline before next heading)
     text = re.sub(
-        r"(?:\n|^)\s*(?:0\s*m\s+[LIl_—\-\s\d]+)?\d{1,3}\s+[A-ZÄÖÜ][^\n]{2,110}(?:\n[^\n]{1,110})?[-–—]?\s*(?:Maßstab|Mafistab|Mahstab|JVlafistab)\s+\d+[^\n]{0,60}(?::\s*)?(?=\n|$)",
+        r"(?:(?:\n|^)\s*|(?:(?<=\.)\s+))(?:0\s*m\s+[LIl_—\-\s\d]+)?\d{1,3}\s+[A-ZÄÖÜ][^\n]{2,110}(?:\n[^\n]{1,110})?[-–—]?\s*(?:Maßstab|Mafistab|Mahstab|JVlafistab)\s+\d+[^\n]{0,45}?(?::\s*)?(?=\n|$|\s+(?:Römische\s+Zeit|Bonn|Aachen|Köln))",
         "\n",
         text,
         flags=re.IGNORECASE,
@@ -194,7 +196,8 @@ def clean_ocr_text(
     if not text:
         return ""
 
-    text = unicodedata.normalize("NFC", text)
+    # NFKC decomposes compatibility ligatures (ﬁ->fi, ﬂ->fl, ﬀ->ff, ﬃ->ffi) common in 2000s BJB PDFs
+    text = unicodedata.normalize("NFKC", text)
     for old, new in _CHAR_REPLACEMENTS.items():
         text = text.replace(old, new)
 
@@ -213,8 +216,45 @@ def clean_ocr_text(
     for pattern, repl in _GLUED_TEXT_FIXES:
         text = re.sub(pattern, repl, text)
 
+    # Normalize OCR-split LVR activity code prefixes inside parens: "(n W2008/0342 )" -> "(nW2008/0342)"
+    text = re.sub(r"\(\s*([nNoOpP])\s+([wWiIvVrR]\s*\d{2,4}/\d{3,4})\s*\)", lambda m: f"({m.group(1)}{re.sub(r'\\s+', '', m.group(2))})", text)
+
     if strip_bjb_headers:
-        text = re.sub(r"(Römische\s+Zeit\s+\d+)|(\d+\s+Römische\s+Zeit)", "", text, flags=re.IGNORECASE)
+        # 1. Running headers paired with page numbers (e.g. "526 Römische Zeit", "Römische Zeit 599")
+        text = re.sub(r"\b(?:R[öo]mische\s+Zeit\s+\d{1,4}|\d{1,4}\s+R[öo]mische\s+Zeit)\b", "", text, flags=re.IGNORECASE)
+        # 2. Running headers "442 Ausgrabungen, Funde und Befunde 1997" / "Fundbericht 2008 413"
+        text = re.sub(
+            r"\b(?:\d{1,4}\s+)?Ausgrabungen,\s+Funde\s+und\s+Befunde\s+\d{4}(?:\s+\d{1,4})?\b",
+            "",
+            text,
+            flags=re.IGNORECASE,
+        )
+        text = re.sub(
+            r"\b(?:\d{1,4}\s+Fundbericht(?:\s+\d{4})?|Fundbericht(?:\s+\d{4})?\s+\d{1,4})\b",
+            "",
+            text,
+            flags=re.IGNORECASE,
+        )
+        # 3. Standalone epoch/running-header lines (e.g. "Römische Zeit" at top of chapter/page)
+        text = re.sub(
+            r"(?m)^\s*(?:\d{1,4}\s+)?(?:R[öo]mische\s+Zeit|Vorgeschichte|Mittelalter(?:\s+und\s+Neuzeit)?|Neuzeit|Steinzeit|Metallzeiten)(?:\s+\d{1,4})?\s*$",
+            "",
+            text,
+            flags=re.IGNORECASE,
+        )
+        # 4. Inline section transition "Römische Zeit" glued directly before a BJB Ort heading
+        text = re.sub(
+            r"(?<=[\.\)])\s+R[öo]mische\s+Zeit\s+(?=[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)*(?:,\s*(?:Kr\.|Kreis|Rhein-|Erftkreis|Oberberg|Stadt)|\s+1\.|\s+Aachen\b|\s*\())",
+            "\n\n",
+            text,
+        )
+        # 5. Figure captions with scale bar (including lowercase "maßstab 1: 2." and inline bare-number captions like "3 Bronzefunde. ... maßstab 1: 2.")
+        text = re.sub(
+            r"(?:(?<=\n)|^|(?<=\.)\s+)(?:Abb\.\s*)?\d{1,3}\s+[A-ZÄÖÜ][^\n]{2,160}?(?:\n[^\n]{1,120})?\s*Ma[ßfhmalit-]{1,5}\s*stab\s*\d+\s*:\s*\d+\.?",
+            "\n",
+            text,
+            flags=re.IGNORECASE,
+        )
         text = re.sub(
             r"Abb\.\s*\d+[^\n]*?(?:\n[^\n]*?){0,2}?Ma[ßfhmalit-]{1,5}\s*stab\s*\d+\s*:\s*\d+\.?",
             "",
