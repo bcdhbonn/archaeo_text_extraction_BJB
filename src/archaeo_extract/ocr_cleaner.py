@@ -27,6 +27,80 @@ _OCR_WORD_FIXES: list[tuple[str, str]] = [
     (r"\bProspektionsar\s+beit\b", "Prospektionsarbeit"),
     (r"\bKoch\s+topf\b", "Kochtopf"),
     (r"\bErfand\s+zahl\s+reiche\b", "Er fand zahlreiche"),
+    # Systematic 1970s BJB OCR umlaut & ß restorations (ii->ü, fi->ß, b->ö, I.->1.)
+    (r"\bRbmisch(e|er|es|em|en)?\b", r"Römisch\1"),
+    (r"\bRomisch(e|er|es|em|en)?\b", r"Römisch\1"),
+    (r"\bromisch(e|er|es|em|en)?\b", r"römisch\1"),
+    (r"\bRomerstra\s*Ee\b", "Römerstraße"),
+    (r"\bRomerstra(?:fi|ss|ß)e\b", "Römerstraße"),
+    (r"([a-zäöü])strafie\b", r"\1straße"),
+    (r"\bFufiweg\b", "Fußweg"),
+    (r"\b(?:Mafistab|Mahstab|JVlafistab)\b", "Maßstab"),
+    (r"\bgrofie(n|r|s|m)?\b", r"große\1"),
+    (r"\bsprieben\b", "sprießen"),
+    (r"\bbstlich(e|en|er|es)?\b", r"östlich\1"),
+    (r"\bBbgen\b", "Bögen"),
+    (r"\bTbpfer(s|n|ei|eien)?\b", r"Töpfer\1"),
+    (r"\bTbpf(e|en|er)?\b", r"Töpf\1"),
+    (r"\bKbln", "Köln"),
+    (r"\bSiid", "Süd"),
+    (r"\bsiid", "süd"),
+    (r"\bFriih", "Früh"),
+    (r"\bfriih", "früh"),
+    (r"schiissel(n)?\b", r"schüssel\1"),
+    (r"Schiissel(n)?\b", r"Schüssel\1"),
+    (r"stiick(e|en|es|s)?\b", r"stück\1"),
+    (r"Stiick(e|en|es|s)?\b", r"Stück\1"),
+    (r"\bfiihr(t|te|ten|end|ende|enden|ender)\b", r"führ\1"),
+    (r"\bgefiillt(e|en|er|es)?\b", r"gefüllt\1"),
+    (r"\bFiill(motiv|motive|ung|schicht)?", r"Füll\1"),
+    (r"\bBliite(n)?\b", r"Blüte\1"),
+    (r"\bzuriick", "zurück"),
+    (r"\bfiinf", "fünf"),
+    (r"\biiber\b", "über"),
+    (r"\bdariiber\b", "darüber"),
+    (r"\bgeschmiickt(e|en|er|es)?\b", r"geschmückt\1"),
+    (r"\bBogenschiitze(n)?\b", r"Bogenschütze\1"),
+    (r"\bMiinz(e|en|fund|funde|schatz)?\b", r"Münz\1"),
+    (r"\bGiirtel", "Gürtel"),
+    (r"verfiillung(en)?\b", r"verfüllung\1"),
+    (r"\bGrabungsgelande\b", "Grabungsgelände"),
+    (r"\bGegenstande(n)?\b", r"Gegenstände\1"),
+    (r"\bPerlstabe(n)?\b", r"Perlstäbe\1"),
+    (r"\bBlattern\b", "Blättern"),
+    (r"\bhangend(e|en|er|es)\b", r"hängend\1"),
+    (r"blattrig(e|en|er|es)\b", r"blättrig\1"),
+    (r"stabchen\b", "stäbchen"),
+    (r"blattchen\b", "blättchen"),
+    (r"\bWellentaler(n)?\b", r"Wellentäler\1"),
+    (r"\bTaler\b", "Täler"),
+    (r"\babwarts\b", "abwärts"),
+    (r"\bschrag", "schräg"),
+    (r"\baufgefachert(e|en|er|es)?\b", r"aufgefächert\1"),
+    # Measure numbering OCR glitch: "(TK 5208). I. Der vom..." -> "(TK 5208). 1. Der vom..."
+    (r"(\(TK\s*\d{4}[^)]*\)\.?\s+)I\.(\s+[A-ZÄÖÜ])", r"\g<1>1.\2"),
+    # Additional 1970s OCR patterns (Ee->ße, fbrmig->förmig, bse->öse, Mbrtel, Miihlstein, Triimmer, Radchensigillata...)
+    (r"([a-zäöü])\s*Ee(n|s|r|m)?\b", r"\1ße\2"),
+    (r"([a-zäöü])\s+E(stempel|erdem|)\b", r"\1ß\2"),
+    (r"\bAu\s*Eerdem\b", "Außerdem"),
+    (r"\bUmri\s*E\b", "Umriß"),
+    (r"\bGefa\s*E(es|e|en)?\b", r"Gefäß\1"),
+    (r"\bFu\s*Estempel\b", "Fußstempel"),
+    (r"fbrmig(e|en|er|es|em)?\b", r"förmig\1"),
+    (r"bse(n)?\b", r"öse\1"),
+    (r"\bkbnnte(n)?\b", r"könnte\1"),
+    (r"\bnbrdlich(e|en|er|es)?\b", r"nördlich\1"),
+    (r"\bRiickseite\b", "Rückseite"),
+    (r"\bZ\s*i\s*e\s*g\s*e\s*1\b", "Ziegel"),
+    (r"\bTriimmer", "Trümmer"),
+    (r"\btriimmer", "trümmer"),
+    (r"\btiefgepfliigt\b", "tiefgepflügt"),
+    (r"\bDuren\b", "Düren"),
+    (r"\bMbrtel", "Mörtel"),
+    (r"\bMiihlstein", "Mühlstein"),
+    (r"\bRadchensigillata\b", "Rädchensigillata"),
+    (r"\b(?:a)?ugusteischtiberisch(e|en|er|es)?\b", r"augusteisch-tiberisch\1"),
+    (r"\bGrabern\b", "Gräbern"),
 ]
 
 _ABBREVIATION_EXPANSIONS: list[tuple[str, str]] = [
@@ -96,10 +170,17 @@ _EPOCH_ABBREV_EXPANSIONS: list[tuple[str, str]] = [
 
 
 def dehyphenate(text: str) -> str:
-    """Rejoin words split across line breaks or by inline soft hyphens (U+00AD)."""
+    """Strip inline BJB figure captions / scale bars, then rejoin hyphenated words."""
+    # Remove inline figure captions & scale-bar OCR (e.g. "9 Terra sigillata aus\nBonn. - Maßstab 1 : 2..." or "0 m L—I_ ... 12 Bonn, ... - Maßstab 1 20. :")
+    text = re.sub(
+        r"(?:\n|^)\s*(?:0\s*m\s+[LIl_—\-\s\d]+)?\d{1,3}\s+[A-ZÄÖÜ][^\n]{2,110}(?:\n[^\n]{1,110})?[-–—]?\s*(?:Maßstab|Mafistab|Mahstab|JVlafistab)\s+\d+[^\n]{0,60}(?::\s*)?(?=\n|$)",
+        "\n",
+        text,
+        flags=re.IGNORECASE,
+    )
     text = re.sub(r"([a-zäöüßA-ZÄÖÜ])\u00ad\s*([a-zäöüß])", r"\1\2", text)
-    text = re.sub(r"([a-zäöüß])-\s*\n\s*([a-zäöüß])", r"\1\2", text)
-    text = re.sub(r"(\b[\wöäüß]+)-[\u00ad]?\s*\n\s*([\wöäüß]+)", r"\1\2", text)
+    text = re.sub(r"([a-zäöüß])-\s*\n+\s*([a-zäöüß])", r"\1\2", text)
+    text = re.sub(r"(\b[\wöäüß]+)-[\u00ad]?\s*\n+\s*([\wöäüß]+)", r"\1\2", text)
     return text
 
 

@@ -604,16 +604,39 @@
                 };
 
                 const renderGroup = (label, arr, cat, emptyText = '') => {
-                    const genericBad = new Set(['-', 'none', 'nan', 'fund', 'fund (skos)', 'befund', 'befund (skos)', 'datierung', 'datierung (skos)']);
-                    const items = (Array.isArray(arr) ? arr : [arr])
+                    const genericBad = new Set(['-', 'none', 'nan', 'fund', 'fund (skos)', 'fund (objekt)', 'fund (objekt) (skos)', 'befund', 'befund (skos)', 'datierung', 'datierung (skos)']);
+                    const rawList = (Array.isArray(arr) ? arr : String(arr || '').split(/[,;]/))
                         .map(x => String(x || '').trim())
                         .filter(x => x && !genericBad.has(x.toLowerCase()));
+                    // Deduplicate by normalized base term, preferring the (SKOS) version
+                    const dedupMap = new Map();
+                    rawList.forEach(x => {
+                        const ck = x.replace(/\s*\(skos\)/gi, '').trim().toLowerCase();
+                        if (!ck) return;
+                        if (!dedupMap.has(ck) || (/\(skos\)/i.test(x) && !/\(skos\)/i.test(dedupMap.get(ck)))) {
+                            dedupMap.set(ck, x);
+                        }
+                    });
+                    const items = Array.from(dedupMap.values());
                     if (!items.length) {
                         return emptyText
                             ? `<div class="site-card-chip-group"><span class="site-card-group-label">${label}</span><span style="color:var(--text-subtle); font-style:italic; font-size:11px;">${emptyText}</span></div>`
                             : '';
                     }
-                    const chips = items.map(it => `<span class="badge-tag ${cat}" onclick="event.stopPropagation(); focusTermInText('${r.id}', '${escapeHtml(it)}')">${escapeHtml(it)}</span>`).join('');
+                    const chips = items.map(it => {
+                        const isSkos = /\(skos\)/i.test(it);
+                        const cleanLbl = it.replace(/\s*\(skos\)/gi, '').trim();
+                        const delBtn = `<span class="chip-del-x" onclick="event.stopPropagation(); removeTermByLabel('${r.id}', '${cat}', '${escapeHtml(cleanLbl)}')" title="Begriff aus Maßnahme entfernen & im Text demarkieren">×</span>`;
+                        if (!isCva && (cat === 'befund' || cat === 'fund' || cat === 'datierung')) {
+                            const statusBadge = isSkos
+                                ? `<span class="skos-micro-ok" title="Im HECTOR SKOS-Vokabular vorhanden">SKOS</span>`
+                                : `<span class="skos-micro-new" title="Noch nicht im SKOS-Vokabular">neu</span>`;
+                            const cls = isSkos ? `badge-tag ${cat} badge-is-skos` : `badge-tag ${cat} badge-missing-skos`;
+                            const tip = isSkos ? `✓ Im SKOS-Vokabular: ${cleanLbl}` : `⚠️ Fehlt noch im SKOS-Vokabular: ${cleanLbl}`;
+                            return `<span class="${cls}" title="${escapeHtml(tip)}" onclick="event.stopPropagation(); focusTermInText('${r.id}', '${escapeHtml(cleanLbl)}')">${escapeHtml(cleanLbl)}${statusBadge}${delBtn}</span>`;
+                        }
+                        return `<span class="badge-tag ${cat}" onclick="event.stopPropagation(); focusTermInText('${r.id}', '${escapeHtml(it)}')">${escapeHtml(it)}${delBtn}</span>`;
+                    }).join('');
                     return `<div class="site-card-chip-group"><span class="site-card-group-label">${label}</span>${chips}</div>`;
                 };
 
@@ -727,6 +750,8 @@
                         </div>
                         <div class="site-card-actions">
                             ${isCva ? `<button type="button" class="btn-outline" onclick="event.stopPropagation(); openCvaPlateModal('${escapeHtml(r.tafel || '')}', '${escapeHtml(r.katalognr || '')}')" style="font-size:10.5px; padding:2px 7px;" title="CVA-Tafelbild mit erkannten Formen, Figuren & Motiven öffnen">🖼️ Tafel</button>` : ''}
+                            <button type="button" class="btn-outline" onclick="event.stopPropagation(); openQuickEditRowModal('${r.id}')" style="font-size:10.5px; padding:2px 6px;" title="Eintrag für Goldstandard korrigieren">✏️</button>
+                            <button type="button" class="${r.verified ? 'geo-badge-on' : 'btn-outline'}" onclick="event.stopPropagation(); toggleRowVerified('${r.id}')" style="font-size:10.5px; padding:2px 7px;" title="Als geprüft für Goldstandard markieren (Taste V im Review-Modus)">${r.verified ? '✓ Geprüft' : '✓'}</button>
                             <button type="button" class="btn-outline" onclick="event.stopPropagation(); openMeasureGraphModal('${r.id}')" style="font-size:10.5px; padding:2px 7px;" title="Semantischen Zusammenhangs-Graphen öffnen">🕸️ Graph</button>
                             ${geoBtn}
                             <button type="button" class="btn-icon" onclick="event.stopPropagation(); scrollToMeasureInText('${r.id}')" title="Im Text zeigen">🔍</button>
@@ -734,6 +759,7 @@
                     </div>
                     <div class="site-card-chips">
                         ${renderGroup(isCva ? 'Stil' : 'Zeit', r.datierung, 'datierung')}
+                        ${(!isCva && r.start_year != null && r.end_year != null) ? `<div style="font-size:10.5px; color:var(--text-muted); margin:-2px 0 2px 54px;">⏳ ${r.start_year < 0 ? Math.abs(r.start_year) + ' v. Chr.' : r.start_year} – ${r.end_year < 0 ? Math.abs(r.end_year) + ' v. Chr.' : r.end_year + ' n. Chr.'}</div>` : ''}
                         ${renderGroup(isCva ? 'Maße' : 'Befund', r.befunde, 'befund', isCva ? '' : 'keine Befunde')}
                         ${renderGroup(isCva ? 'Form' : 'Fund', r.funde, 'fund', isCva ? '' : 'keine Funde')}
                         ${isCva && Array.isArray(r.figuren) && r.figuren.length ? renderGroup('Figuren', r.figuren, 'befund') : ''}
@@ -765,6 +791,73 @@
             });
         }
 
+        function toggleRowVerified(rowId) {
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            if (!docData) return;
+            const rows = (currentAnnotationMode === 'manual' && (docData.manual_table_rows || []).length > 0)
+                ? docData.manual_table_rows : (docData.table_rows || []);
+            const r = rows.find(x => x.id === rowId);
+            if (!r) return;
+            r.verified = !r.verified;
+            if (typeof renderPipelineTable === 'function') renderPipelineTable();
+        }
+
+        let quickEditRowId = null;
+
+        function openQuickEditRowModal(rowId) {
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            if (!docData) return;
+            const rows = (currentAnnotationMode === 'manual' && (docData.manual_table_rows || []).length > 0)
+                ? docData.manual_table_rows : (docData.table_rows || []);
+            const r = rows.find(x => x.id === rowId);
+            if (!r) return;
+            quickEditRowId = rowId;
+
+            const toStr = (v) => Array.isArray(v) ? v.join(', ') : String(v || '');
+            document.getElementById('qeOrt').value = r.ort || '';
+            document.getElementById('qeKreis').value = r.kreis || '';
+            document.getElementById('qeMassnahme').value = r.massnahme || '';
+            document.getElementById('qeMassnahmeArt').value = r.massnahme_art || '';
+            document.getElementById('qeDatierung').value = toStr(r.datierung);
+            document.getElementById('qeBefunde').value = toStr(r.befunde);
+            document.getElementById('qeFunde').value = toStr(r.funde);
+            const modal = document.getElementById('quickEditRowModal');
+            if (modal) modal.classList.add('open');
+        }
+
+        function closeQuickEditRowModal() {
+            const modal = document.getElementById('quickEditRowModal');
+            if (modal) modal.classList.remove('open');
+            quickEditRowId = null;
+        }
+
+        function saveQuickEditRow(markVerified = true) {
+            if (!quickEditRowId) return;
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            if (!docData) return;
+            const rows = (currentAnnotationMode === 'manual' && (docData.manual_table_rows || []).length > 0)
+                ? docData.manual_table_rows : (docData.table_rows || []);
+            const r = rows.find(x => x.id === quickEditRowId);
+            if (!r) return;
+
+            const toArrOrStr = (val, orig) => {
+                const parts = String(val || '').split(/[,;]/).map(s => s.trim()).filter(Boolean);
+                return Array.isArray(orig) ? (parts.length ? parts : ['-']) : (parts.join(', ') || '-');
+            };
+            r.ort = document.getElementById('qeOrt').value.trim() || '-';
+            r.kreis = document.getElementById('qeKreis').value.trim() || '-';
+            r.massnahme = document.getElementById('qeMassnahme').value.trim() || '-';
+            r.massnahme_art = document.getElementById('qeMassnahmeArt').value.trim() || '-';
+            r.datierung = toArrOrStr(document.getElementById('qeDatierung').value, r.datierung);
+            r.befunde = toArrOrStr(document.getElementById('qeBefunde').value, r.befunde);
+            r.funde = toArrOrStr(document.getElementById('qeFunde').value, r.funde);
+            if (markVerified) r.verified = true;
+
+            closeQuickEditRowModal();
+            if (typeof renderPipelineTable === 'function') renderPipelineTable();
+            if (typeof showToast === 'function') showToast(`✓ ${r.ort} gespeichert${markVerified ? ' & geprüft' : ''}`, 'success');
+        }
+
         // --- C. Command Palette (Ctrl+K / Cmd+K) ---
         let cmdPaletteItems = [];
         let cmdPaletteIdx = 0;
@@ -783,6 +876,7 @@
                 { icon: '⚡', label: 'Alle Orte automatisch georeferenzieren', cat: 'GIS', run: () => { switchSidebarTab('map'); runBatchGeoreferencing(); } },
                 { icon: '📥', label: 'SKOS-Liste als Turtle (.ttl) exportieren', cat: 'Export', run: () => exportCandidatesAsSkosTTL() },
                 { icon: '🗺️', label: 'QGIS GeoJSON exportieren', cat: 'Export', run: () => exportQgisGeoJSON() },
+                { icon: '🏆', label: 'Goldstandard JSON (nur ✓ Geprüft) exportieren', cat: 'Export', run: () => exportGoldStandardJSON() },
                 { icon: '📊', label: 'CSV (Teilkomplexe / Gräber, normalisiert) exportieren', cat: 'Export', run: () => exportSubcomplexesCSV() },
                 { icon: '🔗', label: 'CIDOC-CRM JSON-LD exportieren', cat: 'Export', run: () => exportCidocCrmJsonLd() },
                 { icon: '💾', label: 'Projekt speichern (.archaeo.json)', cat: 'Projekt', run: () => saveArchaeoProjectFile() },
@@ -877,9 +971,13 @@
             }
         });
 
-        // --- D. Live Text-Scroll -> GIS Map Auto-FlyTo Sync ---
+        // --- D. Live Text-Scroll -> Table/Cards & GIS Map Auto-FlyTo Sync ---
         let _scrollFlyTimer = null;
+        let _scrollTableTimer = null;
         let _lastFlownKey = '';
+        let _lastSyncedRowId = '';
+        window._suppressScrollSyncUntil = 0;
+
         document.addEventListener('DOMContentLoaded', () => {
             setTableDisplayMode(currentTableDisplayMode);
             document.body.classList.toggle('mode-pipeline', currentAnnotationMode === 'pipeline');
@@ -887,6 +985,38 @@
             const wrapper = document.getElementById('textBodyWrapper');
             if (!wrapper) return;
             wrapper.addEventListener('scroll', () => {
+                // 1. Live Text-Scroll -> Site Cards / Table Sync
+                if (Date.now() > (window._suppressScrollSyncUntil || 0)) {
+                    clearTimeout(_scrollTableTimer);
+                    _scrollTableTimer = setTimeout(() => {
+                        const wrapRect = wrapper.getBoundingClientRect();
+                        const banners = wrapper.querySelectorAll('.measure-banner');
+                        let topRowId = null;
+                        for (const b of banners) {
+                            const r = b.getBoundingClientRect();
+                            if (r.top <= wrapRect.top + 140) {
+                                topRowId = b.getAttribute('data-row');
+                            } else {
+                                break;
+                            }
+                        }
+                        if (topRowId && topRowId !== _lastSyncedRowId) {
+                            _lastSyncedRowId = topRowId;
+                            setActiveMeasure(topRowId);
+                            const cardEl = document.getElementById(`card_${topRowId}`);
+                            const tblEl = document.getElementById(`tbl_${topRowId}`);
+                            document.querySelectorAll('.site-card.active-card').forEach(el => el.classList.remove('active-card'));
+                            if (cardEl && cardEl.offsetParent !== null) {
+                                cardEl.classList.add('active-card');
+                                cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            } else if (tblEl && tblEl.offsetParent !== null) {
+                                tblEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                            }
+                        }
+                    }, 120);
+                }
+
+                // 2. Live Text-Scroll -> GIS Map Auto-FlyTo Sync
                 const mapTab = document.getElementById('tabContentMap');
                 const chkFly = document.getElementById('chkMapAutoFly');
                 if (!mapTab || !mapTab.classList.contains('active') || !chkFly || !chkFly.checked || !leafletMapInstance) return;

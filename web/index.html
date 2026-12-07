@@ -142,6 +142,13 @@
                             <div style="font-size:11px; color:var(--text-muted);">Normalisiert: 1 Zeile pro Grab/Komplex</div>
                         </div>
                     </button>
+                    <button class="dropdown-item" onclick="closeAllDropdowns(); exportGoldStandardJSON();">
+                        <span>🏆</span>
+                        <div>
+                            <strong>Goldstandard (JSON)</strong>
+                            <div style="font-size:11px; color:var(--text-muted);">Nur ✓ Geprüft-Zeilen für eval_harness.py</div>
+                        </div>
+                    </button>
                     <button class="dropdown-item" onclick="closeAllDropdowns(); exportPipelineTableJSON();">
                         <span>📄</span>
                         <div>
@@ -454,6 +461,14 @@
             <strong id="popoverMeasureTarget">Bergheim (25)</strong>
         </div>
 
+        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; padding:6px 10px; background:var(--bg-card-subtle); border-bottom:1px solid var(--border-color); font-size:11px;">
+            <span style="font-weight:700; color:var(--text-muted);">🏷️ In SKOS-Export:</span>
+            <button type="button" class="btn-outline" style="font-size:10.5px; padding:2px 7px; border-color:#fda4af; color:#be123c;" onclick="quickCreateNewTermFromSelection('befund')">+ Befund</button>
+            <button type="button" class="btn-outline" style="font-size:10.5px; padding:2px 7px; border-color:#5eead4; color:#0f766e;" onclick="quickCreateNewTermFromSelection('fund')">+ Fund</button>
+            <button type="button" class="btn-outline" style="font-size:10.5px; padding:2px 7px; border-color:#fcd34d; color:#b45309;" onclick="quickCreateNewTermFromSelection('datierung')">+ Datierung</button>
+            <button type="button" class="btn-outline" style="font-size:10.5px; padding:2px 7px;" onclick="quickCreateNewTermFromSelection('ort')">+ Ort</button>
+        </div>
+
         <div class="popover-search-wrap">
             <input type="text" class="popover-search-input" id="popoverSearchInput" placeholder="🔍 SKOS-Begriff filtern oder tippen..." oninput="handlePopoverSearchInput(this.value)">
         </div>
@@ -465,7 +480,7 @@
         <div class="popover-footer">
             <div class="popover-actions-left">
                 <button onclick="markAsNewMeasureFromSelection()" title="Taste M" style="background:#e0f2fe; color:#0369a1; font-weight:700; border-color:#7dd3fc;">📍 Neue Maßnahme</button>
-                <button onclick="openNonSkosModalForSelection()" title="Als neuen archäologischen Begriff ohne SKOS erfassen" style="background:#f3e8ff; color:#7e22ce; border-color:#d8b4fe; font-weight:700;">🟣 Ohne SKOS</button>
+                <button onclick="quickCreateNewTermFromSelection('fund', true)" title="Direkt in die SKOS-Export-Liste (.ttl) schreiben" style="background:#f3e8ff; color:#7e22ce; border-color:#d8b4fe; font-weight:700;">🏷️ In SKOS-Export</button>
                 <button onclick="confirmCustomType('ort')" title="Taste O">🪨 Ort</button>
                 <button onclick="confirmCustomType('freitext')" title="Taste F">✏️ Freitext</button>
             </div>
@@ -986,6 +1001,42 @@
                 <div style="display:flex; gap:8px;">
                     <button type="button" class="btn-primary" id="btnEnrichGraphAi" onclick="enrichActiveMeasureGraphWithGemini()">🧠 Mit Gemini 3.5 vertiefen</button>
                     <button type="button" class="btn-outline" onclick="closeMeasureGraphModal()">Schließen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Quick-Edit Measure Row for Gold Standard Curation -->
+    <div class="modal-backdrop" id="quickEditRowModal" onclick="if(event.target===this) closeQuickEditRowModal()">
+        <div class="modal-card" style="width: 560px; max-width: 94vw;">
+            <div class="modal-header">
+                <h3>✏️ Maßnahme korrigieren (Goldstandard)</h3>
+                <button class="btn-icon" onclick="closeQuickEditRowModal()">✕</button>
+            </div>
+            <div class="modal-body" style="gap:10px;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <label style="font-size:11.5px; font-weight:600;">Ort<input id="qeOrt" type="text" class="input-field" style="width:100%; margin-top:3px;"></label>
+                    <label style="font-size:11.5px; font-weight:600;">Kreis<input id="qeKreis" type="text" class="input-field" style="width:100%; margin-top:3px;"></label>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <label style="font-size:11.5px; font-weight:600;">Maßnahmen-Nr.<input id="qeMassnahme" type="text" class="input-field" style="width:100%; margin-top:3px;"></label>
+                    <label style="font-size:11.5px; font-weight:600;">Art der Maßnahme
+                        <input id="qeMassnahmeArt" type="text" list="qeMassnahmeArtList" class="input-field" style="width:100%; margin-top:3px;">
+                        <datalist id="qeMassnahmeArtList">
+                            <option value="Ausgrabung"><option value="Baubeobachtung"><option value="Feldbegehung"><option value="Luftbildprospektion">
+                            <option value="Geophysik"><option value="Sondage"><option value="Rettungsgrabung"><option value="Bohrung"><option value="Zufallsfund"><option value="Fundmeldung">
+                        </datalist>
+                    </label>
+                </div>
+                <label style="font-size:11.5px; font-weight:600;">Datierung (kommagetrennt)<input id="qeDatierung" type="text" class="input-field" style="width:100%; margin-top:3px;"></label>
+                <label style="font-size:11.5px; font-weight:600;">Befunde (kommagetrennt, leer = keine Befunde)<input id="qeBefunde" type="text" class="input-field" style="width:100%; margin-top:3px;"></label>
+                <label style="font-size:11.5px; font-weight:600;">Funde (kommagetrennt, leer = keine Funde)<input id="qeFunde" type="text" class="input-field" style="width:100%; margin-top:3px;"></label>
+            </div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <button type="button" class="btn-outline" onclick="closeQuickEditRowModal()">Abbrechen</button>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn-outline" onclick="saveQuickEditRow(false)">Speichern</button>
+                    <button type="button" class="btn-primary" onclick="saveQuickEditRow(true)">✓ Speichern &amp; Geprüft</button>
                 </div>
             </div>
         </div>

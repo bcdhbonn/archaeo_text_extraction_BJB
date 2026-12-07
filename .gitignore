@@ -32,3 +32,6 @@ cva_test_extracted.json
 cva_plates_annotated.json
 LVR_1984_Split_Fixed.csv
 LVR_1984_raw_text.txt
+LVR_*_extracted.json
+LVR_*_Split_Fixed.csv
+LVR_*_raw_text.txt

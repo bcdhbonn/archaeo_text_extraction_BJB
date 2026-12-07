@@ -58,38 +58,69 @@ def _cmd_georef(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_scan_roman(args: argparse.Namespace) -> int:
+    from .epoch_slicer import detect_roman_section
+
+    target = Path(args.path)
+    pdfs = sorted(target.rglob("*.pdf")) if target.is_dir() else [find_pdf(args.path)]
+    pdfs = [p for p in pdfs if p and p.is_file()]
+    if not pdfs:
+        print(f"❌ Keine PDFs gefunden unter: {args.path}")
+        return 1
+
+    tot_p, tot_r = 0, 0
+    for p in pdfs:
+        r = detect_roman_section(p, include_cross_mentions=args.include_cross_mentions)
+        tot_p += r["total_pages"]
+        tot_r += r["roman_pages_count"]
+        rng = f"p.{r['start_page']:3d}-{r['end_page']:3d}" if r["start_page"] else "NONE"
+        print(f"{p.name:16s} | {r['mode']:19s} | {rng:11s} ({r['roman_pages_count']:3d}/{r['total_pages']:3d} S., -{r['saved_pct']:4.1f}%) | {r['start_marker'][:28]} -> {r['end_marker'][:24]}")
+    saved = round(100.0 * (1.0 - tot_r / max(tot_p, 1)), 1)
+    print(f"\n📊 Gesamt: {len(pdfs)} PDFs | {tot_r}/{tot_p} römische Seiten (-{saved}% gespart)")
+    return 0
+
+
 def _cmd_extract(args: argparse.Namespace) -> int:
-    pdf_path = find_pdf(args.pdf)
-    if not pdf_path:
-        print(f"❌ PDF nicht gefunden: {args.pdf}")
+    raw_target = Path(args.pdf)
+    if raw_target.is_dir():
+        pdf_list = sorted(raw_target.rglob("*.pdf"))
+    else:
+        pdf_path = find_pdf(args.pdf)
+        pdf_list = [pdf_path] if pdf_path else []
+    if not pdf_list:
+        print(f"❌ PDF/Ordner nicht gefunden: {args.pdf}")
         return 1
 
     kwargs = {}
     if args.profile.lower() == "bjb":
         kwargs["model_name"] = args.model
     extractor = get_extractor(args.profile, **kwargs)
-
-    print(f"🚀 Starte Profil '{extractor.name}' ({extractor.label}) auf {pdf_path.name}...")
-    extract_kwargs = {}
-    if args.profile.lower() == "bjb" and args.layout:
-        extract_kwargs["layout"] = args.layout
-    if args.profile.lower() == "bjb" and args.year is not None:
-        extract_kwargs["year"] = args.year
-    if args.profile.lower() == "cva" and args.hybrid:
-        extract_kwargs["hybrid_ai_fallback"] = True
-        extract_kwargs["model_name"] = args.model
-
-    result = extractor.extract(
-        pdf_path,
-        start_page=args.start,
-        end_page=args.end,
-        **extract_kwargs,
-    )
     out_dir = Path(args.out_dir) if args.out_dir else get_project_root()
-    outputs = extractor.save_outputs(result, out_dir)
-    print(f"✅ Fertig: {len(result.records)} Einträge extrahiert.")
-    for label, path in outputs.items():
-        print(f"   • {label}: {path}")
+
+    for pdf_path in pdf_list:
+        print(f"🚀 Starte Profil '{extractor.name}' ({extractor.label}) auf {pdf_path.name}...")
+        extract_kwargs = {}
+        if args.profile.lower() == "bjb":
+            if args.layout:
+                extract_kwargs["layout"] = args.layout
+            if args.year is not None:
+                extract_kwargs["year"] = args.year
+            extract_kwargs["epoch"] = args.epoch
+            extract_kwargs["include_cross_mentions"] = args.include_cross_mentions
+        if args.profile.lower() == "cva" and args.hybrid:
+            extract_kwargs["hybrid_ai_fallback"] = True
+            extract_kwargs["model_name"] = args.model
+
+        result = extractor.extract(
+            pdf_path,
+            start_page=args.start,
+            end_page=args.end,
+            **extract_kwargs,
+        )
+        outputs = extractor.save_outputs(result, out_dir)
+        print(f"✅ Fertig ({pdf_path.name}): {len(result.records)} Einträge extrahiert.")
+        for label, path in outputs.items():
+            print(f"   • {label}: {path}")
     return 0
 
 
@@ -212,9 +243,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_prof = sub.add_parser("profiles", help="Verfügbare Extraktions-Profile auflisten")
     p_prof.set_defaults(func=_cmd_profiles)
 
-    p_ext = sub.add_parser("extract", help="PDF mit wählbarem Profil (bjb | cva) extrahieren")
-    p_ext.add_argument("pdf", help="Pfad oder Dateiname der PDF-Datei")
+    p_ext = sub.add_parser("extract", help="PDF oder Ordner mit wählbarem Profil (bjb | cva) extrahieren")
+    p_ext.add_argument("pdf", help="Pfad zu einer PDF-Datei oder einem Ordner mit PDFs")
     p_ext.add_argument("--profile", "-p", default="bjb", choices=["bjb", "cva"], help="Extraktionsprofil (Standard: bjb)")
+    p_ext.add_argument("--epoch", default="all", choices=["all", "roman"], help="Epochenfilter für BJB (roman = nur Kapitel Römische Zeit)")
+    p_ext.add_argument("--include-cross-mentions", action="store_true", help="Auch römische Beifunde außerhalb des Römer-Kapitels markieren")
     p_ext.add_argument("--start", type=int, default=1, help="Startseite (PDF- oder Buchseite)")
     p_ext.add_argument("--end", type=int, default=None, help="Endseite")
     p_ext.add_argument("--layout", default="auto", choices=["auto", "1col", "2col"], help="Spaltenlayout (nur BJB)")
@@ -223,6 +256,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_ext.add_argument("--hybrid", action="store_true", help="CVA Hybrid-Modus: Gemini füllt fehlende Regex-Felder nach")
     p_ext.add_argument("--out-dir", default=None, help="Ausgabeverzeichnis")
     p_ext.set_defaults(func=_cmd_extract)
+
+    p_scan = sub.add_parser("scan-roman", help="Schnellscan (0 API-Kosten): findet das Kapitel 'Römische Zeit' in einem PDF oder Ordner")
+    p_scan.add_argument("path", help="Pfad zu einer BJB-PDF oder einem Ordner (z. B. BJB_PDF_1970_2014)")
+    p_scan.add_argument("--include-cross-mentions", action="store_true", help="Auch Seiten mit römischen Beifunden zählen")
+    p_scan.set_defaults(func=_cmd_scan_roman)
 
     p_read = sub.add_parser("read-pdf", help="Nur bereinigten Text aus PDF extrahieren")
     p_read.add_argument("pdf", help="Pfad oder Dateiname der PDF-Datei")

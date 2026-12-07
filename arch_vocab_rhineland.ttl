@@ -6856,6 +6856,126 @@ Für den Bewirtungsbetrieb, der vorrangig Speisen anbietet, siehe Restaurant."""
         "Niederbieber as Samian Ware discovery site"@en ;
     skos:exactMatch <http://www.wikidata.org/entity/Q103187272> ;
     skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_1>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_2>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_3>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_4>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_5>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_6>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_7>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_8>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_9>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_10>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_11>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_12>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_13>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_14>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_15>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_16>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_17>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_18>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_19>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_20>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_21>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_22>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_23>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_24>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_25>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_26>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_27>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_28>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_29>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_30>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_31>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_32>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_33>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_34>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_35>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_36>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_37>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_38>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_39>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_40>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_41>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_42>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_43>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_44>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_45>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_46>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_47>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_48>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_49>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_50>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_51>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_52>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_53>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_54>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_55>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_56>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_57>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_58>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_59>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_60>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_61>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_62>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_63>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_64>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_65>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_66>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_67>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_68>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_69>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_70>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_71>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_72>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_73>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_74>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_75>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_76>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_77>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_78>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_79>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_80>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_81>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_82>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_83>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_84>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_85>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_86>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_87>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_88>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_89>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_90>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_91>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_92>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_93>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_94>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_95>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_96>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_97>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_98>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_99>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_100>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_101>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_102>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_103>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_104>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_105>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_106>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_107>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_108>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_109>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_110>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_111>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_112>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_113>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_114>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_115>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_116>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_117>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_118>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_119>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_120> ;
     skos:prefLabel "Niederbieber"@de,
         "Niederbieber (Samian Ware Discovery Site)"@en .
 
@@ -13739,6 +13859,9 @@ Für den Bewirtungsbetrieb, der vorrangig Speisen anbietet, siehe Restaurant."""
         <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_e2c50426>,
         <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/feine_ware>,
         <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/rauhwandige_ware>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arentsburg>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose>,
         <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/scheibenware> ;
     skos:prefLabel "Römische Keramik"@de .
 
@@ -14617,6 +14740,7 @@ Für den Bewirtungsbetrieb, der vorrangig Speisen anbietet, siehe Restaurant."""
         <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/wand_architektur>,
         <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/wandfliese>,
         <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/wandmosaik>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/ziegel>,
         <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/ziegelbruch> ;
     skos:prefLabel "Bau- und Architekturelement"@de .
 
@@ -15693,3 +15817,1343 @@ Für den Bewirtungsbetrieb, der vorrangig Speisen anbietet, siehe Restaurant."""
     skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
     skos:prefLabel "Handelsstation"@de ;
     skos:altLabel "Handelsplatz"@de, "Handelsposten"@de .
+
+# --- Ergänzungen: Ziegel, Alzei (1–34) & Niederbieber (1–120) ---
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/ziegel> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/Bau_und_Architekturelement> ;
+    skos:definition "Gebrannter Tonziegel (Bau-, Dach-, Mauer- oder Hypokaustziegel) sowie Ziegelfragmente."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Ziegel"@de ;
+    skos:altLabel "Ziegelstück"@de, "Ziegelstücke"@de, "Ziegelbruchstück"@de, "Ziegelbruchstücke"@de, "Ziegelfragment"@de, "Ziegelfragmente"@de, "Ziegelreste"@de, "Ziegelstein"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dd749656> ;
+    skos:definition "Spätrömische Keramiktypologie nach W. Unverzagt (1916), Die Keramik des Kastells Alzei (Typen Alzei 1–34)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_1>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_2>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_3>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_4>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_5>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_6>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_7>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_8>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_9>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_10>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_11>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_12>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_13>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_14>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_15>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_16>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_17>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_18>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_19>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_20>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_21>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_22>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_23>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_24>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_25>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_26>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_27>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_28>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_29>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_30>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_31>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_32>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_33>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_34> ;
+    skos:prefLabel "Alzei"@de ;
+    skos:altLabel "Alzey"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_1> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "TS-Schüssel mit Rädchendekor (Chenet 320)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 1"@de ;
+    skos:altLabel "Alzey 1"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_2> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 2 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 2"@de ;
+    skos:altLabel "Alzey 2"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_3> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 3 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 3"@de ;
+    skos:altLabel "Alzey 3"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_4> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 4 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 4"@de ;
+    skos:altLabel "Alzey 4"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_5> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "TS-Reibschüssel mit Löwenkopfausguss (Drag. 45)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 5"@de ;
+    skos:altLabel "Alzey 5"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_6> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 6 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 6"@de ;
+    skos:altLabel "Alzey 6"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_7> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 7 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 7"@de ;
+    skos:altLabel "Alzey 7"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_8> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 8 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 8"@de ;
+    skos:altLabel "Alzey 8"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_9> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "TS-Teller mit schräger Wandung"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 9"@de ;
+    skos:altLabel "Alzey 9"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_10> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "TS-Teller mit eingezogenem Rand"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 10"@de ;
+    skos:altLabel "Alzey 10"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_11> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "TS-Schale mit Kragenrand"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 11"@de ;
+    skos:altLabel "Alzey 11"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_12> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "TS-Schale mit rundlichem Rand"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 12"@de ;
+    skos:altLabel "Alzey 12"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_13> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 13 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 13"@de ;
+    skos:altLabel "Alzey 13"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_14> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 14 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 14"@de ;
+    skos:altLabel "Alzey 14"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_15> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 15 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 15"@de ;
+    skos:altLabel "Alzey 15"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_16> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 16 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 16"@de ;
+    skos:altLabel "Alzey 16"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_17> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 17 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 17"@de ;
+    skos:altLabel "Alzey 17"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_18> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 18 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 18"@de ;
+    skos:altLabel "Alzey 18"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_19> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 19 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 19"@de ;
+    skos:altLabel "Alzey 19"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_20> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 20 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 20"@de ;
+    skos:altLabel "Alzey 20"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_21> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 21 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 21"@de ;
+    skos:altLabel "Alzey 21"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_22> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 22 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 22"@de ;
+    skos:altLabel "Alzey 22"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_23> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 23 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 23"@de ;
+    skos:altLabel "Alzey 23"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_24> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Glanztonbecher / Faltenbecher"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 24"@de ;
+    skos:altLabel "Alzey 24"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_25> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Krug mit Trichtermündung"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 25"@de ;
+    skos:altLabel "Alzey 25"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_26> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Spätrömische Gefäßform Typ Alzei 26 (nach Unverzagt 1916)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 26"@de ;
+    skos:altLabel "Alzey 26"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_27> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Rauhwandiger Topf mit sichelförmigem Randprofil (Mayener Ware)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 27"@de ;
+    skos:altLabel "Alzey 27"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_28> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Rauhwandige Schüssel mit nach innen verdicktem Rand"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 28"@de ;
+    skos:altLabel "Alzey 28"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_29> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Rauhwandige Schüssel mit Horizontalrand"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 29"@de ;
+    skos:altLabel "Alzey 29"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_30> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Rauhwandiger Krug mit Bandhenkel"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 30"@de ;
+    skos:altLabel "Alzey 30"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_31> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Rauhwandige Reibschüssel mit Kragenrand"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 31"@de ;
+    skos:altLabel "Alzey 31"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_32> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Rauhwandiger Topf mit Deckelfalz"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 32"@de ;
+    skos:altLabel "Alzey 32"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_33> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Rauhwandiger Topf mit gewulstetem Rand"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 33"@de ;
+    skos:altLabel "Alzey 33"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei_34> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/alzei> ;
+    skos:definition "Rauhwandiger Teller / Platte"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Alzei 34"@de ;
+    skos:altLabel "Alzey 34"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_1> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "TS-Teller (Drag. 18/31)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 1"@de ;
+    skos:altLabel "NB 1"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_2> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 2 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 2"@de ;
+    skos:altLabel "NB 2"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_3> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 3 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 3"@de ;
+    skos:altLabel "NB 3"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_4> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 4 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 4"@de ;
+    skos:altLabel "NB 4"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_5> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 5 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 5"@de ;
+    skos:altLabel "NB 5"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_6> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "TS-Teller mit schräger Wandung (Drag. 32)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 6"@de ;
+    skos:altLabel "NB 6"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_7> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 7 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 7"@de ;
+    skos:altLabel "NB 7"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_8> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 8 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 8"@de ;
+    skos:altLabel "NB 8"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_9> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 9 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 9"@de ;
+    skos:altLabel "NB 9"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_10> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 10 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 10"@de ;
+    skos:altLabel "NB 10"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_11> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 11 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 11"@de ;
+    skos:altLabel "NB 11"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_12> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 12 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 12"@de ;
+    skos:altLabel "NB 12"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_13> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 13 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 13"@de ;
+    skos:altLabel "NB 13"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_14> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 14 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 14"@de ;
+    skos:altLabel "NB 14"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_15> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 15 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 15"@de ;
+    skos:altLabel "NB 15"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_16> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "TS-Schüssel (Drag. 37)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 16"@de ;
+    skos:altLabel "NB 16"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_17> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 17 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 17"@de ;
+    skos:altLabel "NB 17"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_18> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 18 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 18"@de ;
+    skos:altLabel "NB 18"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_19> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "TS-Schüssel mit Barbotine-Rand"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 19"@de ;
+    skos:altLabel "NB 19"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_20> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 20 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 20"@de ;
+    skos:altLabel "NB 20"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_21> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 21 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 21"@de ;
+    skos:altLabel "NB 21"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_22> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "TS-Reibschüssel (Drag. 45)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 22"@de ;
+    skos:altLabel "NB 22"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_23> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 23 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 23"@de ;
+    skos:altLabel "NB 23"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_24> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 24 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 24"@de ;
+    skos:altLabel "NB 24"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_25> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 25 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 25"@de ;
+    skos:altLabel "NB 25"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_26> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 26 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 26"@de ;
+    skos:altLabel "NB 26"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_27> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 27 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 27"@de ;
+    skos:altLabel "NB 27"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_28> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 28 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 28"@de ;
+    skos:altLabel "NB 28"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_29> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 29 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 29"@de ;
+    skos:altLabel "NB 29"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_30> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 30 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 30"@de ;
+    skos:altLabel "NB 30"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_31> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 31 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 31"@de ;
+    skos:altLabel "NB 31"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_32> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Glanztonbecher mit Karniesrand / Steilrand"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 32"@de ;
+    skos:altLabel "NB 32"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_33> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Glanztonbecher mit hohem Trichterhals (Faltenbecher)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 33"@de ;
+    skos:altLabel "NB 33"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_34> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 34 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 34"@de ;
+    skos:altLabel "NB 34"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_35> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 35 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 35"@de ;
+    skos:altLabel "NB 35"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_36> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 36 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 36"@de ;
+    skos:altLabel "NB 36"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_37> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 37 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 37"@de ;
+    skos:altLabel "NB 37"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_38> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 38 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 38"@de ;
+    skos:altLabel "NB 38"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_39> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 39 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 39"@de ;
+    skos:altLabel "NB 39"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_40> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Glanzton-Teller / Platte"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 40"@de ;
+    skos:altLabel "NB 40"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_41> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 41 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 41"@de ;
+    skos:altLabel "NB 41"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_42> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 42 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 42"@de ;
+    skos:altLabel "NB 42"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_43> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 43 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 43"@de ;
+    skos:altLabel "NB 43"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_44> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 44 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 44"@de ;
+    skos:altLabel "NB 44"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_45> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 45 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 45"@de ;
+    skos:altLabel "NB 45"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_46> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 46 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 46"@de ;
+    skos:altLabel "NB 46"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_47> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 47 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 47"@de ;
+    skos:altLabel "NB 47"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_48> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 48 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 48"@de ;
+    skos:altLabel "NB 48"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_49> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 49 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 49"@de ;
+    skos:altLabel "NB 49"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_50> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 50 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 50"@de ;
+    skos:altLabel "NB 50"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_51> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 51 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 51"@de ;
+    skos:altLabel "NB 51"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_52> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 52 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 52"@de ;
+    skos:altLabel "NB 52"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_53> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Glattwandige Schüssel / Napf"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 53"@de ;
+    skos:altLabel "NB 53"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_54> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 54 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 54"@de ;
+    skos:altLabel "NB 54"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_55> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 55 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 55"@de ;
+    skos:altLabel "NB 55"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_56> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 56 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 56"@de ;
+    skos:altLabel "NB 56"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_57> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 57 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 57"@de ;
+    skos:altLabel "NB 57"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_58> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 58 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 58"@de ;
+    skos:altLabel "NB 58"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_59> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 59 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 59"@de ;
+    skos:altLabel "NB 59"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_60> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 60 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 60"@de ;
+    skos:altLabel "NB 60"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_61> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Glattwandiger Einhenkelkrug"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 61"@de ;
+    skos:altLabel "NB 61"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_62> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Glattwandiger Krug mit Wulstlippe"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 62"@de ;
+    skos:altLabel "NB 62"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_63> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 63 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 63"@de ;
+    skos:altLabel "NB 63"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_64> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 64 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 64"@de ;
+    skos:altLabel "NB 64"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_65> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 65 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 65"@de ;
+    skos:altLabel "NB 65"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_66> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 66 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 66"@de ;
+    skos:altLabel "NB 66"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_67> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 67 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 67"@de ;
+    skos:altLabel "NB 67"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_68> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 68 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 68"@de ;
+    skos:altLabel "NB 68"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_69> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Glattwandiger Zweihenkelkrug"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 69"@de ;
+    skos:altLabel "NB 69"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_70> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 70 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 70"@de ;
+    skos:altLabel "NB 70"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_71> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 71 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 71"@de ;
+    skos:altLabel "NB 71"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_72> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 72 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 72"@de ;
+    skos:altLabel "NB 72"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_73> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 73 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 73"@de ;
+    skos:altLabel "NB 73"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_74> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 74 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 74"@de ;
+    skos:altLabel "NB 74"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_75> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 75 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 75"@de ;
+    skos:altLabel "NB 75"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_76> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 76 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 76"@de ;
+    skos:altLabel "NB 76"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_77> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 77 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 77"@de ;
+    skos:altLabel "NB 77"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_78> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 78 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 78"@de ;
+    skos:altLabel "NB 78"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_79> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 79 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 79"@de ;
+    skos:altLabel "NB 79"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_80> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 80 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 80"@de ;
+    skos:altLabel "NB 80"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_81> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 81 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 81"@de ;
+    skos:altLabel "NB 81"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_82> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 82 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 82"@de ;
+    skos:altLabel "NB 82"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_83> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 83 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 83"@de ;
+    skos:altLabel "NB 83"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_84> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 84 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 84"@de ;
+    skos:altLabel "NB 84"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_85> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 85 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 85"@de ;
+    skos:altLabel "NB 85"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_86> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 86 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 86"@de ;
+    skos:altLabel "NB 86"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_87> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Rauhwandiger Kochtopf mit herzförmigem Randprofil"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 87"@de ;
+    skos:altLabel "NB 87"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_88> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 88 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 88"@de ;
+    skos:altLabel "NB 88"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_89> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Rauhwandiger Topf mit herzförmigem Randprofil (Leitform 2./3. Jh.)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 89"@de ;
+    skos:altLabel "NB 89"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_90> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 90 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 90"@de ;
+    skos:altLabel "NB 90"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_91> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 91 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 91"@de ;
+    skos:altLabel "NB 91"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_92> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 92 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 92"@de ;
+    skos:altLabel "NB 92"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_93> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 93 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 93"@de ;
+    skos:altLabel "NB 93"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_94> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 94 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 94"@de ;
+    skos:altLabel "NB 94"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_95> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 95 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 95"@de ;
+    skos:altLabel "NB 95"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_96> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Rauhwandiger Krug / Kanne"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 96"@de ;
+    skos:altLabel "NB 96"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_97> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 97 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 97"@de ;
+    skos:altLabel "NB 97"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_98> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Rauhwandige Kanne mit Kleeblattmündung"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 98"@de ;
+    skos:altLabel "NB 98"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_99> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 99 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 99"@de ;
+    skos:altLabel "NB 99"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_100> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Rauhwandiger Krug mit Bandhenkel"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 100"@de ;
+    skos:altLabel "NB 100"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_101> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 101 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 101"@de ;
+    skos:altLabel "NB 101"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_102> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 102 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 102"@de ;
+    skos:altLabel "NB 102"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_103> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Rauhwandige Schüssel mit Horizontalrand"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 103"@de ;
+    skos:altLabel "NB 103"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_104> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Rauhwandige Schüssel mit nach innen verdicktem Rand"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 104"@de ;
+    skos:altLabel "NB 104"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_105> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 105 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 105"@de ;
+    skos:altLabel "NB 105"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_106> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 106 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 106"@de ;
+    skos:altLabel "NB 106"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_107> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 107 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 107"@de ;
+    skos:altLabel "NB 107"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_108> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 108 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 108"@de ;
+    skos:altLabel "NB 108"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_109> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 109 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 109"@de ;
+    skos:altLabel "NB 109"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_110> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 110 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 110"@de ;
+    skos:altLabel "NB 110"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_111> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Rauhwandiger Teller mit eingezogenem Rand"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 111"@de ;
+    skos:altLabel "NB 111"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_112> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Rauhwandiger Teller mit gerundetem Rand"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 112"@de ;
+    skos:altLabel "NB 112"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_113> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Rauhwandiger Teller / Backplatte"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 113"@de ;
+    skos:altLabel "NB 113"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_114> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 114 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 114"@de ;
+    skos:altLabel "NB 114"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_115> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 115 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 115"@de ;
+    skos:altLabel "NB 115"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_116> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 116 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 116"@de ;
+    skos:altLabel "NB 116"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_117> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 117 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 117"@de ;
+    skos:altLabel "NB 117"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_118> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 118 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 118"@de ;
+    skos:altLabel "NB 118"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_119> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Mittelkaiserzeitliche Gefäßform Typ Niederbieber 119 (nach F. Oelmann 1914)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 119"@de ;
+    skos:altLabel "NB 119"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/niederbieber_120> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dfd5e9fe> ;
+    skos:definition "Rauhwandiger Deckel"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Niederbieber 120"@de ;
+    skos:altLabel "NB 120"@de .
+
+# --- Ergänzungen: Gose (1950) & Arentsburg (Holwerda 1923) ---
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dd749656> ;
+    skos:definition "Standard-Typologie der römischen Keramik im Rheinland nach E. Gose (1950), Gefäßtypen der römischen Keramik im Rheinland (Beihefte der Bonner Jahrbücher 1, Typen Gose 1–561)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_484>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_485>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_486>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_504>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_517>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_533>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_542>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_546>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_555>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_556> ;
+    skos:prefLabel "Gose"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_484> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose> ;
+    skos:definition "Rauhwandige Schüssel mit nach innen verdicktem Rand (Gose 484)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Gose 484"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_485> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose> ;
+    skos:definition "Rauhwandige Schüssel mit Horizontalrand (Gose 485)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Gose 485"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_486> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose> ;
+    skos:definition "Rauhwandige Schüssel mit Deckelfalz (Gose 486)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Gose 486"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_504> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose> ;
+    skos:definition "Rauhwandiger Kochtopf mit herzförmigem Randprofil (Gose 504)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Gose 504"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_517> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose> ;
+    skos:definition "Glattwandiger Einhenkelkrug (Gose 517)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Gose 517"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_533> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose> ;
+    skos:definition "Rauhwandiger Topf mit gewulstetem Rand (Gose 533)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Gose 533"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_542> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose> ;
+    skos:definition "Rauhwandiger Topf mit sichelförmigem Randprofil (Gose 542, Mayener Ware)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Gose 542"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_546> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose> ;
+    skos:definition "Rauhwandiger Topf / Kochtopf (Gose 546)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Gose 546"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_555> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose> ;
+    skos:definition "Rauhwandige Schüssel (Gose 555)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Gose 555"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose_556> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/gose> ;
+    skos:definition "Rauhwandiger Deckel (Gose 556)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Gose 556"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arentsburg> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dd749656> ;
+    skos:definition "Typologie römischer Militärkeramik nach J. H. Holwerda (1923), Arentsburg. Een Romeinsch militair vlootstation bij Voorburg."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arentsburg_96>,
+        <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arentsburg_140> ;
+    skos:prefLabel "Arentsburg"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arentsburg_96> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arentsburg> ;
+    skos:definition "Römischer Krug Typ Arentsburg 96 (nach Holwerda 1923)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Arentsburg 96"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arentsburg_140> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arentsburg> ;
+    skos:definition "Rauhwandiger Topf Typ Arentsburg 140 (nach Holwerda 1923)"@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Arentsburg 140"@de .
+
+# --- Ergänzungen (2026-12-07): Schüsseln, TS-Manufakturen, Holdeurn, Hofheim, Waren, Baumaterial & AltLabels ---
+
+# AltLabels auf bestehenden Konzepten (symmetrisch im RDF-Graphen)
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_23106784> skos:altLabel "Gutshof"@de, "Gutshofes"@de, "Gutshöfe"@de .
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_1eaa1024> skos:altLabel "Trümmerkomplex"@de, "Trümmerkomplexe"@de .
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/hypokaustziegelplatte> skos:altLabel "Hypokaustplatte"@de, "Hypokaustplatten"@de .
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/schlacke_reststoff> skos:altLabel "Eisenschlacke"@de, "Eisenschlacken"@de .
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_bd64121d> skos:altLabel "Lager"@de, "Römisches Lager"@de .
+
+# Symmetrische narrower-Verknüpfungen auf Elternkonzepten
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/schuessel_gefaess> skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/knickwandschuessel>, <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/bilderschuessel>, <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/reliefschuessel> .
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_e2c50426> skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/suedgallische_terra_sigillata>, <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/la_graufesenque>, <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/raedchensigillata>, <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/hofheim> .
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dd749656> skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/holdeurn>, <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/belgische_ware> .
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_01b77638> skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/pingsdorfer_ware> .
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_5e9746a4> skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/umfassungsmauer> .
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/Bau_und_Architekturelement> skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/moertel>, <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/dachschiefer> .
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/Werkzeug_und_Geraet> skos:narrower <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/muehlstein> .
+
+# Neue Befund-Konzepte
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/umfassungsmauer> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_5e9746a4> ;
+    skos:related <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_678a30fd> ;
+    skos:definition "Äußere Begrenzungs- oder Wehrmauer einer Siedlung, eines Lagers oder einer Villa rustica."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Umfassungsmauer"@de .
+
+# Neue Fund-Konzepte (Gefäßformen & Terra Sigillata / Warenarten)
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/knickwandschuessel> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/schuessel_gefaess> ;
+    skos:definition "Schüssel mit charakteristischem Wandungsknick im Gefäßprofil."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Knickwandschüssel"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/bilderschuessel> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/schuessel_gefaess> ;
+    skos:related <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_e2c50426> ;
+    skos:definition "Mit figürlichem oder ornamentalem Reliefdekor verzierte römische Terra-Sigillata-Schüssel (z. B. Drag. 29, 30, 37)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Bilderschüssel"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/reliefschuessel> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/schuessel_gefaess> ;
+    skos:related <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_e2c50426> ;
+    skos:definition "Modelgeformte römische Schüssel mit erhabenem Reliefdekor (insbesondere Terra Sigillata)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Reliefschüssel"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/suedgallische_terra_sigillata> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_e2c50426> ;
+    skos:definition "In südgallischen Manufakturen (insbesondere La Graufesenque, Banassac, Montans) im 1. bis frühen 2. Jh. n. Chr. produzierte Terra Sigillata."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Südgallische Terra Sigillata"@de ;
+    skos:altLabel "südgallisch"@de, "südgallische"@de, "südgallischen"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/la_graufesenque> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_e2c50426> ;
+    skos:definition "Bedeutendstes südgallisches Terra-Sigillata-Produktionszentrum (Condatomagus, Südfrankreich, 1.–2. Jh. n. Chr.)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "La Graufesenque"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/raedchensigillata> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_e2c50426> ;
+    skos:definition "Spätrömische Terra Sigillata mit eingedrücktem Rädchendekor (insbesondere Argonnen-Sigillata, Typ Chenet 320 / Alzei 1)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Rädchensigillata"@de ;
+    skos:altLabel "Rädchen-Sigillata"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/hofheim> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_e2c50426> ;
+    skos:definition "Frührömische Keramiktypologie nach E. Ritterling (1913), Das frührömische Lager bei Hofheim im Taunus."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Hofheim"@de ;
+    skos:altLabel "Hofh."@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/holdeurn> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dd749656> ;
+    skos:definition "Römische Legionskeramik-Typologie nach J. H. Holwerda (1944), De Holdeurn bei Nijmegen."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Holdeurn"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/belgische_ware> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_dd749656> ;
+    skos:definition "Frührömische feine Drehscheibenkeramik in keltisch-römischer Tradition (Terra nigra und Terra rubra)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Belgische Ware"@de ;
+    skos:altLabel "belgische Keramik"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/pingsdorfer_ware> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_01b77638> ;
+    skos:definition "Hochmittelalterliche rheinische Keramik mit charakteristischer roter bis rotbrauner Bemalung (9.–12. Jh.)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Pingsdorfer Ware"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/moertel> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/Bau_und_Architekturelement> ;
+    skos:definition "Mineralisches Bindemittel (Kalk-, Ziegelmehl- oder Trassmörtel) für Mauerwerk und Wasserleitungen."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Mörtel"@de ;
+    skos:altLabel "Mörtelreste"@de, "Trassmörtel"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/dachschiefer> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/Bau_und_Architekturelement> ;
+    skos:definition "Spaltbarer Schieferstein zur Dachdeckung von Gebäuden."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Dachschiefer"@de ;
+    skos:altLabel "Dachschieferreste"@de, "Dachschieferrest"@de, "Dachschieferfragment"@de .
+
+<http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/muehlstein> a skos:Concept ;
+    skos:broader <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/Werkzeug_und_Geraet> ;
+    skos:definition "Steinernes Mahlwerkzeug (Handdrehmühle oder Wassermühle, im Rheinland häufig aus Mayener Basaltlava)."@de ;
+    skos:inScheme <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/arch_vocab_rhineland> ;
+    skos:prefLabel "Mühlstein"@de ;
+    skos:altLabel "Mühlsteinrest"@de, "Mühlsteinreste"@de, "Mühlsteinfragment"@de .

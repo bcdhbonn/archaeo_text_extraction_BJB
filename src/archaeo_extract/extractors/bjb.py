@@ -21,6 +21,7 @@ import pandas as pd
 from tqdm import tqdm
 
 from ..config import DEFAULT_GEMINI_MODEL, get_google_api_key
+from ..epoch_slicer import detect_roman_section, is_roman_segment, trim_text_to_roman_section
 from ..ocr_cleaner import clean_ocr_text
 from ..pdf_reader import extract_pdf_pages
 from ..skos import INVALID_ORTS, SkosVocabulary, detect_massnahme_art
@@ -73,9 +74,12 @@ def segment_bjb_reports(full_text: str) -> list[dict[str, str]]:
     if not full_text or not full_text.strip():
         return []
 
-    # Pattern for typical BJB location headings: "Alfter, Rhein-Sieg-Kreis." or "Aachen, Kr. Aachen" or "Bergheim, Erftkreis."
+    # Pattern for typical BJB location headings: "Alfter, Rhein-Sieg-Kreis." or "Bonn (TK 5208)." (kreisfreie Städte)
     loc_header_re = re.compile(
-        r"(?:^|\n\n|\n)\s*([A-ZÄÖÜ][a-zäöüß\-]+(?:\s+[A-ZÄÖÜ][a-zäöüß\-]+)?)\s*,\s*((?:Rhein-Sieg-Kreis|Rhein-Erft-Kreis|Erftkreis|Kreis\s+[A-ZÄÖÜ][a-zäöüß\-]+|Kr\.\s*[A-ZÄÖÜ][a-zäöüß\-]+|Stadt\s+[A-ZÄÖÜ][a-zäöüß\-]+|[A-ZÄÖÜ][a-zäöüß\-]+kreis))\b\.?",
+        r"(?:^|\n\n|\n)\s*(?:"
+        r"([A-ZÄÖÜ][a-zäöüß\-]+(?:\s+[A-ZÄÖÜ][a-zäöüß\-]+)?)\s*,\s*((?:Rhein-Sieg-Kreis|Rhein-Erft-Kreis|Erftkreis|Kreis\s+[A-ZÄÖÜ][a-zäöüß\-]+|Kr\.\s*[A-ZÄÖÜ][a-zäöüß\-]+|Stadt\s+[A-ZÄÖÜ][a-zäöüß\-]+|[A-ZÄÖÜ][a-zäöüß\-]+kreis))\b\.?"
+        r"|(Bonn|Köln|Aachen|Düsseldorf|Duisburg|Essen|Krefeld|Mönchengladbach|Oberhausen|Mülheim|Solingen|Remscheid|Wuppertal|Leverkusen)\s*(?:\(TK\s*\d{4}[^)]*\)|\.\s*(?:1\.|I\.|\(\d))"
+        r")",
     )
 
     matches = list(loc_header_re.finditer(full_text))
@@ -100,8 +104,12 @@ def segment_bjb_reports(full_text: str) -> list[dict[str, str]]:
     for idx, m in enumerate(matches):
         start = m.start()
         end = matches[idx + 1].start() if idx + 1 < len(matches) else len(full_text)
-        ort_hint = m.group(1).strip()
-        kreis_hint = m.group(2).strip()
+        if m.group(1):
+            ort_hint = m.group(1).strip()
+            kreis_hint = (m.group(2) or "").strip()
+        else:
+            ort_hint = (m.group(3) or "").strip()
+            kreis_hint = f"Stadt {ort_hint}" if ort_hint else ""
         body = full_text[start:end].strip()
         if len(body) >= 40:
             segments.append({"ort_hint": ort_hint, "kreis_hint": kreis_hint, "text": body})
@@ -126,11 +134,15 @@ def verify_evidence_grounding(record: dict[str, Any], source_text: str) -> dict[
         rec["evidence_grounded"] = False
         rec["confidence"] = "low"
 
-    # 2. Negation check inside the evidence quote
-    if _NEGATION_RE.search(quote):
-        if re.search(r"keine\s+(?:datierenden\s+)?funde|fundfrei", quote, re.IGNORECASE):
+    # 2. Negation check inside the evidence quote (preceding & trailing clause negations)
+    if _NEGATION_RE.search(quote) or re.search(
+        r"\b(?:wurde[n]?|konnte[n]?)\s+nicht\s+(?:beobachtet|festgestellt|angetroffen|nachgewiesen|gefunden)\b|\bfehlte[n]?\b",
+        quote,
+        re.IGNORECASE,
+    ):
+        if re.search(r"keine\s+(?:datierenden\s+)?funde|fundfrei|ziegel[^.]{0,40}nicht\s+beobachtet", quote, re.IGNORECASE):
             rec["funde_norm"] = "-"
-        if re.search(r"ohne\s+(?:archäologischen\s+)?befund|keine\s+befunde|befundfrei", quote, re.IGNORECASE):
+        if re.search(r"ohne\s+(?:archäologischen\s+)?befund|keine\s+befunde|befundfrei|mauerreste[^.]{0,40}nicht\s+beobachtet", quote, re.IGNORECASE):
             rec["befunde_norm"] = "-"
 
     # 3. Parallel-comparison guard: if extracted `ort` ONLY appears as a comparative parallel in source_text
@@ -333,6 +345,8 @@ class BjbExtractor(BaseExtractor):
         *,
         year: int | None = None,
         layout: str = "auto",
+        epoch: str = "all",
+        include_cross_mentions: bool = False,
         sleep_seconds: float = 1.0,
         **kwargs: Any,
     ) -> ExtractionResult:
@@ -342,12 +356,30 @@ class BjbExtractor(BaseExtractor):
             year = int(m_year.group(1)) if m_year else 2006
 
         effective_layout = "1col" if (layout == "auto" and year < 1990) else layout
+        epoch_info: dict[str, Any] | None = None
+
+        if epoch.lower() == "roman" and start_page == 1 and end_page is None:
+            epoch_info = detect_roman_section(path, include_cross_mentions=include_cross_mentions)
+            if epoch_info["start_page"] is not None:
+                start_page = epoch_info["start_page"]
+                end_page = epoch_info["end_page"]
+                print(
+                    f"🎯 Römische Zeit erkannt ({epoch_info['mode']}): "
+                    f"PDF S. {start_page}–{end_page} ({epoch_info['roman_pages_count']}/{epoch_info['total_pages']} S., "
+                    f"-{epoch_info['saved_pct']}% gespart)"
+                )
+
         pages = extract_pdf_pages(path, start_page=start_page, end_page=end_page, force_layout=effective_layout)
 
         raw_chunks = [f"--- SEITE {p.book_page} ---\n{p.text}" for p in pages if p.text.strip()]
         full_raw_text = "\n\n".join(raw_chunks)
+        if epoch.lower() == "roman" and (epoch_info is None or epoch_info["mode"] == "chapter"):
+            full_raw_text = trim_text_to_roman_section(full_raw_text)
 
         units = segment_bjb_reports(full_raw_text)
+        if epoch.lower() == "roman" and epoch_info and epoch_info["mode"] == "alphabetical_filter":
+            units = [u for u in units if is_roman_segment(u["text"])]
+
         client = self._get_client()
         t0 = time.perf_counter()
         all_records, escalations = asyncio.run(self._extract_units_async(client, units, year))
@@ -365,6 +397,8 @@ class BjbExtractor(BaseExtractor):
             raw_text=clean_ocr_text(full_raw_text),
             metadata={
                 "year": year,
+                "epoch": epoch,
+                "epoch_slice": epoch_info,
                 "pages_processed": len(pages),
                 "segments": len(units),
                 "model": self.model_name,

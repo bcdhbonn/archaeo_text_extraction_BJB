@@ -57,6 +57,26 @@ _FULL_SKOS_STOPWORDS: set[str] = {
 }
 
 
+# Preceding & trailing clause-level negation guards (e.g. "keine Funde", "Ziegel oder Mauerreste wurden nicht beobachtet.")
+_PRE_NEGATION_RE = re.compile(r"\b(?:keine|kein|ohne|keinerlei|nicht)\s+(?:[a-zäöüß]+\s+){0,2}$", re.IGNORECASE)
+_POST_NEGATION_RE = re.compile(
+    r"^[^\.!?\n;]{0,85}\b(?:"
+    r"(?:wurde[n]?|konnte[n]?|lie[ßs]en\s+sich|sind|war(?:en)?)\s+(?:nicht|keine?|nirgends)\s+"
+    r"(?:beobachtet|festgestellt|angetroffen|nachgewiesen|gefunden|erhalten|erkennbar|vorhanden)"
+    r"|fehlte[n]?"
+    r")\b",
+    re.IGNORECASE,
+)
+
+
+def _is_negated_span(raw_text: str, st: int, en: int) -> bool:
+    if _PRE_NEGATION_RE.search(raw_text[max(0, st - 45) : st]):
+        return True
+    if _POST_NEGATION_RE.search(raw_text[en : min(len(raw_text), en + 110)]):
+        return True
+    return False
+
+
 def _compile_full_skos_scanners(vocab: SkosVocabulary) -> list[tuple[str, re.Pattern[str], dict[str, str]]]:
     """Compile one fast alternation regex per SKOS category covering ALL prefLabels & altLabels."""
     cat_map = (("Datierung", "datierung"), ("Befund", "befund"), ("Fund", "fund"))
@@ -81,6 +101,26 @@ def _compile_full_skos_scanners(vocab: SkosVocabulary) -> list[tuple[str, re.Pat
 
         if not label_to_pref:
             continue
+        # Add common German umlaut plurals & archaeological synonyms so words like "Töpfen", "Krüge", "Gräber", "Wurt", "Lager" always match
+        _UMLAUT_EXTRAS: dict[str, tuple[tuple[str, str], ...]] = {
+            "fund": (
+                ("töpfe", "Topf (Behälter)"), ("töpfen", "Topf (Behälter)"),
+                ("krüge", "Krug (Gefäß)"), ("krügen", "Krug (Gefäß)"),
+                ("näpfe", "Napf"), ("näpfen", "Napf"),
+                ("schüsseln", "Schüssel (Gefäß)"),
+            ),
+            "befund": (
+                ("gräber", "Grab"), ("gräbern", "Grab"),
+                ("gräben", "Graben"), ("öfen", "Ofen"),
+                ("wälle", "Wall"), ("wällen", "Wall"),
+                ("türme", "Turm"), ("türmen", "Turm"),
+                ("schächte", "Schacht"), ("höfe", "Hof"),
+                ("wurt", "Wurt"), ("wurten", "Wurt"),
+            ),
+        }
+        for extra_k, extra_pref in _UMLAUT_EXTRAS.get(span_cat, ()):
+            label_to_pref.setdefault(extra_k, extra_pref)
+
         # Longest terms first so specific concepts ('Brandgräberfeld') win over shorter prefixes
         ordered = sorted(label_to_pref.keys(), key=len, reverse=True)
         big_pat = re.compile(
@@ -209,6 +249,8 @@ def _process_bjb_document(
             word_pat = re.compile(r"(?<![a-zA-ZäöüÄÖÜß0-9])(?:" + re.escape(term_clean) + r")(?![a-zA-ZäöüÄÖÜß0-9])", re.IGNORECASE)
             for match in word_pat.finditer(sec_text):
                 st, en = sec_start + match.start(), sec_start + match.end()
+                if _is_negated_span(raw_text, st, en):
+                    continue
                 spans.append({
                     "start": st, "end": en, "category": cat,
                     "text": raw_text[st:en], "row_id": row_id,
@@ -220,11 +262,16 @@ def _process_bjb_document(
         word_pat = re.compile(r"(?<![a-zA-ZäöüÄÖÜß0-9])(?:" + pat_str + r")(?![a-zA-ZäöüÄÖÜß0-9])", re.IGNORECASE)
         for match in word_pat.finditer(raw_text):
             st, en = match.span()
-            if re.search(r"\b(keine|kein|ohne|keinerlei)\s+$", raw_text[:st], re.IGNORECASE):
+            if _is_negated_span(raw_text, st, en):
                 continue
             match_text = raw_text[st:en]
             if cat == "datierung" and any(k in match_text.lower() for k in ("hälfte", "jahrh", "jh.")):
                 skos_label, skos_type = vocab.resolve_concept(match_text)
+            elif re.match(r"^(?:Niederbieber|Alzei|Alzey|Gose|Arentsburg|Holdeurn|Hofheim|Hofh\.)\s*\d+", match_text, re.IGNORECASE):
+                skos_label, skos_type = vocab.resolve_concept(match_text)
+                if not skos_label or skos_label.lower() in ("gose", "arentsburg", "niederbieber", "alzei", "holdeurn", "hofheim"):
+                    skos_label = match_text.strip()
+                    skos_type = "broader"
             else:
                 skos_label, skos_type = vocab.resolve_concept(skos_raw)
             spans.append({
@@ -248,7 +295,7 @@ def _process_bjb_document(
     for span_cat, big_pat, label_to_pref in _compile_full_skos_scanners(vocab):
         for match in big_pat.finditer(raw_text):
             st, en = match.span()
-            if re.search(r"\b(keine|kein|ohne|keinerlei)\s+$", raw_text[:st], re.IGNORECASE):
+            if _is_negated_span(raw_text, st, en):
                 continue
             base_key = match.group(1).lower()
             pref_label = label_to_pref.get(base_key, match.group(0))
@@ -306,14 +353,58 @@ def _process_bjb_document(
             filtered_spans.append(s)
             last_end = s["end"]
 
+    def _clean_cell(v: Any) -> str:
+        s = str(v if v is not None else "").strip()
+        return "-" if (not s or s.lower() in ("nan", "none", "null")) else s
+
+    def _dedup_norm_field(raw_val: Any, *, is_dating: bool = False, sec_low: str = "") -> str:
+        s = _clean_cell(raw_val)
+        if s == "-":
+            return "-"
+        skip = {
+            "fund (objekt)", "fund", "befund", "keine angaben", "keine angabe",
+            "ohne funde", "keine funde", "ohne datierende funde", "ohne befunde", "keine befunde",
+        }
+        by_key: dict[str, str] = {}
+        order: list[str] = []
+        for tok in re.split(r"[,;]", s):
+            t = tok.strip()
+            if not t or t == "-":
+                continue
+            if is_dating and t.lower().startswith("römische eisenzeit") and "römische eisenzeit" not in sec_low:
+                t = "Römische Zeit (SKOS)"
+            ck = re.sub(r"\s*\(skos\)", "", t, flags=re.IGNORECASE).strip().lower()
+            if not ck or ck in skip:
+                continue
+            if ck not in by_key:
+                by_key[ck] = t
+                order.append(ck)
+            elif "(skos)" in t.lower() and "(skos)" not in by_key[ck].lower():
+                by_key[ck] = t
+        return ", ".join(by_key[k] for k in order) or "-"
+
+    # Pre-index section ranges per row so we can sync newly matched SKOS spans (Alzei/Niederbieber/Wurt/Mayener Ware) into table_rows
+    section_bounds_by_row: dict[str, tuple[int, int]] = {}
+    for i, (sec_start, row_id, _, _) in enumerate(row_sections):
+        sec_end = row_sections[i + 1][0] if i + 1 < len(row_sections) else len(raw_text)
+        section_bounds_by_row[row_id] = (sec_start, sec_end)
+
+    _SYNC_SPAN_RE = re.compile(
+        r"^(?:Alzei\s+\d+|Niederbieber\s+\d+|Gose\s+\d+|Arentsburg\s+\d+|Holdeurn\s+\d+|Hofh(?:eim)?\.?\s*\d+|Mayener\s+Ware|Belgische\s+Ware|Pingsdorfer\s+Ware|Rädchensigillata|Knickwandschüssel|Bilderschüssel|Reliefschüssel|Umfassungsmauer|La\s+Graufesenque|Wurt|Halterner\s+Kochtopf|Weinamphore|Soßenamphore|Schrägrandbecher|Kleinfestung|Handelsstation|Bodenverfärbung|Kulturschicht|Brandschicht)",
+        re.IGNORECASE,
+    )
+
+    from .gis import georeference_record
+
     table_rows = []
     for idx, row in df.iterrows():
         row_id = f"row_{idx}"
         sec_txt = section_texts_by_row.get(row_id, "")
-        dat_str = str(row.get("datierung_norm", "-"))
+        sec_low = sec_txt.lower()
+        dat_str = _dedup_norm_field(row.get("datierung_norm", "-"), is_dating=True, sec_low=sec_low)
         st_yr, en_yr = parse_chronology_span(dat_str)
-        raw_mart = str(row.get("massnahme_art", "") or "").strip()
-        m_art = raw_mart if (raw_mart and raw_mart not in ("-", "nan", "None")) else detect_massnahme_art(sec_txt or str(row.get("evidence_quote", "")))
+        raw_mart = _clean_cell(row.get("massnahme_art", ""))
+        m_art = raw_mart if raw_mart != "-" else detect_massnahme_art(sec_txt or _clean_cell(row.get("evidence_quote", "")))
 
         cx_data = parse_measure_complexes(sec_txt, vocab)
         if cx_data and cx_data.get("aggregated_dating"):
@@ -323,19 +414,71 @@ def _process_bjb_document(
             if cx_data.get("aggregated_end_year") is not None:
                 en_yr = cx_data["aggregated_end_year"]
 
+        # Sync specific newly-matched SKOS spans in this measure's text into befunde/funde
+        extra_b: list[str] = []
+        extra_f: list[str] = []
+        s_lo, s_hi = section_bounds_by_row.get(row_id, (-1, -1))
+        if s_lo >= 0:
+            for sp in filtered_spans:
+                if s_lo <= sp["start"] < s_hi:
+                    skos_val = str(sp.get("skos") or "").strip()
+                    skos_clean = re.sub(r"\s*\(skos\)", "", skos_val, flags=re.IGNORECASE).strip()
+                    if skos_clean and _SYNC_SPAN_RE.match(skos_clean):
+                        tagged = f"{skos_clean} (SKOS)"
+                        if sp.get("category") == "befund":
+                            extra_b.append(tagged)
+                        elif sp.get("category") == "fund":
+                            extra_f.append(tagged)
+
+        bef_raw = _clean_cell(row.get("befunde_norm", "-"))
+        fun_raw = _clean_cell(row.get("funde_norm", "-"))
+        if extra_b:
+            bef_raw = (", ".join(([bef_raw] if bef_raw != "-" else []) + extra_b))
+        if extra_f:
+            fun_raw = (", ".join(([fun_raw] if fun_raw != "-" else []) + extra_f))
+
+        ort_clean = _clean_cell(row.get("ort", "-"))
+        kreis_clean = _clean_cell(row.get("kreis", "-"))
+        # Validate & auto-fill Kreis against verified Rhineland Gazetteer + kreisfreie Städte
+        _KREISFREIE = {
+            "bonn": "Stadt Bonn", "köln": "Stadt Köln", "aachen": "Städteregion Aachen",
+            "düsseldorf": "Stadt Düsseldorf", "duisburg": "Stadt Duisburg", "essen": "Stadt Essen",
+            "krefeld": "Stadt Krefeld", "mönchengladbach": "Stadt Mönchengladbach",
+            "oberhausen": "Stadt Oberhausen", "leverkusen": "Stadt Leverkusen",
+            "solingen": "Stadt Solingen", "remscheid": "Stadt Remscheid", "wuppertal": "Stadt Wuppertal",
+        }
+        ort_base = ort_clean.split("-")[0].strip().lower()
+        official_kreis = _KREISFREIE.get(ort_clean.lower()) or _KREISFREIE.get(ort_base) or ""
+        if not official_kreis:
+            gaz_hit = gaz.get(ort_clean.lower()) or gaz.get(ort_base)
+            if gaz_hit and gaz_hit.get("landkreis"):
+                official_kreis = str(gaz_hit["landkreis"]).strip()
+        if official_kreis and official_kreis not in ("-", "nan", "None"):
+            k_low = kreis_clean.lower().replace("kr.", "kreis")
+            off_low = official_kreis.lower()
+            off_core = re.sub(r"^(?:kreis|stadt|städteregion|rhein-kreis|rhein-sieg-|rhein-erft-)\s*", "", off_low).strip()
+            if kreis_clean == "-" or (off_core and off_core not in k_low and off_low not in k_low):
+                kreis_clean = official_kreis
+        geo = georeference_record({"ort": ort_clean, "kreis": kreis_clean, "text": sec_txt[:600]}, profile="bjb")
+
         row_obj: dict[str, Any] = {
             "id": row_id,
-            "page": str(row.get("Seitenzahl", "-")),
-            "ort": str(row.get("ort", "-")),
-            "kreis": str(row.get("kreis", "-")),
-            "massnahme": str(row.get("massnahme_id", "-")),
+            "page": _clean_cell(row.get("Seitenzahl", "-")),
+            "ort": ort_clean,
+            "kreis": kreis_clean,
+            "massnahme": _clean_cell(row.get("massnahme_id", "-")),
             "massnahme_art": m_art,
             "datierung": dat_str,
-            "befunde": str(row.get("befunde_norm", "-")),
-            "funde": str(row.get("funde_norm", "-")),
-            "autor": str(row.get("autor", "-")),
+            "befunde": _dedup_norm_field(bef_raw),
+            "funde": _dedup_norm_field(fun_raw),
+            "autor": _clean_cell(row.get("autor", "-")),
             "start_year": st_yr,
             "end_year": en_yr,
+            "lat": geo.get("lat"),
+            "lon": geo.get("lon"),
+            "coord_tier": geo.get("tier_num"),
+            "uncertainty_m": geo.get("uncertainty_m"),
+            "coord_source": geo.get("coord_source", ""),
         }
         if cx_data:
             row_obj["subcomplexes"] = cx_data["subcomplexes"]
@@ -363,8 +506,13 @@ def _process_cva_document(json_path: Path, txt_path: Path | None = None) -> dict
         for r in records:
             header = f"{r.get('tafel', '')} Nr. {r.get('katalognr', '')} – {r.get('gefaessform', '')} ({r.get('gattung', '')})"
             details = f"Inv.-Nr.: {r.get('inv_nr', '-')} | Herkunft: {r.get('herkunft_fundort', '-')} | Datierung: {r.get('datierung_stufe', '')} {r.get('datierung_jahre', '')}"
-            lines.append(f"{header}\n{details}\n{r.get('text_auszug', '')}")
+            auszug = str(r.get("text_auszug", "") or "").strip()
+            dekor = str(r.get("dekor", "") or "").strip()
+            body = auszug if (auszug and (not dekor or dekor[:30] in auszug)) else (f"{auszug}\nDekor: {dekor}".strip() if dekor else auszug)
+            lines.append(f"{header}\n{details}\n{body}")
         raw_text = "\n\n".join(lines)
+
+    from .gis import georeference_record
 
     table_rows = []
     for idx, r in enumerate(records):

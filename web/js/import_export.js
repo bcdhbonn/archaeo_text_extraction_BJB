@@ -2,6 +2,56 @@
         // EXPORT FUNCTIONS (PIPELINE CSV MATCHING)
         // ==========================================
 
+        // Export Verified Rows across all loaded documents as Gold Standard JSON (compatible with eval_harness.py)
+        function exportGoldStandardJSON() {
+            const goldRecords = [];
+            const joinNorm = (v) => {
+                if (Array.isArray(v)) {
+                    const clean = v.map(x => String(x || '').trim()).filter(x => x && x !== '-');
+                    return clean.length ? clean.join(', ') : '-';
+                }
+                const s = String(v || '').trim();
+                return s || '-';
+            };
+
+            Object.entries(EMBEDDED_DOCS || {}).forEach(([docKey, docData]) => {
+                if (!docData) return;
+                const rows = (currentAnnotationMode === 'manual' && (docData.manual_table_rows || []).length > 0)
+                    ? docData.manual_table_rows
+                    : (docData.table_rows || []);
+                rows.forEach(r => {
+                    if (!r.verified) return;
+                    goldRecords.push({
+                        source_doc: docKey,
+                        profile: docData.profile || 'bjb',
+                        id: r.id,
+                        page: r.page || '-',
+                        ort: r.ort || '-',
+                        kreis: r.kreis || '-',
+                        massnahme_id: r.massnahme || '-',
+                        massnahme_art: r.massnahme_art || '-',
+                        datierung_norm: joinNorm(r.datierung),
+                        befunde_norm: joinNorm(r.befunde),
+                        funde_norm: joinNorm(r.funde),
+                        lat: r.lat != null && r.lat !== '' ? Number(r.lat) : null,
+                        lon: r.lon != null && r.lon !== '' ? Number(r.lon) : null,
+                        verified: true
+                    });
+                });
+            });
+
+            if (goldRecords.length === 0) {
+                alert('Noch keine Maßnahmen als "✓ Geprüft" markiert!\n\nKlicke auf einer Fundstellen-Karte auf "✓" (oder drücke im Review-Modus die Taste V), um geprüfte Einträge in den Goldstandard aufzunehmen.');
+                return;
+            }
+
+            const blob = new Blob([JSON.stringify(goldRecords, null, 2)], { type: 'application/json;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `gold_bjb_v1_${goldRecords.length}rows.json`;
+            a.click();
+        }
+
         // Export Normalized Subcomplexes / Graves CSV (1 row per grave/complex with parent_massnahme_id)
         function exportSubcomplexesCSV() {
             const docData = EMBEDDED_DOCS[activeDocKey];

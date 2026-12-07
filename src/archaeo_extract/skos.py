@@ -220,6 +220,11 @@ GLOBAL_CONCEPT_PATTERNS: list[tuple[str, str, str]] = [
     (r"Folles|Follis", "fund", "Folles (SKOS)"),
     (r"Münzen|Münze", "fund", "Münze (SKOS)"),
     (r"Niederbieber\s*\d+[a-z]?", "fund", "Niederbieber (SKOS)"),
+    (r"Alze[iy]\s*\d+[a-z]?", "fund", "Alzei (SKOS)"),
+    (r"Gose\s*\d+[a-z]?", "fund", "Gose (SKOS)"),
+    (r"Arentsburg\s*\d+[a-z]?", "fund", "Arentsburg (SKOS)"),
+    (r"Holdeurn\s*\d+[a-z]?", "fund", "Holdeurn (SKOS)"),
+    (r"Hofh(?:eim)?\.?\s*\d+[a-z]?", "fund", "Hofheim (SKOS)"),
     (r"Gellep\s*\d+[a-z]?", "fund", "Gellep (SKOS)"),
     (r"RSNB\s*\d+[a-z]?", "fund", "Römische Keramik (SKOS)"),
     (r"Hüttenlehm(?:fragmente|reste|brocken)?", "fund", "Hüttenlehm (SKOS)"),
@@ -248,9 +253,13 @@ GLOBAL_CONCEPT_PATTERNS: list[tuple[str, str, str]] = [
     (r"früheneuzeitl\.|früheneuzeitlich(?:e|en|er)?|frühe\s+Neuzeit|frühen\s+Neuzeit|neuzeitlich(?:e|en|er)?", "datierung", "Frühe Neuzeit (SKOS)"),
     (r"mittelalterl\.|mittelalterlich(?:e|en|er|es)?", "datierung", "Mittelalter (SKOS)"),
     (r"bandkeram\.|bandkeramisch(?:e|en|er)?", "datierung", "Bandkeramik (SKOS)"),
-    (r"(?:erste|zweite|zweiten|Anfang|Mitte|Ende)?\s*(?:Hälfte|Drittel|Viertel)?\s*(?:des\s+)?(?:\d+|l)[.-]\s*(?:Jahrh\.|Jahrhundert[sa]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?", "datierung", "Datierung"),
-    (r"\d+\.\s*[-–/]\s*\d+\.\s*(?:Jahrh\.|Jahrhundert[sa]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?", "datierung", "Datierung"),
-    (r"\d+\.\s*(?:Jahrh\.|Jahrhundert[sa]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?", "datierung", "Datierung"),
+    (r"(?:(?:erste[ns]?|zweite[ns]?|dritte[ns]?|vierte[ns]?|letzte[ns]?|\d+\.)\s*(?:Hälfte|Drittel|Viertel)|Anfang|Mitte|Ende|ausgehend(?:e[nsr]?|es)?|früh(?:e[nsr]?|es)?|spät(?:e[nsr]?|es)?)(?:\s+(?:des\s+)?\d+\.)?\s+bis\s+(?:(?:erste[ns]?|zweite[ns]?|dritte[ns]?|vierte[ns]?|letzte[ns]?|\d+\.)\s*(?:Hälfte|Drittel|Viertel)|Anfang|Mitte|Ende|ausgehend(?:e[nsr]?|es)?|früh(?:e[nsr]?|es)?|spät(?:e[nsr]?|es)?)\s+(?:des\s+)?(?:\d+|l)[.-]\s*(?:Jahrh\.|Jahrhundert[es]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?", "datierung", "Datierung"),
+    (r"(?:erste|zweite|zweiten|Anfang|Mitte|Ende)?\s*(?:Hälfte|Drittel|Viertel)?\s*(?:des\s+)?(?:\d+|l)[.-]\s*(?:und|u\.|bis|[-–/])\s*\d+\.\s*(?:Jahrh\.|Jahrhundert[es]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?", "datierung", "Datierung"),
+    (r"(?:erste|zweite|zweiten|Anfang|Mitte|Ende)?\s*(?:Hälfte|Drittel|Viertel)?\s*(?:des\s+)?(?:\d+|l)[.-]\s*(?:Jahrh\.|Jahrhundert[es]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?", "datierung", "Datierung"),
+    (r"\d+\.\s*[-–/]\s*\d+\.\s*(?:Jahrh\.|Jahrhundert[es]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?", "datierung", "Datierung"),
+    (r"\d+\.\s*(?:Jahrh\.|Jahrhundert[es]?|Jhs?\.|Jh\.)(?:\s*[nv]\.\s*Chr\.)?", "datierung", "Datierung"),
+    (r"(?:etwa|um|ca\.?)?\s*\d{1,4}\s*[-–]\s*\d{1,4}\s*[nv]\.\s*Chr\.?", "datierung", "Datierung"),
+    (r"(?:früh|spät)?flavisch(?:e|en|er|es|em)?|augusteisch-tiberisch(?:e|en|er|es|em)?(?:\s+Zeit)?|Niederbieberhorizont|trajanisch(?:e|en|er|es)?|hadrianisch(?:e|en|er|es)?|antoninisch(?:e|en|er|es)?|severisch(?:e|en|er|es)?", "datierung", "Römische Kaiserzeit (SKOS)"),
     (r"mittlere[rn]?\s+Kaiserzeit|spätere\s+Kaiserzeit|Kaiserzeit", "datierung", "Römische Kaiserzeit (SKOS)"),
     # 90s Activity / Measure Numbers
     (r"\(\s*(?:[A-Z]{1,3}\s*\d{2,4}/\d{3,4}|\d{3,4}/\d{3,4}(?:,\s*\d{3,4})*)\s*\)|\b[A-Z]{1,3}\s*\d{2,4}/\d{3,4}\b|\b\d{3,4}/\d{3,4}(?:,\s*\d{3,4})*\b", "aktivitaet", "Maßnahme (SKOS)"),
@@ -636,6 +645,34 @@ class SkosVocabulary:
         is_bc = bool(re.search(r"\bv\.\s*chr\.?", clean_l))
         era = "v. Chr." if is_bc else "n. Chr."
 
+        # Compositional "Von ... bis ..." century phrases (e.g. "Mitte bis zweite Hälfte 2. Jahrh.", "Ende 1. bis Anfang 2. Jh.")
+        m_vonbis = re.search(
+            r"((?:erste[ns]?|zweite[ns]?|dritte[ns]?|vierte[ns]?|letzte[ns]?|\d+\.)\s*(?:hälfte|drittel|viertel)|anfang|mitte|ende|ausgehend(?:e[nsr]?|es)?|früh(?:e[nsr]?|es)?|spät(?:e[nsr]?|es)?)"
+            r"(?:\s+(?:des\s+)?(\d{1,2})\.)?"
+            r"\s+bis\s+"
+            r"((?:erste[ns]?|zweite[ns]?|dritte[ns]?|vierte[ns]?|letzte[ns]?|\d+\.)\s*(?:hälfte|drittel|viertel)|anfang|mitte|ende|ausgehend(?:e[nsr]?|es)?|früh(?:e[nsr]?|es)?|spät(?:e[nsr]?|es)?)"
+            r"\s+(?:des\s+)?(\d{1,2})\.\s*(?:jh\.?|jhs\.?|jahrh(?:undert[es]?)?)",
+            clean_l,
+        )
+        if m_vonbis:
+            def _norm_q(q: str) -> str:
+                q = q.strip()
+                q = re.sub(r"^erste[ns]?\b", "1.", q)
+                q = re.sub(r"^zweite[ns]?\b", "2.", q)
+                q = re.sub(r"^dritte[ns]?\b", "3.", q)
+                q = re.sub(r"^vierte[ns]?\b", "4.", q)
+                q = re.sub(r"\bhälfte\b", "Hälfte", q)
+                q = re.sub(r"\bdrittel\b", "Drittel", q)
+                q = re.sub(r"\bviertel\b", "Viertel", q)
+                return q[0].upper() + q[1:] if q else q
+
+            q1 = _norm_q(m_vonbis.group(1))
+            c1 = m_vonbis.group(2)
+            q2 = _norm_q(m_vonbis.group(3))
+            c2 = m_vonbis.group(4)
+            left_part = f"{q1} {c1}." if c1 else q1
+            return f"{left_part} bis {q2} {c2}. Jh. {era}", "broader"
+
         m_half = re.search(r"(erste|1\.|zweite|2\.)\s*hälfte\s*(?:des\s+)?(\d+)\.\s*(?:jh\.|jahrhundert|jhs\.)", clean_l)
         if m_half:
             num_str = "1." if ("1" in m_half.group(1) or "erste" in m_half.group(1)) else "2."
@@ -647,6 +684,14 @@ class SkosVocabulary:
             if cent_term.lower() in self.concept_map:
                 return self.concept_map[cent_term.lower()], "broader"
             return cent_term, "broader"
+
+        m_crange = re.search(
+            r"(\d{1,2})\.\s*(?:und|u\.|bis|[–\-/])\s*(\d{1,2})\.\s*(?:jh\.|jahrhundert|jhs\.)",
+            clean_l,
+        )
+        if m_crange:
+            c1, c2 = m_crange.group(1), m_crange.group(2)
+            return f"{c1}.–{c2}. Jahrhundert {era}", "broader"
 
         m_cent = re.search(r"(\d+)\.\s*(?:jh\.|jahrhundert|jhs\.)", clean_l)
         if m_cent:
@@ -662,6 +707,11 @@ class SkosVocabulary:
         broader_checks = [
             ("amphore", "amphore", "Amphore", "broader"),
             ("niederbieber", "niederbieber", "Niederbieber", "broader"),
+            ("alzei", "alzei", "Alzei", "broader"),
+            ("gose", "gose", "Gose", "broader"),
+            ("arentsburg", "arentsburg", "Arentsburg", "broader"),
+            ("holdeurn", "holdeurn", "Holdeurn", "broader"),
+            ("hofheim", "hofheim", "Hofheim", "broader"),
             ("mortarium", "mortarium", "Mortarium", "broader"),
             ("reibschüssel", "reibschale", "Reibschale", "broader"),
             ("reibschale", "reibschale", "Reibschale", "broader"),
@@ -853,19 +903,40 @@ class SkosVocabulary:
                 final_b_list.append(b)
         b_list = final_b_list
 
-        def _dedup(lst: list[str]) -> list[str]:
-            seen: set[str] = set()
-            res: list[str] = []
-            for x in lst:
-                clean_key = re.sub(r"\s*\(skos\)", "", str(x), flags=re.IGNORECASE).strip()
-                if clean_key.lower() in NUMISMATIC_STOPWORDS or (len(clean_key) < 3 and clean_key != "As"):
-                    continue
-                if x not in seen and x != "-":
-                    seen.add(x)
-                    res.append(x)
-            return res
+        _EMPTY_PLACEHOLDERS = {
+            "keine angaben", "keine angabe", "ohne funde", "keine funde",
+            "ohne datierende funde", "keine datierenden funde", "ohne befunde",
+            "keine befunde", "ohne befund", "unbekannt", "nicht angegeben", "n/a",
+            "fund (objekt)", "fund", "befund",
+        }
+        raw_dat_low = str(item.get("datierung_roh", "") or "").lower()
 
-        item["datierung_norm"] = ", ".join(_dedup(d_list)) or "-"
+        def _dedup(lst: list[str], *, is_dating: bool = False) -> list[str]:
+            by_key: dict[str, str] = {}
+            order: list[str] = []
+            for x in lst:
+                val = str(x).strip()
+                if not val or val == "-":
+                    continue
+                if is_dating and val.lower().startswith("römische eisenzeit") and "eisenzeit" not in raw_dat_low:
+                    val = "Römische Zeit (SKOS)"
+                clean_key = re.sub(r"\s*\(skos\)", "", val, flags=re.IGNORECASE).strip()
+                ck_low = clean_key.lower()
+                if (
+                    ck_low in NUMISMATIC_STOPWORDS
+                    or ck_low in _EMPTY_PLACEHOLDERS
+                    or (len(clean_key) < 3 and clean_key != "As")
+                ):
+                    continue
+                if ck_low not in by_key:
+                    by_key[ck_low] = val
+                    order.append(ck_low)
+                elif "(skos)" in val.lower() and "(skos)" not in by_key[ck_low].lower():
+                    # Prefer the SKOS-linked version over raw duplicate (e.g. "Brunnen (SKOS)" over "Brunnen")
+                    by_key[ck_low] = val
+            return [by_key[k] for k in order]
+
+        item["datierung_norm"] = ", ".join(_dedup(d_list, is_dating=True)) or "-"
         item["befunde_norm"] = ", ".join(_dedup(b_list)) or "-"
         item["funde_norm"] = ", ".join(_dedup(f_list)) or "-"
         return item

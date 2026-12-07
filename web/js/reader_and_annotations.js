@@ -321,12 +321,13 @@
                         <span class="m-badge">Maßnahme</span>
                     </div><span class="measure-title-text" data-row="${rowId}">${spanText}</span>`;
                 } else {
-                    const hasSkos = s.skos && s.skos !== '-' && s.skos !== 'None';
+                    const hasSkos = Boolean(s.skos && s.skos !== '-' && s.skos !== 'None' && s.skos_type !== 'missing');
                     const cat = (s.category || 'fund').toLowerCase();
                     const catLabelMap = { datierung: 'Datierung', befund: 'Befund', fund: 'Fund', ort: 'Ort', aktivitaet: 'Maßnahme' };
                     const catLabel = catLabelMap[cat] || cat;
-                    const tooltipText = `${catLabel} · ${s.skos && s.skos !== '-' ? s.skos : spanText} · Klick: + SKOS-Export`;
-                    tag = `<mark class="${cat} ${hasSkos ? 'has-skos-direct' : ''}" data-row="${s.row_id || ''}" id="mark_${i}" data-skos="${escapeHtml(s.skos || '')}" title="${escapeHtml(tooltipText)}" onclick="handleMarkClick(event, 'mark_${i}')">${spanText}</mark>`;
+                    const skosStatus = hasSkos ? `✓ Im SKOS: ${s.skos}` : `⚠️ Noch nicht im SKOS`;
+                    const tooltipText = `${catLabel} · ${skosStatus} · Klick: + SKOS-Export · Rechtsklick: Demarkieren`;
+                    tag = `<mark class="${cat} ${hasSkos ? 'has-skos-direct' : 'missing-skos'}" data-row="${s.row_id || ''}" id="mark_${i}" data-skos="${escapeHtml(s.skos || '')}" title="${escapeHtml(tooltipText)}" onclick="handleMarkClick(event, 'mark_${i}')" oncontextmenu="handleMarkUnmark(event, 'mark_${i}')">${spanText}</mark>`;
                 }
 
                 parts.push(after);
@@ -412,6 +413,11 @@
                 closeSuggestionPopover();
                 return;
             }
+            // Ignore tiny accidental micro-drags (< 3 chars) inside a <mark> so clicking a <mark> always fires reliably!
+            const ancEl = sel.anchorNode && (sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode);
+            if (ancEl && ancEl.closest && ancEl.closest('mark') && text.length < 3) {
+                return;
+            }
 
             currentSelectedText = text;
             currentSelectionRange = sel.getRangeAt(0).cloneRange();
@@ -477,6 +483,47 @@
 
         function closeSuggestionPopover() {
             document.getElementById('suggestionPopover').style.display = 'none';
+        }
+
+        function quickCreateNewTermFromSelection(cat, openExportTab = false) {
+            const term = (currentSelectedText || '').trim();
+            if (!term) return;
+            const catLow = String(cat || 'fund').toLowerCase();
+
+            // 1. Write directly into the 🏷️ SKOS-Export list (docData.non_skos_candidates -> .ttl export)
+            if (typeof addTermToSkosExportList === 'function') {
+                addTermToSkosExportList(term, catLow, `Aus Text markiert (${catLow})`);
+            }
+
+            // 2. Also add to active measure row so it appears immediately on the card
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            if (docData && currentActiveRowId) {
+                const rows = (currentAnnotationMode === 'manual' && (docData.manual_table_rows || []).length > 0)
+                    ? docData.manual_table_rows : (docData.table_rows || []);
+                const row = rows.find(r => r.id === currentActiveRowId);
+                if (row) {
+                    const fieldMap = { befund: 'befunde', fund: 'funde', datierung: 'datierung', ort: 'ort' };
+                    const field = fieldMap[catLow];
+                    if (field === 'ort') {
+                        row.ort = term;
+                    } else if (field) {
+                        const arr = Array.isArray(row[field])
+                            ? row[field].filter(x => x && x !== '-')
+                            : String(row[field] || '').split(/[,;]/).map(s => s.trim()).filter(x => x && x !== '-');
+                        if (!arr.some(x => x.replace(/\s*\(skos\)/gi, '').trim().toLowerCase() === term.toLowerCase())) {
+                            arr.push(term);
+                        }
+                        row[field] = Array.isArray(row[field]) ? arr : arr.join(', ');
+                    }
+                    if (typeof renderPipelineTable === 'function') renderPipelineTable();
+                }
+            }
+
+            closeSuggestionPopover();
+            if (window.getSelection) { try { window.getSelection().removeAllRanges(); } catch (e) {} }
+            if (openExportTab && typeof switchSidebarTab === 'function') {
+                switchSidebarTab('candidates');
+            }
         }
 
         function handlePopoverSearchInput(val) {
@@ -1713,10 +1760,12 @@
                     <td>${renderBadges(r.datierung, 'datierung')}</td>
                     <td>${renderBadges(r.befunde, 'befund')}</td>
                     <td>${renderBadges(r.funde, 'fund')}</td>
-                    <td style="text-align:center;">
-                        <button class="btn-icon" onclick="openMeasureGraphModal('${r.id}')" title="Kontext-Graph öffnen">🕸️</button>
-                        <button class="btn-icon" onclick="scrollToMeasureInText('${r.id}')" title="Im Text fokussieren">🔍</button>
-                        <button class="btn-icon btn-delete" onclick="deleteMeasureRow('${r.id}')" title="Maßnahme löschen">🗑️</button>
+                    <td style="text-align:center; white-space:nowrap;">
+                        <button class="btn-icon" onclick="event.stopPropagation(); openQuickEditRowModal('${r.id}')" title="Zeile bearbeiten">✏️</button>
+                        <button class="btn-icon" onclick="event.stopPropagation(); toggleRowVerified('${r.id}')" title="Als geprüft markieren" style="${r.verified ? 'color:#059669; font-weight:700;' : ''}">${r.verified ? '✓' : '☐'}</button>
+                        <button class="btn-icon" onclick="event.stopPropagation(); openMeasureGraphModal('${r.id}')" title="Kontext-Graph öffnen">🕸️</button>
+                        <button class="btn-icon" onclick="event.stopPropagation(); scrollToMeasureInText('${r.id}')" title="Im Text fokussieren">🔍</button>
+                        <button class="btn-icon btn-delete" onclick="event.stopPropagation(); deleteMeasureRow('${r.id}')" title="Maßnahme löschen">🗑️</button>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -1827,40 +1876,184 @@
 
         // Scroll to measure in text
         function scrollToMeasureInText(rowId) {
+            window._suppressScrollSyncUntil = Date.now() + 1200;
+            const flashEl = (el, cls = 'active-measure') => {
+                if (!el) return false;
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.classList.add(cls);
+                setTimeout(() => el.classList.remove(cls), 2200);
+                return true;
+            };
+
+            // 1. Direct measure banner
             const banner = document.getElementById(`banner_${rowId}`);
-            if (banner) {
-                banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                banner.classList.add('active-measure');
-                setTimeout(() => {
-                    banner.classList.remove('active-measure');
-                }, 2000);
-            } else {
-                const marks = document.querySelectorAll(`mark[data-row="${rowId}"]`);
-                if (marks.length > 0) {
-                    marks[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    marks[0].classList.add('active-mark');
-                    setTimeout(() => marks[0].classList.remove('active-mark'), 2000);
+            if (flashEl(banner, 'active-measure')) return;
+
+            // 2. Any mark tagged with this rowId
+            const marks = document.querySelectorAll(`mark[data-row="${rowId}"]`);
+            if (marks.length > 0 && flashEl(marks[0], 'active-mark')) return;
+
+            // 3. Reliable fallback: search for row.ort / row.massnahme in banners, marks, or text nodes
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            const activeRows = (currentAnnotationMode === 'manual' && (docData?.manual_table_rows || []).length > 0)
+                ? docData.manual_table_rows : (docData?.table_rows || []);
+            const row = activeRows.find(r => r.id === rowId);
+            if (!row) return;
+
+            const needles = [row.massnahme, row.ort].filter(x => x && x !== '-' && x !== 'nan' && x.length >= 2);
+            const textBody = document.getElementById('textBody');
+            if (!textBody) return;
+
+            for (const needle of needles) {
+                const nl = needle.toLowerCase();
+                // Check banners first
+                for (const b of textBody.querySelectorAll('.measure-banner')) {
+                    if ((b.innerText || '').toLowerCase().includes(nl)) {
+                        if (flashEl(b, 'active-measure')) return;
+                    }
+                }
+                // Check any mark
+                for (const m of textBody.querySelectorAll('mark')) {
+                    if ((m.innerText || '').toLowerCase().includes(nl)) {
+                        if (flashEl(m, 'active-mark')) return;
+                    }
+                }
+                // Check text nodes via TreeWalker
+                const walker = document.createTreeWalker(textBody, NodeFilter.SHOW_TEXT);
+                let node;
+                while ((node = walker.nextNode())) {
+                    if ((node.nodeValue || '').toLowerCase().includes(nl) && node.parentElement) {
+                        if (flashEl(node.parentElement, 'active-mark')) return;
+                    }
                 }
             }
         }
 
-        // Focus a term in text
+        // Focus and visibly pulse a term inside the measure's DOM section in #textBody
         function focusTermInText(rowId, term) {
-            const cleanTerm = term.replace(/\s*\(SKOS\)/gi, '').trim().toLowerCase();
-            const marks = document.querySelectorAll(`mark[data-row="${rowId}"]`);
-            for (let m of marks) {
-                const skos = (m.getAttribute('data-skos') || m.innerText).toLowerCase();
-                if (skos.includes(cleanTerm) || cleanTerm.includes(skos)) {
-                    m.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    m.classList.add('active-mark');
-                    setTimeout(() => m.classList.remove('active-mark'), 2500);
+            window._suppressScrollSyncUntil = Date.now() + 1200;
+            const cleanTerm = String(term || '').replace(/\s*\(SKOS\)/gi, '').trim().toLowerCase();
+            if (!cleanTerm) { scrollToMeasureInText(rowId); return; }
+
+            const pulseMark = (m) => {
+                document.querySelectorAll('#textBody mark.active-mark').forEach(el => el.classList.remove('active-mark'));
+                m.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                m.classList.add('active-mark');
+                setTimeout(() => m.classList.remove('active-mark'), 3000);
+            };
+
+            const textBody = document.getElementById('textBody');
+            if (!textBody) return;
+
+            // Collect marks inside this measure's DOM span (between #banner_<rowId> and the next .measure-banner)
+            const banner = document.getElementById(`banner_${rowId}`);
+            let candidateMarks = Array.from(textBody.querySelectorAll(`mark[data-row="${rowId}"]`));
+            if (banner) {
+                const allBanners = Array.from(textBody.querySelectorAll('.measure-banner'));
+                const bIdx = allBanners.indexOf(banner);
+                const nextBanner = (bIdx !== -1 && bIdx + 1 < allBanners.length) ? allBanners[bIdx + 1] : null;
+                const allMarks = Array.from(textBody.querySelectorAll('mark'));
+                const sectionMarks = allMarks.filter(m => {
+                    const afterStart = Boolean(banner.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING);
+                    const beforeEnd = !nextBanner || Boolean(m.compareDocumentPosition(nextBanner) & Node.DOCUMENT_POSITION_FOLLOWING);
+                    return afterStart && beforeEnd;
+                });
+                if (sectionMarks.length > 0) candidateMarks = sectionMarks;
+            }
+
+            // 1. Exact or substring match on mark text or SKOS label within this measure
+            const termBase = cleanTerm.replace(/\s*\([^)]*\)/g, '').trim();
+            for (const m of candidateMarks) {
+                const mTxt = (m.innerText || '').trim().toLowerCase();
+                const mSkos = (m.getAttribute('data-skos') || '').replace(/\s*\(skos\)/gi, '').trim().toLowerCase();
+                if (
+                    mTxt === cleanTerm || mSkos === cleanTerm
+                    || (termBase.length >= 3 && (mTxt.includes(termBase) || mSkos.includes(termBase) || termBase.includes(mTxt)))
+                ) {
+                    pulseMark(m);
                     return;
                 }
             }
+
+            // 2. Fallback: search anywhere in #textBody marks
+            for (const m of textBody.querySelectorAll('mark')) {
+                const mTxt = (m.innerText || '').trim().toLowerCase();
+                const mSkos = (m.getAttribute('data-skos') || '').replace(/\s*\(skos\)/gi, '').trim().toLowerCase();
+                if (mTxt === cleanTerm || mSkos === cleanTerm) {
+                    pulseMark(m);
+                    return;
+                }
+            }
+
             scrollToMeasureInText(rowId);
         }
 
+        // Remove a term by its clean label from a row AND unwrap its <mark> in the reading text
+        function removeTermByLabel(rowId, cat, termLabel) {
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            if (!docData) return;
+            const activeRows = (currentAnnotationMode === 'manual' && (docData.manual_table_rows || []).length > 0)
+                ? docData.manual_table_rows : (docData.table_rows || []);
+            const row = activeRows.find(r => r.id === rowId);
+            if (!row) return;
+
+            const cleanTarget = String(termLabel || '').replace(/\s*\(SKOS\)/gi, '').trim().toLowerCase();
+            const field = (cat === 'datierung') ? 'datierung' : ((cat === 'befund' || cat === 'befunde') ? 'befunde' : 'funde');
+            const arr = Array.isArray(row[field])
+                ? row[field]
+                : String(row[field] || '').split(/[,;]/).map(s => s.trim()).filter(Boolean);
+            const filtered = arr.filter(x => x.replace(/\s*\(SKOS\)/gi, '').trim().toLowerCase() !== cleanTarget);
+            row[field] = Array.isArray(row[field]) ? filtered : (filtered.join(', ') || '-');
+
+            // Unwrap matching <mark> elements in the text body
+            document.querySelectorAll('#textBody mark').forEach(m => {
+                const mRow = m.getAttribute('data-row');
+                const mSkos = (m.getAttribute('data-skos') || '').replace(/\s*\(SKOS\)/gi, '').trim().toLowerCase();
+                const mTxt = (m.innerText || '').trim().toLowerCase();
+                if ((!mRow || mRow === rowId) && (mSkos === cleanTarget || mTxt === cleanTarget)) {
+                    const parent = m.parentNode;
+                    if (parent) {
+                        while (m.firstChild) parent.insertBefore(m.firstChild, m);
+                        parent.removeChild(m);
+                    }
+                }
+            });
+
+            renderPipelineTable();
+            if (typeof showToast === 'function') showToast(`✕ «${termLabel}» entfernt & im Text demarkiert`, 'info');
+        }
+
+        // Right-click (or Alt+Click) on any <mark> in the text -> unwrap mark & remove from enclosing measure
+        function handleMarkUnmark(evt, markId) {
+            evt.preventDefault();
+            evt.stopPropagation();
+            const mark = document.getElementById(markId);
+            if (!mark) return;
+            const label = (mark.getAttribute('data-skos') || mark.innerText || '').replace(/\s*\(SKOS\)/gi, '').trim();
+            const cat = mark.classList.contains('datierung') ? 'datierung'
+                : (mark.classList.contains('befund') ? 'befund' : 'fund');
+            let rowId = mark.getAttribute('data-row') || currentActiveRowId;
+
+            // Unwrap this exact mark from DOM immediately
+            const parent = mark.parentNode;
+            if (parent) {
+                while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+                parent.removeChild(mark);
+            }
+
+            // Also remove from the enclosing measure row if present
+            if (rowId && label) {
+                removeTermByLabel(rowId, cat, label);
+            } else if (typeof showToast === 'function') {
+                showToast(`✕ «${label}» im Text demarkiert`, 'info');
+            }
+        }
+
         function handleMarkClick(evt, markId) {
+            if (evt && evt.altKey) {
+                handleMarkUnmark(evt, markId);
+                return;
+            }
             evt.stopPropagation();
             const mark = document.getElementById(markId);
             if (!mark) return;
@@ -1874,9 +2067,9 @@
                 }
             }
 
-            // 1-Click SKOS-Export collector (unless user is dragging a text selection)
+            // 1-Click SKOS-Export collector (allow click even if user had a tiny 1-2 char mouse jitter)
             const sel = window.getSelection();
-            if (!sel || sel.toString().trim().length === 0) {
+            if (!sel || sel.toString().trim().length < 3) {
                 if (typeof handleMarkSkosExportClick === 'function') {
                     handleMarkSkosExportClick(mark);
                 }

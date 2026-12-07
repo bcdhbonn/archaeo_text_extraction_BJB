@@ -209,6 +209,19 @@ Mehrteilige Berichte (z. B. Brandgräberfelder wie *Kempen Ni97/0264* mit 8 Grä
 
 ## 10. Änderungsprotokoll (Changelog)
 
+### 2026-12-07 — Römische-Zeit-Slicer (1970–2014), Goldstandard-Workflow, Keramik-Typologien & QA-Abschluss
+- **Automatischer Römische-Zeit-Slicer (`src/archaeo_extract/epoch_slicer.py`, `cli.py`):**
+  - Neuer Befehl `scan-roman <pfad>` und Option `--epoch roman` + Batch-Ordner-Modus für `extract`: lokal über PyMuPDF auf allen **43 BJB-Bänden (1970–2014, 3.435 Seiten)** getestet (42/43 exakte Kapitelgrenzen, **–73,8 % API-Kosten & Laufzeit** gespart).
+- **Goldstandard-Kuratierung (`web/js/workbench_pro.js`, `web/js/import_export.js`, `web/js/reader_and_annotations.js`):**
+  - 1-Klick-Export **`🏆 Goldstandard (JSON)`** (dokumentübergreifend alle `✓ Geprüft`-Zeilen im Format von `eval_harness.py`), Site-Card & Tabellen **`✏️` Quick-Edit**, **`✓`-Toggle**, Live-Bildlauf-Sync (Text ↔ Karten/Tabelle), Chip-Löschen (`×`) + Rechtsklick/`Alt+Klick`-Demarkieren im Text, 1-Klick **`🏷️ In SKOS-Export`** im Auswahl-Popover sowie klare visuelle Unterscheidung **`SKOS` vs. `neu`** (gestrichelter Rahmen/Unterstreichung).
+- **SKOS-Vokabular (`arch_vocab_rhineland.ttl`, jetzt 2.095 Konzepte / 15.077 Triples):**
+  - Symmetrisch ergänzt: `Ziegel`, `Alzei 1–34` (Unverzagt 1916), `Niederbieber 1–120` (Oelmann 1914), `Gose` (1950), `Arentsburg` (Holwerda 1923), `Holdeurn` (1944), `Hofheim`, `Knickwandschüssel`, `Bilderschüssel`, `Reliefschüssel`, `Südgallische Terra Sigillata`, `La Graufesenque`, `Rädchensigillata`, `Belgische Ware`, `Pingsdorfer Ware`, `Umfassungsmauer`, `Mörtel`, `Dachschiefer`, `Mühlstein` sowie AltLabels (`Gutshofes` → `Villa rustica`, `Trümmerkomplex` → `Trümmerstelle`, `Hypokaustplatten`, `Eisenschlacken`, `Lager` → `Militärlager`).
+- **Chronologie, OCR & GIS:**
+  - Kompositorischer Von–Bis-Chronologie-Parser (`Mitte bis zweite Hälfte 2. Jahrh.` → `140–200`, `2. und 3. Jh.` → `100–300`, `1.–4. Jh.` → `0–400`, Dynastien `Frühflavisch, etwa 70-80 n. Chr.`, `Niederbieberhorizont`, `augusteisch-tiberisch`).
+  - Nachgestellte Negationsprüfung (`Ziegel oder Mauerreste wurden nicht beobachtet.`), 1970er-OCR-Wiederherstellung inkl. Entfernung eingeschobener Bildunterschriften vor dem Silbentrennungs-Reflow (`Eier-` + `stab.` → `Eierstab.`).
+  - Rheinland-Gazetteer (`gaz_rheinland.csv`) um 38 Orte erweitert + automatischer Kreis-Validator (`Bonn → Stadt Bonn`): **189 / 189 (100 %)** BJB-Maßnahmen über 4 Jahrzehnte (`1979`, `1984`, `1989`, `1999`, `2010`) georeferenziert.
+- **QA-Audit:** Abgenommen mit **26/26 Unit-Tests**, **10/10 JS-Modulen**, 0 API-Key-Leaks, 0 doppelten Chips und 233 CVA-Ikonografie-Spans + 3 Vision-Tafeln.
+
 ### 2026-12-05 — Hierarchische Gräberfeld-Modellierung, CVA Vision, Kontext-Graph & UX-Redesign
 - **CVA Vision & Ikonografie:** Neue Module `cva_iconography.py`, `cva_vision.py`, `web/js/cva_plates.js`; Live-Vision-Test auf `TAFEL 1–3` (56 Bounding Boxes: 31 Formen, 19 Motive, 6 Figuren) + 184 Text-Ikonografie-Spans; Modal-CSS-Fix (`.modal-backdrop.open`, `.modal-card`).
 - **3-Ebenen-Hierarchie (`complexes.py`):** Vollständige Zerlegung komplexer Fundstellen (*Kempen Ni97/0264*: 8 Gräber + 3 unsichere Fundkomplexe, 49 Fundstücke, Anthropologie, Beigabenrollen, aufwärts aggregierte Laufzeit `100–300 n. Chr.`, normalisierter Gräber-CSV-Export, GIS-Phasen-Popup).

@@ -1984,3 +1984,72 @@ header .btn-outline:hover,
     background: var(--primary-light);
     border-color: var(--primary);
 }
+
+/* === Visual SKOS vs Missing-SKOS Indicators === */
+.badge-tag.badge-missing-skos {
+    border-style: dashed !important;
+    opacity: 0.92;
+}
+.skos-micro-ok {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 3.5px;
+    font-size: 8.5px;
+    font-weight: 700;
+    border-radius: 3px;
+    background: rgba(15, 23, 42, 0.08);
+    color: inherit;
+    opacity: 0.72;
+    letter-spacing: 0.03em;
+    vertical-align: middle;
+}
+.skos-micro-new {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 3.5px;
+    font-size: 8.5px;
+    font-weight: 700;
+    border-radius: 3px;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    letter-spacing: 0.02em;
+    vertical-align: middle;
+}
+mark.has-skos-direct {
+    border-bottom: 2px solid currentColor;
+}
+mark.missing-skos {
+    border-bottom: 2px dashed currentColor;
+}
+
+/* === Chip inline delete button (×) === */
+.chip-del-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 4px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    font-size: 10px;
+    line-height: 1;
+    opacity: 0.45;
+    cursor: pointer;
+    transition: opacity 0.12s, background 0.12s, color 0.12s;
+}
+.badge-tag:hover .chip-del-x { opacity: 0.9; }
+.chip-del-x:hover {
+    opacity: 1;
+    background: #dc2626;
+    color: #ffffff;
+}
+
+/* === High-visibility active-mark pulse when clicking a term in table/cards === */
+mark.active-mark {
+    outline: 2.5px solid #2563eb !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.25) !important;
+    border-radius: 4px;
+    transition: box-shadow 0.2s ease;
+}

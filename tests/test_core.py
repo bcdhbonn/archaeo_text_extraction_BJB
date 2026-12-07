@@ -375,6 +375,60 @@ class TestPrecisionRecallUpgrades(unittest.TestCase):
         self.assertEqual(len(dets), 1)
         self.assertEqual(dets[0]["label"], "Pferd")
 
+    def test_roman_epoch_slicer(self):
+        from archaeo_extract.epoch_slicer import _is_post_roman_heading_line, _is_roman_heading_line, is_roman_segment, trim_text_to_roman_section
+
+        for hdr in ("Römische Zeit", "Romische Zeit", "Rbmische Zeit", "Rd mis che Zeit", "R 6 mis ch e Zeit", "RÖMISCHE    ZEIT", "Römerzeit"):
+            self.assertTrue(_is_roman_heading_line(hdr), f"Failed on {hdr}")
+        self.assertFalse(_is_roman_heading_line("Römische Sammlung"))
+        for end_hdr in ("Fränkische Zeit (Merowingerzeit)", "FRÄNKISCHE ZEIT", "Mittelalter und frühe Neuzeit"):
+            self.assertTrue(_is_post_roman_heading_line(end_hdr), f"Failed on {end_hdr}")
+
+        sample = (
+            "Steinzeit\nAltes Steinbeil aus Bergheim.\n\n"
+            "Römische Zeit\nAachen, Kr. Aachen. Römische Villa mit Terra sigillata Drag. 37.\n"
+            "Line 3\nLine 4\nLine 5\nLine 6\nLine 7\nLine 8\nLine 9\nLine 10\nLine 11\nLine 12\n"
+            "Fränkische Zeit\nMerowingisches Gräberfeld."
+        )
+        trimmed = trim_text_to_roman_section(sample)
+        self.assertNotIn("Steinbeil", trimmed)
+        self.assertIn("Terra sigillata", trimmed)
+        self.assertNotIn("Merowingisches", trimmed)
+        self.assertTrue(is_roman_segment("Römische Trümmerstelle mit Ziegelstempel"))
+        self.assertFalse(is_roman_segment("Bandkeramische Grube mit Silexklinge"))
+
+    def test_century_and_negation_and_1970s_ocr(self):
+        from archaeo_extract.chronology import parse_chronology_span
+        from archaeo_extract.editor_builder import _is_negated_span
+        from archaeo_extract.ocr_cleaner import clean_ocr_text
+
+        # #1: "2. und 3. Jahrhunderts n. Chr." -> (100, 300) and compositional Von-Bis spans
+        self.assertEqual(parse_chronology_span("2. und 3. Jahrhunderts n. Chr."), (100, 300))
+        self.assertEqual(parse_chronology_span("Mitte bis zweite Hälfte 2. Jahrh."), (140, 200))
+        self.assertEqual(parse_chronology_span("Ende 1. bis Anfang 2. Jh."), (75, 125))
+        self.assertEqual(parse_chronology_span("ausgehendes 2. bis 1. Hälfte 3. Jh."), (175, 250))
+        self.assertEqual(parse_chronology_span("1. Drittel bis Mitte 3. Jh."), (200, 260))
+        vocab = SkosVocabulary.load()
+        lbl, _ = vocab.resolve_concept("2. und 3. Jahrhunderts n. Chr.")
+        self.assertEqual(lbl, "2.–3. Jahrhundert n. Chr.")
+
+        # #2: Trailing negation ("Ziegel oder Mauerreste wurden nicht beobachtet.")
+        s = "Ziegel oder Mauerreste wurden nicht beobachtet."
+        self.assertTrue(_is_negated_span(s, 0, 6))   # Ziegel
+        self.assertTrue(_is_negated_span(s, 12, 22))  # Mauerreste
+        s_pos = "Ziegel und Mauerreste wurden beobachtet."
+        self.assertFalse(_is_negated_span(s_pos, 0, 6))
+
+        # #5: 1970s BJB OCR restoration
+        noisy = (
+            "Bonn (TK 5208). I. Der vom Augustusring bstlich der Romerstra Ee zum Rhein fiihrende Fufiweg. "
+            "Zwei Fragmente einer siidgallischen Bilderschiissel und Reliefschiissel des Tbpfers. "
+            "Bruchstiick. Friihflavisch, etwa 70-80 n. Chr."
+        )
+        cleaned = clean_ocr_text(noisy)
+        for expected in ("1. Der", "östlich", "Römerstraße", "führende", "Fußweg", "südgallischen", "Bilderschüssel", "Reliefschüssel", "Töpfers", "Bruchstück", "Frühflavisch"):
+            self.assertIn(expected, cleaned)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
