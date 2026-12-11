@@ -213,7 +213,7 @@ class ArchaeoKnowledgeGraph:
         if not re.match(r"^SELECT\b", cleaned, re.IGNORECASE):
             raise ValueError("Nur lesende SELECT-Abfragen sind erlaubt.")
         if re.search(r"\b(DROP|DELETE|UPDATE|INSERT|ALTER|ATTACH|PRAGMA)\b", cleaned, re.IGNORECASE):
-            raise ValueError("Schreibende SQL-Befehle sind im Knowledge Graph nicht erlaubt.")
+            raise ValueError("Write SQL statements are not allowed in the Knowledge Graph.")
         rows = self.conn.execute(cleaned).fetchall()
         return [dict(r) for r in rows]
 

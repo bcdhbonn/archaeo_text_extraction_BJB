@@ -25,7 +25,7 @@ from .config import get_gazetteer_path, get_project_root, get_vocab_json_path
 from .cva_iconography import extract_cva_iconography, scan_cva_iconography_spans
 from .ocr_cleaner import clean_ocr_text, reflow_paragraphs
 from .profiles import load_all_profiles
-from .skos import GLOBAL_CONCEPT_PATTERNS, SkosVocabulary, detect_massnahme_art, generate_german_umlaut_stems, normalize_massnahme_art
+from .skos import GLOBAL_CONCEPT_PATTERNS, SkosVocabulary, generate_german_umlaut_stems, normalize_massnahme_art
 
 _STOPWORDS: set[str] = {
     "in", "im", "an", "am", "er", "es", "en", "oder", "und", "mit", "von", "aus",

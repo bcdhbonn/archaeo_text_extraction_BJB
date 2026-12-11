@@ -26,7 +26,7 @@ def load_all_profiles(root_dir: Path | None = None) -> dict[str, dict[str, Any]]
             data["id"] = pid
             profiles[pid] = data
         except Exception as exc:
-            print(f"⚠️ Konnte Profil {path.name} nicht laden: {exc}")
+            print(f"⚠️ Failed to load profile {path.name}: {exc}")
     return profiles
 
 

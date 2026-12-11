@@ -18,13 +18,12 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from tqdm import tqdm
 
 from ..config import DEFAULT_GEMINI_MODEL, get_google_api_key
 from ..epoch_slicer import detect_roman_section, is_roman_segment, trim_text_to_roman_section
 from ..ocr_cleaner import clean_ocr_text
 from ..pdf_reader import extract_pdf_pages
-from ..skos import INVALID_ORTS, SkosVocabulary, detect_massnahme_art, normalize_massnahme_art
+from ..skos import INVALID_ORTS, SkosVocabulary, normalize_massnahme_art
 from .base import BaseExtractor, ExtractionResult
 
 BJB_RESPONSE_SCHEMA: dict[str, Any] = {
@@ -205,7 +204,7 @@ Du bist ein hochspezialisierter Experte für die archäologische Datenerfassung 
 class BjbExtractor(BaseExtractor):
     name = "bjb"
     label = "Bonner Jahrbücher (BJB)"
-    description = "KI-gestützte Extraktion archäologischer Fundberichte mit Report-Segmentierung, Evidence-Grounding & SKOS-Normalisierung."
+    description = "AI-assisted extraction of archaeological field reports with report segmentation, evidence grounding, and SKOS normalization."
 
     def __init__(
         self,
@@ -213,13 +212,15 @@ class BjbExtractor(BaseExtractor):
         escalate_model: str = "gemini-2.5-pro",
         enable_escalation: bool = True,
         max_concurrency: int = 4,
+        use_embeddings: bool = False,
         vocab: SkosVocabulary | None = None,
     ) -> None:
         self.model_name = model_name
         self.escalate_model = escalate_model
         self.enable_escalation = enable_escalation
         self.max_concurrency = max(1, max_concurrency)
-        self.vocab = vocab or SkosVocabulary.load()
+        self.use_embeddings = use_embeddings
+        self.vocab = vocab or SkosVocabulary.load(use_embeddings=use_embeddings)
 
     def _get_client(self) -> Any:
         from google import genai
@@ -247,7 +248,7 @@ class BjbExtractor(BaseExtractor):
                 if "503" in err_str or "quota" in err_str or "429" in err_str:
                     time.sleep(4 * (attempt + 1))
                     continue
-                print(f"⚠️ Fehler bei Gemini-Extraktion ({target_model}): {exc}")
+                print(f"⚠️ Gemini extraction error ({target_model}): {exc}")
                 return {"eintraege": []}
         return {"eintraege": []}
 

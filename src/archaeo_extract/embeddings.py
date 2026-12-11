@@ -86,7 +86,9 @@ class HybridSkosLinker:
     def __init__(self, npz_path: str | Path | None = None) -> None:
         self.npz_path = Path(npz_path) if npz_path else get_embeddings_cache_path()
         if not self.npz_path.is_file():
-            raise FileNotFoundError(f"Embedding-Index nicht gefunden: {self.npz_path}. Bitte zuerst `build-embeddings` ausführen.")
+            raise FileNotFoundError(
+                f"Embedding index not found: {self.npz_path}. Run `build-embeddings` first."
+            )
         data = np.load(self.npz_path, allow_pickle=True)
         self.vectors: np.ndarray = data["vectors"].astype(np.float32)
         self.terms: list[str] = list(data["terms"])

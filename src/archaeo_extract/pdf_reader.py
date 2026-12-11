@@ -270,7 +270,7 @@ def extract_pdf_pages(
     """Open a PDF once and extract cleaned pages in reading order."""
     path = Path(pdf_path)
     if not path.is_file():
-        raise FileNotFoundError(f"PDF nicht gefunden: {path}")
+        raise FileNotFoundError(f"PDF not found: {path}")
 
     pages: list[ExtractedPage] = []
     with fitz.open(path) as doc:

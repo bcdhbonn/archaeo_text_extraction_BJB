@@ -233,7 +233,7 @@ class CvaExtractor(BaseExtractor):
     ) -> ExtractionResult:
         path = Path(pdf_path)
         if not path.is_file():
-            raise FileNotFoundError(f"PDF nicht gefunden: {path}")
+            raise FileNotFoundError(f"PDF not found: {path}")
 
         current_gattung = ""
         current_tafel = ""

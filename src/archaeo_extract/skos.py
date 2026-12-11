@@ -546,7 +546,14 @@ def parse_raw_fragments(val: Any) -> list[str]:
 class SkosVocabulary:
     """In-memory SKOS index for concept resolution, prompt generation, and record normalization."""
 
-    def __init__(self, data: dict[str, list[dict[str, Any]]]) -> None:
+    def __init__(
+        self,
+        data: dict[str, list[dict[str, Any]]],
+        *,
+        use_embeddings: bool = False,
+        embedding_min_sim: float = 0.76,
+        embedding_linker: Any = None,
+    ) -> None:
         self.data = data
         self.epoch_lookup: dict[str, str] = {}
         self.befund_lookup: dict[str, str] = {}
@@ -554,15 +561,48 @@ class SkosVocabulary:
         self.all_lookup: dict[str, tuple[str, str]] = {}
         self.concept_map: dict[str, str] = {}
         self.morph_map: dict[str, str] = {}
+        self.use_embeddings = use_embeddings
+        self.embedding_min_sim = embedding_min_sim
+        self._embedding_linker = embedding_linker
+        self._embedding_init_failed = False
+        self._embedding_cache: dict[tuple[str, str | None], tuple[str | None, str]] = {}
         self._build_indices()
 
     @classmethod
-    def load(cls, json_path: str | Path | None = None, ttl_path: str | Path | None = None) -> "SkosVocabulary":
+    def load(
+        cls,
+        json_path: str | Path | None = None,
+        ttl_path: str | Path | None = None,
+        *,
+        use_embeddings: bool = False,
+        embedding_min_sim: float = 0.76,
+        embedding_linker: Any = None,
+    ) -> "SkosVocabulary":
         j_path = Path(json_path) if json_path else get_vocab_json_path()
         if j_path.is_file():
-            return cls(json.loads(j_path.read_text(encoding="utf-8")))
-        t_path = Path(ttl_path) if ttl_path else get_vocab_ttl_path()
-        return cls(parse_skos_ttl(t_path))
+            data = json.loads(j_path.read_text(encoding="utf-8"))
+        else:
+            t_path = Path(ttl_path) if ttl_path else get_vocab_ttl_path()
+            data = parse_skos_ttl(t_path)
+        return cls(
+            data,
+            use_embeddings=use_embeddings,
+            embedding_min_sim=embedding_min_sim,
+            embedding_linker=embedding_linker,
+        )
+
+    def _get_embedding_linker(self) -> Any:
+        if not self.use_embeddings or self._embedding_init_failed:
+            return None
+        if self._embedding_linker is None:
+            try:
+                from .embeddings import HybridSkosLinker
+
+                self._embedding_linker = HybridSkosLinker()
+            except Exception:
+                self._embedding_init_failed = True
+                return None
+        return self._embedding_linker
 
     def _build_indices(self) -> None:
         cat_targets = {
@@ -696,8 +736,8 @@ class SkosVocabulary:
             + "\n"
         )
 
-    def resolve_concept(self, term: str) -> tuple[str | None, str]:
-        """Resolve a free-text term to (skos_label, match_type: 'direct' | 'broader' | 'none')."""
+    def resolve_concept(self, term: str, *, category: str | None = None) -> tuple[str | None, str]:
+        """Resolve a free-text term to (skos_label, match_type: 'direct' | 'broader' | 'embedding' | 'none')."""
         if not term or not isinstance(term, str):
             return None, "none"
         clean = re.sub(r"\s*\(Syn:[^)]*\)", "", term, flags=re.IGNORECASE)
@@ -856,6 +896,23 @@ class SkosVocabulary:
             if len(w) >= 4 and w in self.concept_map:
                 return self.concept_map[w], "broader"
 
+        # Optional dense + lexical Hybrid-RRF embedding fallback for semantic paraphrases
+        if self.use_embeddings and len(clean_l) >= 4:
+            cache_key = (clean_l, category)
+            if cache_key in self._embedding_cache:
+                return self._embedding_cache[cache_key]
+            linker = self._get_embedding_linker()
+            if linker is not None:
+                try:
+                    hits = linker.link(clean, category=category, top_k=1)
+                    if hits and float(hits[0].get("dense_sim", 0.0)) >= self.embedding_min_sim:
+                        res = (str(hits[0]["term"]), "embedding")
+                        self._embedding_cache[cache_key] = res
+                        return res
+                except Exception:
+                    pass
+            self._embedding_cache[cache_key] = (None, "none")
+
         return None, "none"
 
     def normalize_items_list(self, text_value: str, primary_lookup: dict[str, str] | None = None) -> list[str]:
@@ -923,7 +980,7 @@ class SkosVocabulary:
         if item.get("kreis") and str(item.get("kreis")).strip().lower() in INVALID_ORTS:
             item["kreis"] = "-"
 
-        # 2. Normalisierung (+ Fallback auf *_roh, falls *_norm nur generisches 'Fund'/'-' enthielt)
+        # 2. Normalization (+ fallback to *_roh if *_norm only contained generic 'Fund'/'-')
         d_list = self.normalize_items_list(str(item.get("datierung_norm", "")), self.epoch_lookup)
         b_list = self.normalize_items_list(str(item.get("befunde_norm", "")), self.befund_lookup)
         f_list = self.normalize_items_list(str(item.get("funde_norm", "")), self.fund_lookup)

@@ -77,7 +77,7 @@ def learn_fewshots_from_project(project_json_path: str | Path, profile_id: str |
     profiles = load_all_profiles()
     prof = profiles.get(pid)
     if not prof:
-        raise ValueError(f"Profil '{pid}' nicht in profiles/*.json gefunden.")
+        raise ValueError(f"Profile '{pid}' not found in profiles/*.json.")
 
     existing = prof.get("fewShotExamples") or []
     prof["fewShotExamples"] = (existing + examples)[-15:]

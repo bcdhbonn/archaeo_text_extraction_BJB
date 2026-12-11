@@ -511,6 +511,32 @@ class TestPrecisionRecallUpgrades(unittest.TestCase):
             (75, 300),
         )
 
+    def test_embedding_fallback_in_skos_resolve(self) -> None:
+        from archaeo_extract.skos import SkosVocabulary
+
+        class _MockLinker:
+            def __init__(self) -> None:
+                self.calls = 0
+
+            def link(self, query: str, *, category: str | None = None, top_k: int = 1):
+                self.calls += 1
+                if "verhüttungsrückstände" in query.lower():
+                    return [{"term": "Schlacke (Reststoff)", "category": "Fund", "dense_sim": 0.78}]
+                return [{"term": "Keramik", "category": "Fund", "dense_sim": 0.55}]
+
+        mock = _MockLinker()
+        vocab = SkosVocabulary.load(use_embeddings=True, embedding_min_sim=0.76, embedding_linker=mock)
+        # Above threshold -> resolves via embedding and caches result
+        lbl, mtype = vocab.resolve_concept("Verhüttungsrückstände", category="Fund")
+        self.assertEqual(lbl, "Schlacke (Reststoff)")
+        self.assertEqual(mtype, "embedding")
+        lbl2, mtype2 = vocab.resolve_concept("Verhüttungsrückstände", category="Fund")
+        self.assertEqual((lbl2, mtype2), ("Schlacke (Reststoff)", "embedding"))
+        self.assertEqual(mock.calls, 1)  # cached!
+        # Below threshold -> returns none (prevents semantic drift)
+        lbl3, mtype3 = vocab.resolve_concept("unbekanntes Phänomen", category="Fund")
+        self.assertEqual((lbl3, mtype3), (None, "none"))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

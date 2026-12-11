@@ -704,7 +704,7 @@
             return s.trim();
         }
 
-        // SCHRITT 1: Nur Seiten laden, Layout anwenden & Text bereinigen (sauber getrennt von SKOS & KI!)
+        // STEP 1: Load selected pages, apply layout, and clean text (strictly separated from SKOS & AI)
         async function runPdfProcessing() {
             if (!currentPdfDoc || currentPdfSelectedPages.size === 0) {
                 alert("Bitte wählen Sie mindestens eine PDF-Seite aus.");
@@ -753,7 +753,7 @@
             }
         }
 
-        // SCHRITT 2: Lokaler Exact-Match gegen das gesamte SKOS-Vokabular + Gazetteer + Aktivitätsnummern
+        // STEP 2: Local exact-match against the full SKOS vocabulary, gazetteer, and activity numbers
         function runStep2SkosExactMatch() {
             const docData = EMBEDDED_DOCS[activeDocKey];
             if (!docData || !docData.raw_text) {
@@ -916,7 +916,7 @@
             showToast(`⚡ Schritt 2 fertig: ${filtered.length} exakte SKOS- & Orts-Treffer markiert. Jetzt «3. 🤖 An KI senden» klicken!`, 'success');
         }
 
-        // SCHRITT 3: Vorannotierten Text + SKOS Exact-Matches seitenweise an die KI schicken
+        // STEP 3: Send pre-annotated text + SKOS exact-match anchors page-by-page to the LLM
         async function runStep3AiExtractionFromEditor() {
             const docData = EMBEDDED_DOCS[activeDocKey];
             if (!docData || !docData.raw_text) {

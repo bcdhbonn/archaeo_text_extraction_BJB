@@ -177,59 +177,51 @@ $env:PYTHONPATH="src"; python -m archaeo_extract link-term "Halterner Kochtopf"
 $env:PYTHONPATH="src"; python -m archaeo_extract kg-build
 $env:PYTHONPATH="src"; python -m archaeo_extract kg-query "Welche römischen Brandgräber liegen im Umkreis von 30 km um Kempen?"
 
-# Run automated unit & integration test suite (24 tests)
+# Run automated unit & integration test suite (29 tests)
 python tests/test_core.py
 ```
 
 ---
 
-## 9. Neue Architektur-Module (Dezember 2026)
+## 9. Advanced Architecture Modules
 
-### 3-Ebenen-Hierarchie für komplexe Fundstellen (`src/archaeo_extract/complexes.py`)
-Mehrteilige Berichte (z. B. Brandgräberfelder wie *Kempen Ni97/0264* mit 8 Gräbern + 3 unsicheren Fundkomplexen) werden verlustfrei in drei Ebenen gegliedert:
-1. **Maßnahme (Parent):** 1 GIS-Pin, `massnahme_art`, Gesamtbefund, automatisch als Min–Max-Spanne aus allen Teilkomplexen aggregierte Laufzeit (`1. Hälfte 2. Jh. – 3. Jh. n. Chr.`) sowie Belegungsphasen-Zählung.
-2. **Teilkomplex / Befund (Child):** `Grab 1..N`, `St.`, `Fdnr.`, eigene Komplex-Datierung, Unsicherheits-Flag (`?`) und strukturierte Anthropologie (`weight_g`, `age`, `sex`, `note`).
-3. **Fundstück (Item):** SKOS-Typ, Typologie (`Drag. 18/31`, `Hofh. 122`, `Haltern 98a`), Warenart, Beigabenrolle (`Urne`, `Primärbeigabe`, `Sekundärbeigabe`, `Leichenbrand`), Brandzustand, Scherbenzählung (`RS/WS/BS`) und Maße (`Rdm./Bdm./H.`).
-- **UI & Export:** Kompaktes Akkordeon in den Site Cards inkl. „Nur sichere“-Filter, Detail-Tooltips, Klick-Sprung ins Dokument und normalisierter **`⚱️ Teilkomplexe / Gräber (CSV)`**-Export (1 Zeile pro Grab/Komplex mit `parent_massnahme_id`).
+### 3-Level Subcomplex Hierarchy (`src/archaeo_extract/complexes.py`)
+Multi-part reports (e.g., cremation cemeteries such as *Kempen Ni97/0264* with 8 graves + 3 uncertain complexes) are parsed losslessly into three levels:
+1. **Measure (Parent):** Single GIS pin, controlled `massnahme_art`, overall site context, automatically aggregated min–max chronology across all child complexes (`100–300 CE`), and phase counts.
+2. **Subcomplex / Feature (Child):** `Grab 1..N`, `St.`, `Fdnr.`, complex-level dating, uncertainty flag (`?`), and structured anthropology (`weight_g`, `age`, `sex`, `note`).
+3. **Artifact (Item):** SKOS type, typology (`Drag. 18/31`, `Hofh. 122`, `Haltern 98a`), ware type, grave-good role (`Urne`, `Primärbeigabe`, `Sekundärbeigabe`, `Leichenbrand`), burning state, shard counts (`RS/WS/BS`), and measurements (`Rdm./Bdm./H.`).
+- **UI & Export:** Compact accordion inside Site Cards with a "Certain only" filter, tooltips, jump-to-text, and normalized **`⚱️ Teilkomplexe / Gräber (CSV)`** export (1 row per grave/complex linked via `parent_massnahme_id`).
 
-### Interaktiver Maßnahmen-Kontext-Graph (`src/archaeo_extract/relations.py`, `web/js/measure_graph.js`)
-- Jede Fundstelle (und jedes einzelne Grab) besitzt einen **`🕸️ Graph`**-Button, der einen 4-Spalten-SVG-Graphen (`Ort/Maßnahme → Befunde/Gräber → Funde & Anthropologie → Datierung`) mit typisierten Kanten (`TEIL_VON`, `URNE_IN`, `PRIMÄRBEIGABE`, `SEKUNDÄRBEIGABE`, `GEFUNDEN_IN`, `DATIERT_DURCH`) öffnet.
-- Enthält einen **Teilkomplex-Filter**, eine 2-Satz-Synthese, **`🧠 Mit Gemini 3.5 vertiefen`** (Live-Extraktion via `gemini-3.5-flash`) und Graph-JSON-Export.
+### Interactive Measure Context Graph (`src/archaeo_extract/relations.py`, `web/js/measure_graph.js`)
+- Every site card (and individual grave) exposes a **`🕸️ Graph`** button rendering a 4-column SVG relation graph (`Site/Measure → Features/Graves → Finds & Anthropology → Chronology`) with typed edges (`TEIL_VON`, `URNE_IN`, `PRIMÄRBEIGABE`, `SEKUNDÄRBEIGABE`, `GEFUNDEN_IN`, `DATIERT_DURCH`).
+- Includes subcomplex filtering, a 2-sentence synthesis, optional live Gemini 3.5 enrichment, and JSON export.
 
-### CVA Text-Ikonografie & Multimodale Tafel-Vision (`cva_iconography.py`, `cva_vision.py`, `web/js/cva_plates.js`)
-- **Text-Ikonografie:** Automatische Erkennung und farbliche Hervorhebung von **Gefäßformen** (`Krater`, `Skyphos`, `Vogelrhyton`, …), **Figuren** (`Pferd`, `Wasservogel`, `Krieger`, …), **Motiven/Ornamenten** (`Mäander`, `Zickzack`, `Raute`, `Dreieck`, `Konzentrische Kreise`, `Schachbrett`, …) und **Bildzonen** (`AS`, `IS`, `Metope`, …).
-- **Multimodale Tafel-Vision:** Rendert fotografische CVA-Tafeln (`TAFEL 1–3`, PDF S. 123–125 aus `docs/043832385.pdf`) und erkennt per **`gemini-3.5-flash` Vision** (gegroundet mit dem deutschen Katalogtext) 2D-Bounding-Boxes (`[ymin, xmin, ymax, xmax]`) für `form`, `figur` und `motiv`.
-- **Interaktiver Tafel-Viewer (`🖼️ Tafel`):** Zeigt das Tafelbild mit farbcodierten SVG-Boxen, Layer-Toggles, Katalog-Nr.-Filter, manuellem **`✏️ Box zeichnen`** per Drag-and-Drop und JSON-Export.
+### CVA Text Iconography & Multimodal Plate Vision (`cva_iconography.py`, `cva_vision.py`, `web/js/cva_plates.js`)
+- **Text Iconography:** Rule-based detection and color-coded highlighting of vessel shapes (`Krater`, `Skyphos`, `Vogelrhyton`), figures (`Pferd`, `Wasservogel`, `Krieger`), ornaments/motifs (`Mäander`, `Zickzack`, `Raute`, `Dreieck`, `Konzentrische Kreise`, `Schachbrett`), and vessel zones (`AS`, `IS`, `Metope`).
+- **Multimodal Plate Vision:** Renders photographic CVA plates (`TAFEL 1–3`, PDF pp. 123–125 of `docs/043832385.pdf`) and detects 2D bounding boxes (`[ymin, xmin, ymax, xmax]`) for `form`, `figur`, and `motiv` via **`gemini-3.5-flash` Vision** grounded with the catalog text.
+- **Interactive Plate Viewer (`🖼️ Tafel`):** Displays color-coded SVG boxes, layer toggles, catalog-number filter, manual drag-and-drop box drawing, and JSON export.
 
 ### Hybrid Dense SKOS Embeddings & Spatial Knowledge Graph (`embeddings.py`, `knowledge_graph.py`)
-- **Dense Embeddings:** Vektorindex (`vocab_embeddings.npz`, gitignored) über alle SKOS-Konzepte mit `gemini-embedding-001` und Reciprocal Rank Fusion (`HybridSkosLinker`).
-- **Spatial Knowledge Graph:** Lokale SQLite-Datenbank (`archaeo_kg.db`, gitignored) mit `haversine_km()`, Cross-Volume-Fundstellen-Deduplizierung (`sites`, `observations`, `relations`) und Natural-Language-to-SQL (`kg-query`).
+- **Dense Embeddings:** L2-normalized vector index (`vocab_embeddings.npz`, gitignored) over all 2,105 SKOS concepts using `gemini-embedding-001` (3,072 dims) with Reciprocal Rank Fusion (`HybridSkosLinker`), optionally wired as a cached fallback in `SkosVocabulary.resolve_concept()` via `--use-embeddings`.
+- **Spatial Knowledge Graph:** Local SQLite database (`archaeo_kg.db`, gitignored) with `haversine_km()`, cross-volume site deduplication (`sites`, `observations`, `relations`), and natural-language-to-SQL (`kg-query`).
 
 ---
 
-## 10. Änderungsprotokoll (Changelog)
+## 10. Changelog
 
-### 2026-12-07 — Römische-Zeit-Slicer (1970–2014), Goldstandard-Workflow, Keramik-Typologien & QA-Abschluss
-- **Automatischer Römische-Zeit-Slicer (`src/archaeo_extract/epoch_slicer.py`, `cli.py`):**
-  - Neuer Befehl `scan-roman <pfad>` und Option `--epoch roman` + Batch-Ordner-Modus für `extract`: lokal über PyMuPDF auf allen **43 BJB-Bänden (1970–2014, 3.435 Seiten)** getestet (42/43 exakte Kapitelgrenzen, **–73,8 % API-Kosten & Laufzeit** gespart).
-- **Goldstandard-Kuratierung (`web/js/workbench_pro.js`, `web/js/import_export.js`, `web/js/reader_and_annotations.js`):**
-  - 1-Klick-Export **`🏆 Goldstandard (JSON)`** (dokumentübergreifend alle `✓ Geprüft`-Zeilen im Format von `eval_harness.py`), Site-Card & Tabellen **`✏️` Quick-Edit**, **`✓`-Toggle**, Live-Bildlauf-Sync (Text ↔ Karten/Tabelle), Chip-Löschen (`×`) + Rechtsklick/`Alt+Klick`-Demarkieren im Text, 1-Klick **`🏷️ In SKOS-Export`** im Auswahl-Popover sowie klare visuelle Unterscheidung **`SKOS` vs. `neu`** (gestrichelter Rahmen/Unterstreichung).
-- **SKOS-Vokabular (`arch_vocab_rhineland.ttl`, jetzt 2.095 Konzepte / 15.077 Triples):**
-  - Symmetrisch ergänzt: `Ziegel`, `Alzei 1–34` (Unverzagt 1916), `Niederbieber 1–120` (Oelmann 1914), `Gose` (1950), `Arentsburg` (Holwerda 1923), `Holdeurn` (1944), `Hofheim`, `Knickwandschüssel`, `Bilderschüssel`, `Reliefschüssel`, `Südgallische Terra Sigillata`, `La Graufesenque`, `Rädchensigillata`, `Belgische Ware`, `Pingsdorfer Ware`, `Umfassungsmauer`, `Mörtel`, `Dachschiefer`, `Mühlstein` sowie AltLabels (`Gutshofes` → `Villa rustica`, `Trümmerkomplex` → `Trümmerstelle`, `Hypokaustplatten`, `Eisenschlacken`, `Lager` → `Militärlager`).
-- **Chronologie, OCR & GIS:**
-  - Kompositorischer Von–Bis-Chronologie-Parser (`Mitte bis zweite Hälfte 2. Jahrh.` → `140–200`, `2. und 3. Jh.` → `100–300`, `1.–4. Jh.` → `0–400`, Dynastien `Frühflavisch, etwa 70-80 n. Chr.`, `Niederbieberhorizont`, `augusteisch-tiberisch`).
-  - Nachgestellte Negationsprüfung (`Ziegel oder Mauerreste wurden nicht beobachtet.`), 1970er-OCR-Wiederherstellung inkl. Entfernung eingeschobener Bildunterschriften vor dem Silbentrennungs-Reflow (`Eier-` + `stab.` → `Eierstab.`).
-  - Rheinland-Gazetteer (`gaz_rheinland.csv`) um 38 Orte erweitert + automatischer Kreis-Validator (`Bonn → Stadt Bonn`): **189 / 189 (100 %)** BJB-Maßnahmen über 4 Jahrzehnte (`1979`, `1984`, `1989`, `1999`, `2010`) georeferenziert.
-- **QA-Audit:** Abgenommen mit **26/26 Unit-Tests**, **10/10 JS-Modulen**, 0 API-Key-Leaks, 0 doppelten Chips und 233 CVA-Ikonografie-Spans + 3 Vision-Tafeln.
+### 2026-12-11 — Hybrid Embedding Fallback, English Code Review & Docs Polish
+- Rebuilt `vocab_embeddings.npz` (11.7 MB) covering all **2,105 SKOS concepts** (`gemini-embedding-001`).
+- Integrated `HybridSkosLinker` as an opt-in, cached semantic fallback (`embedding_min_sim=0.76`) into `SkosVocabulary.resolve_concept()` and exposed `--use-embeddings` on `extract` in `cli.py`.
+- Completed repository-wide static AST code review (0 unused imports, 0 bare `except:` blocks) and translated all code comments, CLI help/messages, `README.md`, and `WIKI.md` to English while keeping German archaeological terminology intact (**29/29 unit tests passing**).
 
-### 2026-12-05 — Hierarchische Gräberfeld-Modellierung, CVA Vision, Kontext-Graph & UX-Redesign
-- **CVA Vision & Ikonografie:** Neue Module `cva_iconography.py`, `cva_vision.py`, `web/js/cva_plates.js`; Live-Vision-Test auf `TAFEL 1–3` (56 Bounding Boxes: 31 Formen, 19 Motive, 6 Figuren) + 184 Text-Ikonografie-Spans; Modal-CSS-Fix (`.modal-backdrop.open`, `.modal-card`).
-- **3-Ebenen-Hierarchie (`complexes.py`):** Vollständige Zerlegung komplexer Fundstellen (*Kempen Ni97/0264*: 8 Gräber + 3 unsichere Fundkomplexe, 49 Fundstücke, Anthropologie, Beigabenrollen, aufwärts aggregierte Laufzeit `100–300 n. Chr.`, normalisierter Gräber-CSV-Export, GIS-Phasen-Popup).
-- **Maßnahmen-Kontext-Graph (`relations.py`, `web/js/measure_graph.js`):** 4-Spalten-SVG-Relationengraph mit Teilkomplex-Filter, Gemini-3.5-Vertiefung und JSON-Export.
-- **Cutting-Edge AI/NLP:** Standardmodell auf `gemini-3.5-flash` umgestellt; Async-Parallelisierung mit automatischer Flash→Pro-Eskalation; `embeddings.py` (`gemini-embedding-001` + RRF); `knowledge_graph.py` (SQLite Spatial KG).
-- **Archäologische QA & Vokabular (`arch_vocab_rhineland.ttl`, `skos.py`, `ocr_cleaner.py`, `bjb.py`):**
-  - 9 stratigraphische Befund-Konzepte (`Bodenverfärbung`, `Kulturschicht`, `Brandschicht`, `Fundschicht`, `Planierschicht`, `Pflaster`, `Kiesstickung`, `Quarzitbelag`, `Pfostenloch`), neue `Maßnahmenart`-Hierarchie (10 Typen) sowie 10 frührömische Keramik-/Befestigungs-/Siedlungskonzepte (`Weinamphore`, `Soßenamphore`, `Kochtopf`, `Halterner Kochtopf`, `Schrägrandbecher`, `Rauhwandige Ware`, `Feine Ware`, `Scheibenware`, `Kleinfestung`, `Handelsstation`) symmetrisch (`broader` ↔ `narrower`) ins SKOS-TTL eingehängt (`Datierung: 574`, `Befund: 608`, `Fund: 714`).
-  - Inline-Soft-Hyphen-Fix (`U+00AD`), `l. Jhs.` → `1. Jhs.`, `spätlatenezeitlich` (ASCII), `TS-`-Präfix-Entfaltung, `Chenet 320`, Anschnitt-Ortsrettung (`Aachen-Laurensberg`), TS-Töpfer-Guard (*Art des Severus* ≠ Kaiser *Septimius Severus*), `detect_massnahme_art`-Fix gegen laufende Seitentitel (`Ausgrabungen, Funde und Befunde`).
-  - Gazetteer (`gaz_rheinland.csv`) auf 112 geprüfte NRW-Koordinaten bereinigt (40/40 = 100 % LVR-1999-Abdeckung).
-- **UX-Überarbeitung (`web/`):** Monochrome Oberfläche, `Pipeline-Vorschau` als Default mit ausgeblendetem Manual-Subheader, Site Cards als Default-Ansicht (`🃏 Karten` | `📊 Tabelle`), `Strg+K` Command Palette, 1-Klick `🏷️ SKOS-Export` → `.ttl` für externen HECTOR SKOS Editor, `keine Funde`/`keine Befunde` Leerzustände, Live-Scroll ↔ GIS `Auto-FlyTo`.
-- **Qualitätssicherung:** Testsuite auf **24/24 Unit-Tests** in `tests/test_core.py` erweitert; Live-Tests auf LVR 1999, BJB 1984 (8/8 Maßnahmen) und CVA S. 50–65 (49 Einträge in 0,1 s).
+### 2026-12-07 — German Morphological NLP, 3-Step Browser PDF Pipeline, Curation Cockpit & Roman-Epoch Slicer
+- **German Morphological & Umlaut NLP (`skos.py`, `editor_builder.py`, `pdf_engine.js`):** Automatic inflectional normalization including dative plural `-ern` and stem umlaut folding (`äu↔au`, `ä↔a`, `ö↔o`, `ü↔u`, e.g., `Wohnhäusern → Wohnhaus`, `Heiligtümern → Heiligtum (Raum)`, `Umfassungsgräben → Umfassungsgraben`), allowing removal of 42 redundant grammatical `altLabel`s from `arch_vocab_rhineland.ttl` (now **2,105 concepts / 15,203 triples**).
+- **3-Step In-Browser PDF Pipeline (`index.html`, `pdf_engine.js`):** Separated PDF ingestion into (1) automatic *Römische Zeit* & 1-/2-column detection with live PDF page preview → (2) local SKOS Exact-Match → (3) LLM extraction enriched with verified SKOS anchors.
+- **Exception-First Curation Cockpit (`workbench_pro.js`, `styles.css`):** Progress bar (`✓ X / N`), exception filters (`Ungeprüft`, `⚠️ Ohne Karte`, `🏷️ Neu f. SKOS`, `❓ Unsicher`, `Ohne Verweise`), 8-chip budget with `+N weitere`, controlled 6-value `massnahme_art`, and 1-click **`🏆 Goldstandard (JSON)`** export.
+- **Roman-Epoch Slicer (`epoch_slicer.py`):** Tested locally across all **43 BJB volumes (1970–2014, 3,435 pages)** — 42/43 exact chapter slices (**−73.8% API/compute saved**).
+- **Chronology, OCR & Layout:** Multi-dating clause splitting (`Ende des 1. Jahrh. n. Chr. und insbesondere im 2. und 3. Jahrh. n. Chr.` → `75–300 CE`), document-level majority-layout guard in `pdf_reader.py`, NFKC ligature decomposition, running-header/caption stripping, and present-tense/contrastive negation guards.
+
+### 2026-12-05 — Hierarchical Subcomplexes, CVA Vision, Context Graph & UX Redesign
+- Added `complexes.py`, `relations.py`, `cva_iconography.py`, `cva_vision.py`, `embeddings.py`, `knowledge_graph.py`, `web/js/measure_graph.js`, and `web/js/cva_plates.js`.
+- Verified live Gemini 3.5 Vision on CVA `TAFEL 1–3` (56 bounding boxes) and 3-level subcomplexes on *Kempen Ni97/0264* (8 graves + 3 uncertain complexes, 49 items).
+- Monochrome workbench redesign, default Site Cards view, `Ctrl+K` Command Palette, 1-click SKOS `.ttl` export, and Rhineland gazetteer expansion (177 verified NRW coordinates).

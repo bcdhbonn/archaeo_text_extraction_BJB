@@ -17,7 +17,7 @@ def get_extractor(profile: str, **kwargs) -> BaseExtractor:
     key = profile.strip().lower()
     if key not in PROFILE_REGISTRY:
         available = ", ".join(sorted(PROFILE_REGISTRY.keys()))
-        raise ValueError(f"Unbekanntes Profil '{profile}'. Verfügbare Profile: {available}")
+        raise ValueError(f"Unknown profile '{profile}'. Available profiles: {available}")
     return PROFILE_REGISTRY[key](**kwargs)
 
 
