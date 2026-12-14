@@ -103,6 +103,30 @@ _OCR_WORD_FIXES: list[tuple[str, str]] = [
     (r"\bGrabern\b", "Gräbern"),
     (r"\bBurg\s*[-–]\s*altendor\s*f\b", "Burgaltendorf"),
     (r"\bLangendor\s+f\b", "Langendorf"),
+    # General 1970s OCR umlaut corruption: consonant + "ii" + consonant -> "ü"
+    # (100% precision across all 7 BJB volumes; preserves Latin -ii endings and Roman II/III)
+    (r"(?<=[bcdfghklmnpqrstvwxzBCDFGHKLMNPQRSTVWXZ])ii(?=[bcdfghklmnpqrstvwxz])", "ü"),
+    # Dropped umlaut dots (ä->a, ö->o, ü->u) in 1970s BJB scans
+    (r"\b(Trass|Kalk|Ziegel|Kalktrass)?mortel(n|s|reste|resten|estrich|putz)?\b", r"\1mörtel\2"),
+    (r"\bMortel(n|s|reste|resten|estrich|putz)?\b", r"Mörtel\1"),
+    (r"\b(Holz|Stein|Neben|Haupt|Wohn|Wirtschafts)?gebaude(s|n)?\b", r"\1gebäude\2"),
+    (r"\bGebaude(s|n)?\b", r"Gebäude\1"),
+    (r"\bArchaolog(ie|isch\w*)\b", r"Archäolog\1"),
+    (r"\barchaolog(ie|isch\w*)\b", r"archäolog\1"),
+    (r"\bGraber(feld\w*|komplex\w*|gruppe\w*|n)?\b", r"Gräber\1"),
+    (r"\bSpatr(?:o|ö|d)misch(e|en|er|es|em)?\b", r"Spätrömisch\1"),
+    (r"\bspatr(?:o|ö|d)misch(e|en|er|es|em)?\b", r"spätrömisch\1"),
+    (r"bruchst(?:u|tt|ti)ck(e|en|es|s)?\b", r"bruchstück\1"),
+    (r"\bRauh\s+wand\s*ige(r|s|n|m)?\b", r"Rauhwandige\1"),
+    (r"\brauh\s+wand\s*ige(r|s|n|m)?\b", r"rauhwandige\1"),
+    (r"\bSchalchen(s)?\b", r"Schälchen\1"),
+    (r"\bTopfer(ei|eien|s|n|stempel)?\b", r"Töpfer\1"),
+    (r"\bMunz(e|en|fund\w*|schatz)?\b", r"Münz\1"),
+    (r"\bSchussel(n)?\b", r"Schüssel\1"),
+    (r"schussel(n)?\b", r"schüssel\1"),
+    (r"([a-zäöüß])flache(n)?\b", r"\1fläche\2"),
+    (r"([a-zäöüß])statte(n)?\b", r"\1stätte\2"),
+    (r"rückstande(n)?\b", r"rückstände\1"),
 ]
 
 _ABBREVIATION_EXPANSIONS: list[tuple[str, str]] = [

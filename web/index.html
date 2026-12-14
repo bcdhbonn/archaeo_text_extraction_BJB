@@ -460,7 +460,7 @@
                     <div style="display:flex; align-items:center; gap:6px; overflow:hidden;">
                         <span id="tabVocabSourceDot" style="width:8px; height:8px; border-radius:50%; background:#10b981; flex-shrink:0;"></span>
                         <strong id="tabVocabSourceTitle" style="white-space:nowrap;">📁 Lokale Datei</strong>
-                        <span id="tabVocabSourceSub" style="color:var(--text-muted); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">(arch_vocab_rhineland.ttl)</span>
+                        <span id="tabVocabSourceSub" style="color:var(--text-muted); font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">(vocabs.bcdh.uni-bonn.de/hector)</span>
                     </div>
                     <div style="display:flex; gap:5px; flex-shrink:0;">
                         <button type="button" class="btn-outline" onclick="openSkosSourceModal()" style="font-size:11px; padding:2px 8px;">⚙️ Quelle anpassen</button>
@@ -665,7 +665,7 @@
                         <span class="badge-tag" id="badgeLocalStatus" style="font-size: 11px; background:#dcfce7; color:#166534;">Aktiv</span>
                     </div>
                     <div style="margin-left: 24px; margin-top: 6px; font-size: 12px; color: var(--text-muted);">
-                        Nutzt die lokale Datei <code id="localFileNameDisplay" style="background:var(--bg-card-subtle); padding:2px 5px; border-radius:4px;">arch_vocab_rhineland.ttl / vocabularies.json</code> (<span id="localConceptCountDisplay">0</span> Begriffe). Vollständig offline und sofort verfügbar.
+                        Nutzt den eingebetteten HECTOR-Snapshot <code id="localFileNameDisplay" style="background:var(--bg-card-subtle); padding:2px 5px; border-radius:4px;">HECTOR SKOS (vocabs.bcdh.uni-bonn.de/hector)</code> (<span id="localConceptCountDisplay">0</span> Begriffe). Vollständig offline und sofort verfügbar.
                     </div>
                     <div style="margin-left: 24px; margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
                         <button type="button" class="btn-primary" onclick="event.stopPropagation(); document.getElementById('vocabFileInput').click();" style="font-size: 11.5px; padding: 4px 10px;">
@@ -692,7 +692,7 @@
                     <div style="margin-left: 24px; margin-top: 10px;">
                         <label style="font-size: 11.5px; font-weight: 600; display: block; margin-bottom: 4px;">Server REST-Endpoint URL:</label>
                         <div style="display: flex; gap: 6px;">
-                            <input type="text" class="form-input" id="skosServerUrlInput" value="https://vocabs.bcdh.uni-bonn.de/rest/v1/LVR_Fundansprachen" style="font-family: monospace; font-size: 11.5px;" onclick="event.stopPropagation()">
+                            <input type="text" class="form-input" id="skosServerUrlInput" value="https://vocabs.bcdh.uni-bonn.de/rest/v1/hector" style="font-family: monospace; font-size: 11.5px;" onclick="event.stopPropagation()">
                             <button type="button" class="btn-outline" onclick="event.stopPropagation(); testServerConnection();" style="white-space: nowrap; font-size: 11.5px;">🔌 Testen</button>
                         </div>
                         <div id="serverTestFeedback" style="font-size: 11.5px; margin-top: 6px; padding: 6px 10px; border-radius: 4px; display: none;"></div>

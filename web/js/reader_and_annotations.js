@@ -321,17 +321,22 @@
                         <span class="m-badge">Maßnahme</span>
                     </div><span class="measure-title-text" data-row="${rowId}">${spanText}</span>`;
                 } else {
-                    const hasSkos = Boolean(s.skos && s.skos !== '-' && s.skos !== 'None' && s.skos_type !== 'missing');
+                    const isEmbedding = (s.skos_type === 'embedding');
+                    const hasSkos = Boolean(s.skos && s.skos !== '-' && s.skos !== 'None' && s.skos_type !== 'missing' && s.skos_type !== 'none');
                     const cat = (s.category || 'fund').toLowerCase();
                     const catLabelMap = { datierung: 'Datierung', befund: 'Befund', fund: 'Fund', ort: 'Ort', aktivitaet: 'Maßnahme' };
                     const catLabel = catLabelMap[cat] || cat;
+                    const simPct = (typeof s.skos_sim === 'number') ? ` (${Math.round(s.skos_sim * 100)}%)` : '';
                     const skosStatus = cat === 'aktivitaet'
                         ? `✓ ${s.skos || 'Aktivitätsnummer'}`
-                        : (hasSkos ? `✓ Im SKOS: ${s.skos}` : `⚠️ Noch nicht im SKOS`);
+                        : (isEmbedding
+                            ? `≈ Embedding-Vorschlag${simPct}: ${s.skos}`
+                            : (hasSkos ? `✓ Im HECTOR SKOS: ${s.skos}` : `⚠️ Noch nicht im HECTOR SKOS`));
                     const tooltipText = cat === 'aktivitaet'
                         ? `${catLabel} · ${skosStatus} · Klick: Maßnahme aktivieren`
                         : `${catLabel} · ${skosStatus} · Klick: + SKOS-Export · Rechtsklick: Demarkieren`;
-                    tag = `<mark class="${cat} ${hasSkos ? 'has-skos-direct' : 'missing-skos'}" data-row="${s.row_id || ''}" id="mark_${i}" data-skos="${escapeHtml(s.skos || '')}" title="${escapeHtml(tooltipText)}" onclick="handleMarkClick(event, 'mark_${i}')" oncontextmenu="handleMarkUnmark(event, 'mark_${i}')">${spanText}</mark>`;
+                    const matchCls = isEmbedding ? 'embedding-skos' : (hasSkos ? 'has-skos-direct' : 'missing-skos');
+                    tag = `<mark class="${cat} ${matchCls}" data-row="${s.row_id || ''}" id="mark_${i}" data-skos="${escapeHtml(s.skos || '')}" data-match-type="${escapeHtml(s.skos_type || '')}" title="${escapeHtml(tooltipText)}" onclick="handleMarkClick(event, 'mark_${i}')" oncontextmenu="handleMarkUnmark(event, 'mark_${i}')">${spanText}</mark>`;
                 }
 
                 parts.push(after);
@@ -1127,7 +1132,7 @@
                     altLabel: [],
                     category: cat,
                     broader: broaderTerm || null,
-                    uri: `http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/concept_user_${Date.now()}`
+                    uri: `http://vocabs.bcdh.uni-bonn.de/hector/concept_user_${Date.now()}`
                 };
                 currentSkosConcepts.push(newConcept);
 

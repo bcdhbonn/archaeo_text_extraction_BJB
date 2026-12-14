@@ -486,7 +486,8 @@
             const lines = [
                 '@prefix skos: <http://www.w3.org/2004/02/skos/core#> .',
                 '@prefix dct:  <http://purl.org/dc/terms/> .',
-                '@prefix lvr:  <http://vocabs.bcdh.uni-bonn.de/LVR_Fundansprachen/> .',
+                '@prefix hector: <http://vocabs.bcdh.uni-bonn.de/hector/> .',
+                '@prefix lvr:    <http://vocabs.bcdh.uni-bonn.de/hector_heritage_assets/> .',
                 '',
                 `# Exportiert aus ArchaeoExtract (${activeDocKey}) am ${new Date().toISOString()}`,
                 ''
@@ -690,16 +691,21 @@
                     }
                     const CHIP_CAP = 8;
                     const renderOneChip = (it, extraCls = '') => {
-                        const isSkos = /\(skos\)/i.test(it);
-                        const cleanLbl = it.replace(/\s*\(skos\)/gi, '').trim();
+                        const isEmb = /\(emb\)/i.test(it);
+                        const isSkos = /\(skos\)/i.test(it) || isEmb;
+                        const cleanLbl = it.replace(/\s*\((?:skos|emb)\)/gi, '').trim();
                         const delBtn = `<span class="chip-del-x" onclick="event.stopPropagation(); removeTermByLabel('${r.id}', '${cat}', '${escapeHtml(cleanLbl)}')" title="Begriff aus Maßnahme entfernen & im Text demarkieren">×</span>`;
+                        if (isEmb) {
+                            const embBadge = `<span class="chip-emb-badge" title="Über Embedding-Ähnlichkeit auf HECTOR gemappt — bitte prüfen">≈ Emb</span>`;
+                            return `<span class="badge-tag ${cat} ${extraCls}" style="border-style:dotted; border-color:#a78bfa;" title="≈ Embedding-Vorschlag (${cleanLbl}) · Klick zeigt im Text" onclick="event.stopPropagation(); focusTermInText('${r.id}', '${escapeHtml(cleanLbl)}')">${escapeHtml(cleanLbl)}${embBadge}${delBtn}</span>`;
+                        }
                         // Exception-First: SKOS & numeric datings are calm defaults; ONLY genuine missing SKOS terms get dashed border + 1-click "+ SKOS"
                         const isGenuineMissing = !isCva && !isSkos && (cat === 'befund' || cat === 'fund') && !isNumericDatingLabel(cleanLbl);
                         if (isGenuineMissing) {
                             const addBtn = `<span class="skos-micro-new" title="Direkt in SKOS-Export-Liste (.ttl) aufnehmen" onclick="event.stopPropagation(); if(typeof addTermToSkosExportList==='function') addTermToSkosExportList('${escapeHtml(cleanLbl)}', '${cat}', 'Direkt von Site Card hinzugefügt');">+ SKOS</span>`;
-                            return `<span class="badge-tag ${cat} badge-missing-skos ${extraCls}" title="Noch nicht im SKOS-Vokabular · Klick zeigt im Text · '+ SKOS' für Export" onclick="event.stopPropagation(); focusTermInText('${r.id}', '${escapeHtml(cleanLbl)}')">${escapeHtml(cleanLbl)}${addBtn}${delBtn}</span>`;
+                            return `<span class="badge-tag ${cat} badge-missing-skos ${extraCls}" title="Noch nicht im HECTOR SKOS · Klick zeigt im Text · '+ SKOS' für Export" onclick="event.stopPropagation(); focusTermInText('${r.id}', '${escapeHtml(cleanLbl)}')">${escapeHtml(cleanLbl)}${addBtn}${delBtn}</span>`;
                         }
-                        const tip = isSkos ? `✓ Im SKOS-Vokabular: ${cleanLbl}` : cleanLbl;
+                        const tip = isSkos ? `✓ Im HECTOR SKOS: ${cleanLbl}` : cleanLbl;
                         return `<span class="badge-tag ${cat} ${extraCls}" title="${escapeHtml(tip)}" onclick="event.stopPropagation(); focusTermInText('${r.id}', '${escapeHtml(cleanLbl)}')">${escapeHtml(cleanLbl)}${delBtn}</span>`;
                     };
 

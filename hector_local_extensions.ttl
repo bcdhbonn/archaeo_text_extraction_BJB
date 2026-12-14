@@ -1,0 +1,176 @@
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix lvr:  <http://vocabs.bcdh.uni-bonn.de/hector_heritage_assets/> .
+
+# Curated Rhineland Archaeological Extensions for HECTOR (ready for HECTOR GitHub repo)
+# Every concept is anchored via official HECTOR skos:broader URIs.
+
+lvr:concept_bjb_graffito a skos:Concept ;
+    skos:prefLabel "Graffito"@de ;
+    skos:altLabel "Graffiti"@de ;
+    skos:broader lvr:concept_lvr_0fb6b2b9 ; # Inschrift (Realia › Bildkunst, Schrift und Spiel)
+    skos:scopeNote "Eingeritzte Inschrift oder Marke auf Keramik oder Wandputz"@de ;
+    dct:subject "Fund" ;
+    dct:source "LVR_1979_raw_text.txt" .
+
+lvr:concept_bjb_hakenoese a skos:Concept ;
+    skos:prefLabel "Hakenöse"@de ;
+    skos:broader lvr:concept_lvr_0277a09e ; # Öse (Realia › Werkzeug und Gerät)
+    skos:scopeNote "Metallbeschlag / Verschlussöse"@de ;
+    dct:subject "Fund" ;
+    dct:source "LVR_1979_raw_text.txt" .
+
+lvr:concept_bjb_radnabenstecker a skos:Concept ;
+    skos:prefLabel "Radnabenstecker"@de ;
+    skos:altLabel "Achsnagel"@de, "Lünse"@de ;
+    skos:broader lvr:concept_lvr_d20451ad ; # Fahrzeug (Realia › Fahrzeug)
+    skos:scopeNote "Römischer Wagenteil zur Achssicherung"@de ;
+    dct:subject "Fund" ;
+    dct:source "LVR_1979_raw_text.txt" .
+
+lvr:concept_bjb_lateres a skos:Concept ;
+    skos:prefLabel "Lateres"@de ;
+    skos:altLabel "Later"@de ;
+    skos:broader lvr:concept_lvr_0eb805ea ; # Mauerziegel (Architektur und Urbanistik › Architekturteil › Bau- und Architekturelement)
+    skos:scopeNote "Römische Ziegelplatten / Hypokaustziegel"@de ;
+    dct:subject "Fund" ;
+    dct:source "LVR_1979_raw_text.txt" .
+
+lvr:concept_bjb_giebelseite a skos:Concept ;
+    skos:prefLabel "Giebelseite"@de ;
+    skos:altLabel "Giebelwand"@de ;
+    skos:broader lvr:concept_ad178c8e ; # Giebel (Architektur und Urbanistik › Architekturteil)
+    skos:scopeNote "Architektonischer Gebäudeteil / Giebelwand"@de ;
+    dct:subject "Befund" ;
+    dct:source "LVR_1979_raw_text.txt" .
+
+lvr:concept_bjb_kiste a skos:Concept ;
+    skos:prefLabel "Kiste"@de ;
+    skos:altLabel "Holzkiste"@de ;
+    skos:broader lvr:concept_lvr_3529d78a ; # Kasten (Behälter)
+    skos:scopeNote "Behälter / Grabbeigaben- oder Transportkiste"@de ;
+    dct:subject "Fund" ;
+    dct:source "LVR_1979_raw_text.txt" .
+
+lvr:concept_bjb_mittelgallische_ts a skos:Concept ;
+    skos:prefLabel "Mittelgallische Terra Sigillata"@de ;
+    skos:altLabel "Mittelgallisch"@de, "mittelgallische Ware"@de ;
+    skos:broader lvr:concept_lvr_fd965c45 ; # Terra Sigillata (Techniken, Stile & Warengruppen › Keramik › Römische Keramik)
+    skos:scopeNote "Herkunftsgruppe römischer Terra Sigillata (Lezoux u. a.)"@de ;
+    dct:subject "Fund" ;
+    dct:source "LVR_1979_raw_text.txt" .
+
+lvr:concept_bjb_scheiterhaufen a skos:Concept ;
+    skos:prefLabel "Scheiterhaufen"@de ;
+    skos:altLabel "Scheiterhaufenrückstände"@de, "Ustrina"@de ;
+    skos:broader lvr:concept_lvr_a19ca4e1 ; # Sepulkral- und Bestattungsbefund (Archäologische Befunde & Bodendenkmäler)
+    skos:scopeNote "Verbrennungsplatz / Brandbestattungskontext"@de ;
+    dct:subject "Befund" ;
+    dct:source "LVR_1979_raw_text.txt" .
+
+# --- Additional altLabels for existing HECTOR concepts ---
+
+lvr:concept_lvr_fea856a2
+    skos:prefLabel "Rauhwandige Ware"@de ;
+    skos:altLabel "rauhwandiges Geschirr"@de, "rauhwandige Keramik"@de ;
+    dct:subject "Fund" .
+
+lvr:concept_lvr_49a24244
+    skos:prefLabel "Stickung"@de ;
+    skos:altLabel "Fundamentstickung"@de, "Grauwackestickung"@de ;
+    dct:subject "Befund" .
+
+
+# ==============================================================================
+# Grabensembles Tairkap & Pestjenfi (Ägyptisches Museum Bonn) — Missing Concepts
+# Anchored via official HECTOR skos:broader URIs & verified Pleiades URIs
+# ==============================================================================
+
+lvr:concept_aem_farbpigment a skos:Concept ;
+    skos:prefLabel "Farbpigment"@de, "pigment"@en ;
+    skos:altLabel "Farbpigmente (Bemalung)"@de, "pigments (painting)"@en ;
+    skos:broader lvr:concept_b2501d30 ; # Material
+    dct:subject "Fund" ;
+    dct:source "HECTOR-Begriffsliste Grabensembles Tairkap Pestjenfi.xlsx" .
+
+lvr:concept_aem_grundierung a skos:Concept ;
+    skos:prefLabel "Grundierung"@de, "ground layer"@en ;
+    skos:altLabel "grundiert"@de, "primed"@en ;
+    skos:broader lvr:concept_b2501d30 ; # Material
+    dct:subject "Fund" ;
+    dct:source "HECTOR-Begriffsliste Grabensembles Tairkap Pestjenfi.xlsx" .
+
+lvr:concept_aem_sykomore a skos:Concept ;
+    skos:prefLabel "Sykomore (Ficus sycomorus)"@de, "sycamore fig wood (Ficus sycomorus)"@en ;
+    skos:altLabel "Sykomorenholz"@de, "Maulbeerfeige"@de ;
+    skos:broader lvr:concept_734554e4 ; # Holz
+    dct:subject "Fund" ;
+    dct:source "HECTOR-Begriffsliste Grabensembles Tairkap Pestjenfi.xlsx" .
+
+lvr:concept_aem_anthropoider_sarg a skos:Concept ;
+    skos:prefLabel "Anthropoider Sarg"@de, "anthropoid coffin"@en ;
+    skos:broader lvr:concept_69e04a8c ; # Sarg
+    dct:subject "Fund" ;
+    dct:source "HECTOR-Begriffsliste Grabensembles Tairkap Pestjenfi.xlsx" .
+
+lvr:concept_aem_kastensarg a skos:Concept ;
+    skos:prefLabel "Kastensarg"@de, "box coffin with corner posts"@en ;
+    skos:altLabel "Pfostensarg"@de, "Kastensarg (Pfostensarg)"@de ;
+    skos:broader lvr:concept_69e04a8c ; # Sarg
+    dct:subject "Fund" ;
+    dct:source "HECTOR-Begriffsliste Grabensembles Tairkap Pestjenfi.xlsx" .
+
+lvr:concept_aem_osirissarg a skos:Concept ;
+    skos:prefLabel "Sarg in Gestalt des Osiris"@de, "Osiris-shaped coffin"@en ;
+    skos:altLabel "Osirissarg"@de ;
+    skos:broader lvr:concept_69e04a8c ; # Sarg
+    dct:subject "Fund" ;
+    dct:source "HECTOR-Begriffsliste Grabensembles Tairkap Pestjenfi.xlsx" .
+
+lvr:concept_aem_kanopenkasten a skos:Concept ;
+    skos:prefLabel "Kanopenkasten"@de, "canopic chest"@en ;
+    skos:broader lvr:concept_lvr_3529d78a ; # Kasten (Behälter)
+    dct:subject "Fund" ;
+    dct:source "HECTOR-Begriffsliste Grabensembles Tairkap Pestjenfi.xlsx" .
+
+lvr:concept_aem_mumienaufnaeher a skos:Concept ;
+    skos:prefLabel "Mumienaufnäher"@de, "mummy appliqué"@en ;
+    skos:broader lvr:concept_c396c8a6 ; # Mumie
+    dct:subject "Fund" ;
+    dct:source "HECTOR-Begriffsliste Grabensembles Tairkap Pestjenfi.xlsx" .
+
+lvr:concept_aem_mumiennetz a skos:Concept ;
+    skos:prefLabel "Mumiennetz"@de, "mummy bead net"@en ;
+    skos:altLabel "Perlennetz"@de, "Mumiennetz (Perlennetz)"@de ;
+    skos:broader lvr:concept_c396c8a6 ; # Mumie
+    skos:related lvr:concept_19ce83ef ; # Perle
+    dct:subject "Fund" ;
+    dct:source "HECTOR-Begriffsliste Grabensembles Tairkap Pestjenfi.xlsx" .
+
+lvr:concept_aem_scheinmumie a skos:Concept ;
+    skos:prefLabel "Scheinmumie"@de, "pseudo-mummy"@en ;
+    skos:broader lvr:concept_c396c8a6 ; # Mumie
+    dct:subject "Fund" ;
+    dct:source "HECTOR-Begriffsliste Grabensembles Tairkap Pestjenfi.xlsx" .
+
+lvr:concept_aem_vergoldung a skos:Concept ;
+    skos:prefLabel "Vergoldung"@de, "gilding"@en ;
+    skos:altLabel "vergoldet"@de, "gilded"@en ;
+    skos:broader lvr:facet_techniques_styles_wares ; # Techniken, Stile & Warengruppen
+    dct:subject "Fund" ;
+    dct:source "HECTOR-Begriffsliste Grabensembles Tairkap Pestjenfi.xlsx" .
+
+lvr:concept_aem_theben_aegypten a skos:Concept ;
+    skos:prefLabel "Theben (Ägypten)"@de, "Thebes (Egypt)"@en ;
+    skos:altLabel "Diospolis Magna"@de, "Waset"@de ;
+    skos:exactMatch <https://pleiades.stoa.org/places/786017> ;
+    skos:scopeNote "Antikes Theben / Luxor (Ägypten); nicht zu verwechseln mit griechischem Theben (lvr:concept_1dd9c977)"@de ;
+    dct:source "HECTOR-Begriffsliste Grabensembles Tairkap Pestjenfi.xlsx" .
+
+lvr:concept_aem_theben_west a skos:Concept ;
+    skos:prefLabel "Theben-West"@de, "Western Thebes"@en ;
+    skos:altLabel "Thebanische Nekropole"@de, "Theban Necropolis"@en ;
+    skos:broader lvr:concept_aem_theben_aegypten ;
+    skos:exactMatch <https://pleiades.stoa.org/places/836839127> ;
+    skos:scopeNote "Westufer von Theben / Thebanische Nekropole (Ägypten)"@de ;
+    dct:source "HECTOR-Begriffsliste Grabensembles Tairkap Pestjenfi.xlsx" .

@@ -429,6 +429,64 @@ def _process_bjb_document(
                 "skos": f"{pref_label} (SKOS)", "skos_type": "direct",
             })
 
+    # Pass 2b: Roman Ceramic Typology Series (Gose 320, Hofheim 50, Niederbieber 62a, Drag. 37, ...)
+    # & high-precision German archaeological compounds whose head noun is in HECTOR
+    _CERAMIC_TYPE_RE = re.compile(
+        r"\b(Alzei|Alzey|Niederbieber|Gose|Hofheim|Hofh\.|Dragendorff|Drag\.|Haltern|Arentsburg|Holdeurn|Chenet|Oelmann|Ludowici|Ritterling)\s+(\d+[a-zA-Z]?(?:\s*/\s*\d+[a-zA-Z]?)?|[A-Z]{2}[a-z]?)\b"
+    )
+    for m in _CERAMIC_TYPE_RE.finditer(raw_text):
+        st, en = m.span()
+        if _is_negated_span(raw_text, st, en):
+            continue
+        series = m.group(1).rstrip(".")
+        code = m.group(2)
+        canon = f"{'Alzei' if series == 'Alzey' else ('Hofheim' if series == 'Hofh' else ('Drag.' if series == 'Drag' else series))} {code}"
+        spans.append({
+            "start": st, "end": en, "category": "fund",
+            "text": raw_text[st:en], "row_id": "",
+            "skos": f"{canon} (SKOS)", "skos_type": "direct",
+        })
+
+    _ARCH_COMPOUND_PATTERNS: tuple[tuple[str, str, str], ...] = (
+        # Dating phrases
+        (r"\b(?:spät)?flavische(?:r|n|s|m)?\s+Zeit\b", "datierung", "Flavisch (SKOS)"),
+        (r"\baugusteisch[-–]tiberische(?:r|n|s|m)?(?:\s+Zeit)?\b", "datierung", "Augusteisch-tiberische Zeit (SKOS)"),
+        # Befund compounds
+        (r"\b(?:Holz|Stein|Neben|Haupt|Wohn|Wirtschafts)gebäude(?:s|n)?\b", "befund", "Gebäude (SKOS)"),
+        (r"\b(?:Lager|Wehr|Spitz|Sohl|Umfassungs|Entwässerungs)gr(?:a|ä)ben(?:s)?\b", "befund", "Graben (SKOS)"),
+        (r"\b(?:Sand|Holz|Stein|Kasten|Zieh)brunnen(?:s)?\b", "befund", "Brunnen (SKOS)"),
+        (r"\bFundament(?:rest(?:e|en)?|stickung(?:en)?|mauer(?:n)?|graben)\b", "befund", "Fundament (SKOS)"),
+        (r"\b(?:Grauwacke|Kies|Stein)stickung(?:en)?\b", "befund", "Stickung (SKOS)"),
+        (r"\bSiedlungs(?:platz(?:es)?|plätze(?:n)?|schicht(?:en)?|stelle(?:n)?|fläche(?:n)?|reste(?:n)?)\b", "befund", "Siedlung (SKOS)"),
+        (r"\b(?:Bau)?trümmer(?:stelle(?:n)?|feld(?:er)?|fläche(?:n)?|komplex(?:e)?|stätte(?:n)?)\b", "befund", "Trümmerstelle (SKOS)"),
+        (r"\bScheiterhaufen(?:s|rückstände(?:n)?)?\b", "befund", "Scheiterhaufen (SKOS)"),
+        # Fund compounds & ceramic wares
+        (r"\b(?:rauhwandig|glattwandig|tongrundig|schwarzfirnis)(?:e[srnm]?)?\s+(?:Ware|Geschirr|Keramik)\b", "fund", "Gebrauchskeramik (SKOS)"),
+        (r"\b(?:mittel|süd|ost)gallisch(?:e[srnm]?)?(?:\s+(?:Ware|Sigillata|Terra\s+Sigillata))?\b", "fund", "Terra Sigillata (SKOS)"),
+        (r"\b(?:Honig|Koch|Vorrats|Henkel|Stand)t(?:o|ö)pf(?:es|e|en|s)?\b", "fund", "Topf (Behälter) (SKOS)"),
+        (r"\b(?:Einhenkel|Zweihenkel|Henkel|Stand)kr(?:u|ü)g(?:es|e|en|s)?\b", "fund", "Krug (SKOS)"),
+        (r"\b(?:Firnis|Falten|Glanzton|Spruch|Gries|Schrägrand)becher(?:s|n)?\b", "fund", "Becher (SKOS)"),
+        (r"\b(?:Keramik|Gefäß)(?:bruchstück|fragment|rest|scherbe)(?:e|en|es|n|s)?\b", "fund", "Keramik (SKOS)"),
+        (r"\b(?:Dach)?ziegel(?:bruchstück|fragment|rest|brocken)(?:e|en|es|n|s)?\b", "fund", "Ziegel (SKOS)"),
+        (r"\bGlas(?:bruchstück|fragment|rest|stückchen|scherbe)(?:e|en|es|n|s)?\b", "fund", "Glas (SKOS)"),
+        (r"\bBein(?:bruchstück|fragment|rest|scheibe)(?:e|en|es|n|s)?\b", "fund", "Bein (SKOS)"),
+        (r"\b(?:Trass|Kalk|Ziegel)?mörtel(?:s|n|rest(?:e|en)?)?\b", "fund", "Mörtel (SKOS)"),
+        (r"\b(?:Tuff|Sand|Kalk|Basalt)stein(?:brocken|quader(?:n)?|fragment(?:e|en)?)\b", "fund", "Stein (SKOS)"),
+        (r"\b(?:Metall|Eisen|Bronze)n(?:a|ä)gel(?:s|n)?\b", "fund", "Nagel (SKOS)"),
+        (r"\b(?:Bein|Ton|Blei|Spinn)wirtel(?:s|n)?\b", "fund", "Spinnwirtel (SKOS)"),
+        (r"\b(?:Bronze|Silber|Gold|Kupfer)münze(?:n)?\b", "fund", "Münze (SKOS)"),
+    )
+    for pat_str, span_cat, skos_lbl in _ARCH_COMPOUND_PATTERNS:
+        for m in re.finditer(pat_str, raw_text, re.IGNORECASE):
+            st, en = m.span()
+            if _is_negated_span(raw_text, st, en):
+                continue
+            spans.append({
+                "start": st, "end": en, "category": span_cat,
+                "text": raw_text[st:en], "row_id": "",
+                "skos": skos_lbl, "skos_type": "broader",
+            })
+
     # Pass 3: Place & Toponym Scanner (table places + Gazetteer + "Stadtteil / Ortsteil / Richtung / westlich von ...")
     place_candidates: set[str] = set()
     for _, row in df.iterrows():
@@ -525,7 +583,7 @@ def _process_bjb_document(
         section_bounds_by_row[row_id] = (sec_start, sec_end)
 
     _SYNC_SPAN_RE = re.compile(
-        r"^(?:Alzei\s+\d+|Niederbieber\s+\d+|Gose\s+\d+|Arentsburg\s+\d+|Holdeurn\s+\d+|Hofh(?:eim)?\.?\s*\d+|Mayener\s+Ware|Belgische\s+Ware|Pingsdorfer\s+Ware|Rädchensigillata|Knickwandschüssel|Bilderschüssel|Reliefschüssel|Umfassungsmauer|La\s+Graufesenque|Wurt|Halterner\s+Kochtopf|Weinamphore|Soßenamphore|Schrägrandbecher|Kleinfestung|Handelsstation|Bodenverfärbung|Kulturschicht|Brandschicht)",
+        r"^(?:Alzei\s+\d+|Niederbieber\s+\d+|Gose\s+\d+|Arentsburg\s+\d+|Holdeurn\s+\d+|Hofh(?:eim)?\.?\s*\d+|Drag\.?\s*\d+|Haltern\s+\d+|Mayener\s+Ware|Belgische\s+Ware|Pingsdorfer\s+Ware|Rädchensigillata|Knickwandschüssel|Bilderschüssel|Reliefschüssel|Umfassungsmauer|La\s+Graufesenque|Wurt|Halterner\s+Kochtopf|Weinamphore|Soßenamphore|Schrägrandbecher|Kleinfestung|Handelsstation|Bodenverfärbung|Kulturschicht|Brandschicht)",
         re.IGNORECASE,
     )
 

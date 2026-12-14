@@ -494,8 +494,8 @@ class TestPrecisionRecallUpgrades(unittest.TestCase):
         vocab = SkosVocabulary.load()
         for inflected, expected in (
             ("Wohnhäusern", "Wohnhaus"),
-            ("Heiligtums", "Heiligtum (Raum)"),
-            ("Heiligtümern", "Heiligtum (Raum)"),
+            ("Heiligtums", "Heiligtum"),
+            ("Heiligtümern", "Heiligtum"),
             ("Tempelbezirks", "Tempelbezirk"),
             ("Antentempeln", "Antentempel"),
             ("Münzfunde", "Münzfund"),

@@ -338,11 +338,230 @@ def parse_skos_ttl(ttl_path: str | Path) -> dict[str, list[dict[str, Any]]]:
     return data
 
 
-def build_vocab_json(ttl_path: str | Path | None = None, output_json: str | Path | None = None) -> dict[str, list[dict[str, Any]]]:
-    """Parse the SKOS Turtle file and write vocabularies.json."""
-    src = Path(ttl_path) if ttl_path else get_vocab_ttl_path()
+HECTOR_SKOSMOS_API = "https://vocabs.bcdh.uni-bonn.de/rest/v1/hector"
+HECTOR_SKOSMOS_WEB = "https://vocabs.bcdh.uni-bonn.de/hector/de/"
+
+# Official HECTOR archaeological facets mapped to (ArchaeoExtract category, root label, URI)
+# (Excludes 3D technical documentation software concepts so DCC terms never pollute BJB/CVA extraction)
+HECTOR_FACETS: tuple[tuple[str, str, str], ...] = (
+    ("Datierung", "Epoche", "http://vocabs.bcdh.uni-bonn.de/hector_epochs/c_4a572b1e"),
+    ("Datierung", "Chronologisches Raster", "http://vocabs.bcdh.uni-bonn.de/hector_epochs/c_ad7adc66"),
+    ("Datierung", "Kulturen", "http://vocabs.bcdh.uni-bonn.de/hector_heritage_assets/concept_7e6fc993"),
+    ("Befund", "Archäologische Befunde & Bodendenkmäler", "http://vocabs.bcdh.uni-bonn.de/hector_heritage_assets/facet_archaeological_features"),
+    ("Befund", "Architektur und Urbanistik", "http://vocabs.bcdh.uni-bonn.de/hector_heritage_assets/concept_6012dfee"),
+    ("Fund", "Behälter", "http://vocabs.bcdh.uni-bonn.de/hector_heritage_assets/concept_32129e10"),
+    ("Fund", "Realia", "http://vocabs.bcdh.uni-bonn.de/hector_heritage_assets/concept_98867cf5"),
+    ("Fund", "Beleuchtungsgerät", "http://vocabs.bcdh.uni-bonn.de/hector_heritage_assets/concept_4910f4ea"),
+    ("Fund", "Bildhauerei", "http://vocabs.bcdh.uni-bonn.de/hector_heritage_assets/concept_7e334826"),
+    ("Fund", "Material", "http://vocabs.bcdh.uni-bonn.de/hector_heritage_assets/concept_b2501d30"),
+    ("Fund", "Techniken, Stile & Warengruppen", "http://vocabs.bcdh.uni-bonn.de/hector_heritage_assets/facet_techniques_styles_wares"),
+    ("Fund", "Ornament", "http://vocabs.bcdh.uni-bonn.de/hector_heritage_assets/concept_25df5832"),
+)
+
+
+def fetch_hector_skosmos(
+    base_url: str = HECTOR_SKOSMOS_API,
+    *,
+    lang: str = "de",
+    include_alt_labels: bool = True,
+    include_hierarchy: bool = True,
+    timeout: int = 25,
+) -> dict[str, list[dict[str, Any]]]:
+    """Fetch the live official HECTOR SKOS vocabulary from the BCDH Skosmos REST API.
+
+    Traverses all archaeological HECTOR facets in parallel (preserving full SKOS broader hierarchy paths),
+    enriches skos:altLabel synonyms from the Skosmos alphabetical index, and returns the canonical
+    {'Datierung': [...], 'Befund': [...], 'Fund': [...]} dictionary.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+    import urllib.parse
+    import urllib.request
+
+    api = base_url.rstrip("/")
+
+    def _get_json(path: str) -> dict[str, Any]:
+        req = urllib.request.Request(
+            api + path,
+            headers={"Accept": "application/json", "User-Agent": "ArchaeoExtract/0.3"},
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
+    data: dict[str, list[dict[str, Any]]] = {"Datierung": [], "Befund": [], "Fund": []}
+    seen_terms: dict[str, set[str]] = {"Datierung": set(), "Befund": set(), "Fund": set()}
+    items_by_uri: dict[str, list[dict[str, Any]]] = {}
+
+    if include_hierarchy:
+        # Parallel BFS via /children captures every concept AND its exact HECTOR broader hierarchy path!
+        def _fetch_children(node: tuple[str, str, list[str]]) -> tuple[tuple[str, str, list[str]], list[dict[str, Any]]]:
+            cat_name, uri, path = node
+            try:
+                q = urllib.parse.quote(uri, safe="")
+                payload = _get_json(f"/children?uri={q}&lang={lang}")
+                return node, list(payload.get("narrower") or [])
+            except Exception:
+                return node, []
+
+        frontier: list[tuple[str, str, list[str]]] = [
+            (cat, uri, [root_lbl]) for cat, root_lbl, uri in HECTOR_FACETS
+        ]
+        visited: set[tuple[str, str]] = {(cat, uri) for cat, _, uri in HECTOR_FACETS}
+
+        with ThreadPoolExecutor(max_workers=12) as pool:
+            while frontier:
+                next_frontier: list[tuple[str, str, list[str]]] = []
+                for (cat_name, _p_uri, path), kids in pool.map(_fetch_children, frontier):
+                    for rec in kids:
+                        term = str(rec.get("prefLabel") or "").strip()
+                        uri = str(rec.get("uri") or "").strip()
+                        if not term or not uri:
+                            continue
+                        low = term.lower()
+                        if low not in seen_terms[cat_name]:
+                            seen_terms[cat_name].add(low)
+                            entry: dict[str, Any] = {
+                                "term": term,
+                                "alt": [],
+                                "category": cat_name,
+                                "uri": uri,
+                                "path": path,
+                            }
+                            data[cat_name].append(entry)
+                            items_by_uri.setdefault(uri, []).append(entry)
+                        if rec.get("hasChildren") and (cat_name, uri) not in visited:
+                            visited.add((cat_name, uri))
+                            next_frontier.append((cat_name, uri, path + [term]))
+                frontier = next_frontier
+    else:
+        def _fetch_facet(cat_lbl_uri: tuple[str, str, str]) -> tuple[str, list[dict[str, Any]]]:
+            cat_name, _lbl, parent_uri = cat_lbl_uri
+            q = urllib.parse.quote(parent_uri, safe="")
+            payload = _get_json(f"/search?query=*&parent={q}&lang={lang}&unique=true")
+            return cat_name, list(payload.get("results") or [])
+
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            for cat_name, results in pool.map(_fetch_facet, HECTOR_FACETS):
+                for rec in results:
+                    term = str(rec.get("prefLabel") or "").strip()
+                    uri = str(rec.get("uri") or "").strip()
+                    if not term or not uri:
+                        continue
+                    low = term.lower()
+                    if low in seen_terms[cat_name]:
+                        continue
+                    seen_terms[cat_name].add(low)
+                    entry = {"term": term, "alt": [], "category": cat_name, "uri": uri, "path": []}
+                    data[cat_name].append(entry)
+                    items_by_uri.setdefault(uri, []).append(entry)
+
+    # 2. Enrich altLabels from Skosmos alphabetical index (A-Z, 0-9)
+    if include_alt_labels and items_by_uri:
+        letters = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ") + ["0-9"]
+
+        def _fetch_index(ch: str) -> list[dict[str, Any]]:
+            try:
+                payload = _get_json(f"/index/{urllib.parse.quote(ch)}?lang={lang}")
+                return list(payload.get("indexConcepts") or [])
+            except Exception:
+                return []
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            for entries in pool.map(_fetch_index, letters):
+                for rec in entries:
+                    alt = str(rec.get("altLabel") or "").strip()
+                    uri = str(rec.get("uri") or "").strip()
+                    if not alt or uri not in items_by_uri:
+                        continue
+                    for target in items_by_uri[uri]:
+                        if alt.lower() != target["term"].lower() and alt not in target["alt"]:
+                            target["alt"].append(alt)
+
+    return data
+
+
+def merge_local_extensions(
+    data: dict[str, list[dict[str, Any]]],
+    ext_ttl_path: str | Path | None = None,
+) -> tuple[int, int]:
+    """Merge curated local HECTOR extensions (.ttl) into vocab data (adding new concepts & altLabels)."""
+    ext_path = Path(ext_ttl_path) if ext_ttl_path else (get_vocab_json_path().parent / "hector_local_extensions.ttl")
+    if not ext_path.is_file():
+        return 0, 0
+    ttl = ext_path.read_text(encoding="utf-8")
+    prefixes: dict[str, str] = {}
+    for m in re.finditer(r"@prefix\s+([A-Za-z0-9_-]*):\s*<([^>]+)>\s*\.", ttl):
+        prefixes[m.group(1)] = m.group(2)
+
+    def _expand(tok: str) -> str:
+        t = tok.strip()
+        if t.startswith("<") and t.endswith(">"):
+            return t[1:-1]
+        if ":" in t:
+            pre, loc = t.split(":", 1)
+            if pre in prefixes:
+                return prefixes[pre] + loc
+        return t
+
+    added_concepts = 0
+    added_alts = 0
+    for blk in re.split(r"\.\s*(?:\r?\n|$)", ttl):
+        clean = re.sub(r"^\s*#.*$", "", blk, flags=re.MULTILINE).strip()
+        if not clean or clean.startswith("@prefix") or clean.startswith("@base"):
+            continue
+        if "skos:prefLabel" not in clean:
+            continue
+        sm = re.match(r"^(\S+)\s+([\s\S]+)$", clean)
+        if not sm:
+            continue
+        uri = _expand(sm.group(1))
+        body = sm.group(2)
+        pref_m = re.search(r'skos:prefLabel\s+"([^"]+)"', body)
+        if not pref_m:
+            continue
+        pref = pref_m.group(1).strip()
+        subj_m = re.search(r'dct:subject\s+"([^"]+)"', body)
+        cat = subj_m.group(1).strip() if subj_m else "Fund"
+        if cat not in ("Datierung", "Befund", "Fund"):
+            cat = "Fund"
+        alts: list[str] = []
+        for am in re.finditer(r'skos:altLabel\s+([^\.;]+)', body):
+            for lit in re.findall(r'"([^"]+)"', am.group(1)):
+                if lit.strip() and lit.strip() not in alts:
+                    alts.append(lit.strip())
+
+        bucket = data.setdefault(cat, [])
+        existing = next((it for it in bucket if str(it.get("term", "")).strip().lower() == pref.lower()), None)
+        if existing is not None:
+            cur_alts = list(existing.get("alt") or [])
+            cur_low = {a.lower() for a in cur_alts}
+            for a in alts:
+                if a.lower() not in cur_low:
+                    cur_alts.append(a)
+                    cur_low.add(a.lower())
+                    added_alts += 1
+            existing["alt"] = cur_alts
+        else:
+            bucket.append({"term": pref, "uri": uri, "alt": alts, "path": f"{cat} › HECTOR-Erweiterung"})
+            added_concepts += 1
+
+    return added_concepts, added_alts
+
+
+def build_vocab_json(
+    ttl_path: str | Path | None = None,
+    output_json: str | Path | None = None,
+    *,
+    from_hector: bool = True,
+    hector_api_url: str = HECTOR_SKOSMOS_API,
+) -> dict[str, list[dict[str, Any]]]:
+    """Sync the official HECTOR SKOS vocabulary from Skosmos (default) or parse a local TTL file, and write vocabularies.json."""
     dst = Path(output_json) if output_json else get_vocab_json_path()
-    data = parse_skos_ttl(src)
+    if ttl_path or not from_hector:
+        src = Path(ttl_path) if ttl_path else get_vocab_ttl_path()
+        data = parse_skos_ttl(src)
+    else:
+        data = fetch_hector_skosmos(hector_api_url)
+    merge_local_extensions(data)
     dst.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     return data
 

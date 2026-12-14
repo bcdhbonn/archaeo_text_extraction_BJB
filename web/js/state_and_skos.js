@@ -17,11 +17,17 @@
         let currentSuggestions = [];
         let activeSuggestionIndex = 0;
 
-        // SKOS Source & Vocab State
-        let skosSourceMode = localStorage.getItem('skos_source_mode') || 'local'; // 'local' | 'server'
-        let skosServerEndpoint = localStorage.getItem('skos_server_endpoint') || 'https://vocabs.bcdh.uni-bonn.de/rest/v1/LVR_Fundansprachen';
+        // SKOS Source & Vocab State (defaults to live BCDH HECTOR Skosmos)
+        const DEFAULT_HECTOR_ENDPOINT = 'https://vocabs.bcdh.uni-bonn.de/rest/v1/hector';
+        const DEFAULT_HECTOR_LABEL = 'HECTOR SKOS (vocabs.bcdh.uni-bonn.de/hector)';
+        let skosSourceMode = localStorage.getItem('skos_source_mode') || 'server'; // 'server' (live HECTOR) | 'local'
+        let skosServerEndpoint = localStorage.getItem('skos_server_endpoint') || DEFAULT_HECTOR_ENDPOINT;
+        if (skosServerEndpoint.includes('LVR_Fundansprachen')) {
+            skosServerEndpoint = DEFAULT_HECTOR_ENDPOINT;
+            localStorage.setItem('skos_server_endpoint', DEFAULT_HECTOR_ENDPOINT);
+        }
         let activeLocalVocab = EMBEDDED_VOCAB;
-        let currentVocabFileName = localStorage.getItem('skos_local_file_name') || 'arch_vocab_rhineland.ttl (Standard)';
+        let currentVocabFileName = localStorage.getItem('skos_local_file_name') || DEFAULT_HECTOR_LABEL;
         let popoverServerDebounceTimer = null;
         let serverConnectionStatus = 'unknown'; // 'unknown' | 'online' | 'error'
 
@@ -55,10 +61,20 @@
         // =====================================================================
 
         function initSkosSource() {
-            // Restore saved source mode or default to local
-            skosSourceMode = localStorage.getItem('skos_source_mode') || 'local';
-            skosServerEndpoint = localStorage.getItem('skos_server_endpoint') || 'https://vocabs.bcdh.uni-bonn.de/rest/v1/LVR_Fundansprachen';
-            currentVocabFileName = localStorage.getItem('skos_local_file_name') || 'arch_vocab_rhineland.ttl (Standard)';
+            // Default to live HECTOR Skosmos server (auto-migrating legacy LVR_Fundansprachen settings)
+            skosSourceMode = localStorage.getItem('skos_source_mode') || 'server';
+            skosServerEndpoint = localStorage.getItem('skos_server_endpoint') || DEFAULT_HECTOR_ENDPOINT;
+            if (skosServerEndpoint.includes('LVR_Fundansprachen')) {
+                skosServerEndpoint = DEFAULT_HECTOR_ENDPOINT;
+                localStorage.setItem('skos_server_endpoint', DEFAULT_HECTOR_ENDPOINT);
+                skosSourceMode = 'server';
+                localStorage.setItem('skos_source_mode', 'server');
+            }
+            currentVocabFileName = localStorage.getItem('skos_local_file_name') || DEFAULT_HECTOR_LABEL;
+            if (currentVocabFileName.includes('arch_vocab_rhineland.ttl')) {
+                currentVocabFileName = DEFAULT_HECTOR_LABEL;
+                localStorage.setItem('skos_local_file_name', DEFAULT_HECTOR_LABEL);
+            }
             
             // Check if user has a custom cached local vocab in localStorage
             try {
@@ -73,7 +89,7 @@
                     if (hasFlawedFund) {
                         console.warn('Alte fehlerhafte Vokabular-Zwischenspeicherung erkannt (Grube im Fund). Setze auf sauberes Original-Vokabular zurück.');
                         localStorage.removeItem('custom_local_vocab_data');
-                        currentVocabFileName = 'arch_vocab_rhineland.ttl (Standard)';
+                        currentVocabFileName = DEFAULT_HECTOR_LABEL;
                         localStorage.setItem('skos_local_file_name', currentVocabFileName);
                         activeLocalVocab = EMBEDDED_VOCAB;
                     } else {
@@ -279,7 +295,7 @@
         // Reset to embedded default local vocabulary
         function resetToDefaultLocalVocab() {
             activeLocalVocab = EMBEDDED_VOCAB;
-            currentVocabFileName = 'arch_vocab_rhineland.ttl (Standard)';
+            currentVocabFileName = DEFAULT_HECTOR_LABEL;
             localStorage.removeItem('custom_local_vocab_data');
             localStorage.setItem('skos_local_file_name', currentVocabFileName);
             initVocabIndex();

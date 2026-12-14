@@ -7,7 +7,8 @@ from pathlib import Path
 
 from .config import DEFAULT_GEMINI_MODEL, ensure_utf8_stdout, find_pdf, get_project_root
 from .editor_builder import build_standalone_editor
-from .embeddings import HybridSkosLinker, build_skos_embeddings
+from .embeddings import HybridSkosLinker, build_skos_embeddings, export_embedding_map
+from .skos_viewer import build_skos_viewer
 from .eval_harness import evaluate_predictions, learn_fewshots_from_project
 from .extractors import get_extractor, list_profiles
 from .gis import export_cidoc_crm_jsonld, export_geojson, georeference_record
@@ -140,10 +141,13 @@ def _cmd_read_pdf(args: argparse.Namespace) -> int:
 
 
 def _cmd_build_vocab(args: argparse.Namespace) -> int:
-    data = build_vocab_json(args.ttl, args.out)
-    print("✅ SKOS vocabularies.json updated:")
+    use_hector = not bool(args.ttl)
+    data = build_vocab_json(args.ttl, args.out, from_hector=use_hector)
+    src_label = f"local TTL ({args.ttl})" if args.ttl else "live HECTOR Skosmos (https://vocabs.bcdh.uni-bonn.de/hector/de/)"
+    print(f"✅ SKOS vocabularies.json synced from {src_label}:")
     for cat in ("Datierung", "Befund", "Fund"):
-        print(f"   • {cat}: {len(data.get(cat, []))} concepts")
+        alt_cnt = sum(len(x.get("alt") or []) for x in data.get(cat, []))
+        print(f"   • {cat}: {len(data.get(cat, []))} concepts ({alt_cnt} altLabels)")
     return 0
 
 
@@ -189,6 +193,20 @@ def _cmd_learn(args: argparse.Namespace) -> int:
 def _cmd_build_embeddings(args: argparse.Namespace) -> int:
     out = build_skos_embeddings(out_npz_path=args.out)
     print(f"✅ Dense SKOS embeddings created: {out} ({out.stat().st_size / 1024:.1f} KB)")
+    return 0
+
+
+def _cmd_plot_embeddings(args: argparse.Namespace) -> int:
+    html_p, png_p = export_embedding_map(npz_path=args.npz, html_out=args.html, png_out=args.png)
+    print(f"🗺️ Interactive HECTOR embedding map created: {html_p}")
+    if png_p:
+        print(f"🖼️ High-res 300-DPI paper figure created:  {png_p}")
+    return 0
+
+
+def _cmd_build_skos_viewer(args: argparse.Namespace) -> int:
+    out = build_skos_viewer(npz_path=args.npz, html_out=args.out)
+    print(f"✨ Standalone English SKOS Embedding & Hierarchy Viewer created: {out} ({out.stat().st_size / 1024:.1f} KB)")
     return 0
 
 
@@ -272,10 +290,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_read.add_argument("--out", default=None, help="Output file (.txt)")
     p_read.set_defaults(func=_cmd_read_pdf)
 
-    p_voc = sub.add_parser("build-vocab", help="Rebuild vocabularies.json from SKOS Turtle (.ttl)")
-    p_voc.add_argument("--ttl", default=None, help="Path to .ttl file")
+    p_voc = sub.add_parser("build-vocab", help="Sync vocabularies.json from live HECTOR Skosmos (default) or a local .ttl file")
+    p_voc.add_argument("--ttl", default=None, help="Optional local .ttl file (overrides live HECTOR Skosmos)")
     p_voc.add_argument("--out", default=None, help="Output path for vocabularies.json")
     p_voc.set_defaults(func=_cmd_build_vocab)
+
+    p_sync = sub.add_parser("sync-hector", help="Sync official HECTOR vocabulary from https://vocabs.bcdh.uni-bonn.de/rest/v1/hector")
+    p_sync.add_argument("--ttl", default=None, help=argparse.SUPPRESS)
+    p_sync.add_argument("--out", default=None, help="Output path for vocabularies.json")
+    p_sync.set_defaults(func=_cmd_build_vocab)
 
     p_ed = sub.add_parser("build-editor", help="Rebuild standalone annotation_editor.html")
     p_ed.set_defaults(func=_cmd_build_editor)
@@ -300,6 +323,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_emb = sub.add_parser("build-embeddings", help="Build dense embeddings (vocab_embeddings.npz) for all SKOS concepts")
     p_emb.add_argument("--out", default=None, help="Output path (.npz)")
     p_emb.set_defaults(func=_cmd_build_embeddings)
+
+    p_plt = sub.add_parser("plot-embeddings", help="Export 2D/3D t-SNE semantic embedding map (interactive HTML + 300-DPI PNG)")
+    p_plt.add_argument("--npz", default=None, help="Path to vocab_embeddings.npz")
+    p_plt.add_argument("--html", default=None, help="Output HTML path (default: hector_embedding_map.html)")
+    p_plt.add_argument("--png", default=None, help="Output PNG path (default: hector_embedding_map.png)")
+    p_plt.set_defaults(func=_cmd_plot_embeddings)
+
+    p_sv = sub.add_parser("build-skos-viewer", help="Build standalone English SKOS Embedding & Hierarchy Viewer (skos_embedding_viewer.html)")
+    p_sv.add_argument("--npz", default=None, help="Path to vocab_embeddings.npz")
+    p_sv.add_argument("--out", default=None, help="Output HTML path (default: skos_embedding_viewer.html)")
+    p_sv.set_defaults(func=_cmd_build_skos_viewer)
 
     p_link = sub.add_parser("link-term", help="Semantic Hybrid-RRF SKOS entity linking for a query term")
     p_link.add_argument("term", help="Query term or paraphrase (e.g. 'Verhüttungsrückstände')")

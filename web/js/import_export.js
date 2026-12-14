@@ -31,8 +31,12 @@
                         massnahme_id: r.massnahme || '-',
                         massnahme_art: r.massnahme_art || '-',
                         datierung_norm: joinNorm(r.datierung),
+                        start_year: r.start_year != null ? Number(r.start_year) : null,
+                        end_year: r.end_year != null ? Number(r.end_year) : null,
                         befunde_norm: joinNorm(r.befunde),
                         funde_norm: joinNorm(r.funde),
+                        is_literature_reference: Boolean(r.is_literature_reference),
+                        has_uncertainty: Boolean(r.has_uncertainty),
                         lat: r.lat != null && r.lat !== '' ? Number(r.lat) : null,
                         lon: r.lon != null && r.lon !== '' ? Number(r.lon) : null,
                         verified: true
