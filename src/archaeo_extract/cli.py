@@ -252,6 +252,22 @@ def _cmd_kg_query(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_kg_export_n4o(args: argparse.Namespace) -> int:
+    import json
+    from .knowledge_graph import export_records_to_n4o_rdf
+
+    out_path = Path(args.out)
+    if args.input:
+        records = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        st = export_records_to_n4o_rdf(records, out_path, fmt=args.format)
+    else:
+        kg = ArchaeoKnowledgeGraph(args.db)
+        st = kg.export_n4o_rdf(out_path, fmt=args.format)
+        kg.close()
+    print(f"🌐 NFDI4Objects Knowledge Graph exported -> {out_path} ({st['records']} records, {st['triples']} triples, {st['hector_links']} HECTOR links, {st['geometries']} GeoSPARQL geometries)")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="archaeo-extract",
@@ -350,6 +366,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_kgq.add_argument("--db", default=None, help="Path to SQLite DB")
     p_kgq.add_argument("--geojson", default=None, help="Optional: export results directly as QGIS GeoJSON")
     p_kgq.set_defaults(func=_cmd_kg_query)
+
+    p_n4o = sub.add_parser("kg-export-n4o", help="Export BJB/CVA data as NFDI4Objects RDF (CIDOC-CRM + CRMarchaeo + GeoSPARQL + PROV-O + HECTOR URIs)")
+    p_n4o.add_argument("--input", default=None, help="Optional: JSON file (e.g. Gold Standard or *_extracted.json); defaults to SQLite KG")
+    p_n4o.add_argument("--db", default=None, help="Path to SQLite DB (when --input is omitted)")
+    p_n4o.add_argument("--out", default="bjb_n4o_kg.ttl", help="Output RDF path (default: bjb_n4o_kg.ttl)")
+    p_n4o.add_argument("--format", default="turtle", choices=["turtle", "json-ld", "nt"], help="RDF serialization format")
+    p_n4o.set_defaults(func=_cmd_kg_export_n4o)
 
     return parser
 

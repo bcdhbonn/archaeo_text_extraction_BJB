@@ -216,3 +216,34 @@ def parse_chronology_span(text: str) -> tuple[int | None, int | None]:
     if not chosen:
         return _parse_single_chronology_span(s)
     return min(x[0] for x in chosen), max(x[1] for x in chosen)
+
+
+_CENTURY_RANGE_RE = re.compile(
+    r"\b(\d{1,2})\.\s*(?:[-–]|bis|und|u\.|/)\s*(\d{1,2})\.\s*(?:Jh\.?|Jhs\.?|Jahrh(?:undert(?:s|es)?)?)(?:\s*(v\.\s*Chr\.?|n\.\s*Chr\.?))?",
+    re.IGNORECASE,
+)
+
+
+def expand_century_ranges(text: str) -> list[str]:
+    """Expand inclusive century ranges like '1.–4. Jh.' into all individual HECTOR SKOS centuries:
+    ['1. Jahrhundert n. Chr. (SKOS)', '2. Jahrhundert n. Chr. (SKOS)', '3. Jahrhundert n. Chr. (SKOS)', '4. Jahrhundert n. Chr. (SKOS)'].
+    """
+    if not text or not isinstance(text, str):
+        return []
+    out: list[str] = []
+    seen: set[str] = set()
+    for m in _CENTURY_RANGE_RE.finditer(text):
+        c1, c2 = int(m.group(1)), int(m.group(2))
+        era_raw = (m.group(3) or "").lower()
+        is_bc = "v." in era_raw
+        era_lbl = "v. Chr." if is_bc else "n. Chr."
+        lo, hi = min(c1, c2), max(c1, c2)
+        if hi - lo > 10 or lo < 1 or hi > 21:
+            continue
+        seq = range(hi, lo - 1, -1) if is_bc else range(lo, hi + 1)
+        for c in seq:
+            lbl = f"{c}. Jahrhundert {era_lbl} (SKOS)"
+            if lbl not in seen:
+                seen.add(lbl)
+                out.append(lbl)
+    return out

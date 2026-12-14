@@ -724,7 +724,7 @@
 
                 const martIcons = {
                     'Prospektion': '📡', 'Baubeobachtung': '🏗️', 'Begehung': '🔎',
-                    'Ausgrabung': '⛏️', 'Zufallsfund': '🎲', 'Literaturverweis': '📚'
+                    'Ausgrabung': '⛏️', 'Zufallsfund': '🎲', 'Literaturverweis': '📚', 'Unklar': '❔'
                 };
                 const martLabel = r.massnahme_art && r.massnahme_art !== '-' ? r.massnahme_art : '';
                 const martBadge = martLabel
@@ -1013,6 +1013,7 @@
                 { icon: '🏆', label: 'Goldstandard JSON (nur ✓ Geprüft) exportieren', cat: 'Export', run: () => exportGoldStandardJSON() },
                 { icon: '📊', label: 'CSV (Teilkomplexe / Gräber, normalisiert) exportieren', cat: 'Export', run: () => exportSubcomplexesCSV() },
                 { icon: '🔗', label: 'CIDOC-CRM JSON-LD exportieren', cat: 'Export', run: () => exportCidocCrmJsonLd() },
+                { icon: '🌐', label: 'NFDI4Objects Knowledge Graph (.ttl) exportieren', cat: 'Export', run: () => exportN4oTurtle() },
                 { icon: '💾', label: 'Projekt speichern (.archaeo.json)', cat: 'Projekt', run: () => saveArchaeoProjectFile() },
                 { icon: '🧩', label: 'Profile verwalten / JSON importieren', cat: 'Profil', run: () => openProfileManagerModal() },
                 { icon: '🖼️', label: 'CVA Tafel-Viewer (Formen, Figuren & Motive auf Bildern)', cat: 'CVA', run: () => openCvaPlateModal() },

@@ -298,6 +298,17 @@ class TestPrecisionRecallUpgrades(unittest.TestCase):
             )
             st = kg.stats()
             self.assertEqual(st["observations"], 2)
+
+            # Verify NFDI4Objects RDF/Turtle export (CIDOC-CRM + CRMarchaeo + GeoSPARQL + PROV-O + HECTOR URIs)
+            n4o_path = Path(tmp) / "test_n4o.ttl"
+            n4o_stats = kg.export_n4o_rdf(n4o_path)
+            self.assertEqual(n4o_stats["records"], 2)
+            self.assertGreater(n4o_stats["triples"], 20)
+            self.assertGreaterEqual(n4o_stats["hector_links"], 1)
+            from rdflib import Graph
+            rg = Graph()
+            rg.parse(n4o_path, format="turtle")
+            self.assertEqual(len(rg), n4o_stats["triples"])
             self.assertEqual(st["georeferenced"], 2)
             rows = kg.query_sql("SELECT * FROM observations WHERE profile='cva' AND ort LIKE '%Argos%' AND start_year < -700")
             self.assertEqual(len(rows), 1)
@@ -453,6 +464,7 @@ class TestPrecisionRecallUpgrades(unittest.TestCase):
         self.assertEqual(normalize_massnahme_art("Feldbegehung"), "Begehung")
         self.assertEqual(normalize_massnahme_art("Geomagnetik"), "Prospektion")
         self.assertEqual(normalize_massnahme_art("", "Zu neuen Funden s. o. S. 251."), "Literaturverweis")
+        self.assertEqual(normalize_massnahme_art("", "Auf der ersten Sohle des Tagebaues geborgen."), "Unklar")
 
         # Sprint 1B: SKOS postprocess guards (kelt. != Germanisch, Ofen stays Befund, no Römische Eisenzeit)
         vocab = SkosVocabulary.load()

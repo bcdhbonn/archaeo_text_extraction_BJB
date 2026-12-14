@@ -672,11 +672,16 @@ def normalize_massnahme_art(raw_art: str, context_text: str = "") -> str:
     """
     src = f"{raw_art or ''} {context_text[:280] if context_text else ''}".lower()
     raw_low = (raw_art or "").strip().lower()
-    # Explicit pure literature cross-reference ("s. o. S. 251", "siehe Ausgr. im Rheinland...", "vgl. ...")
+    # Explicit pure literature cross-reference ("s. o. S. 251", "Zu ... vgl. H. Berkel, Arch. Rheinland 2008, 81-83")
     if any(k in raw_low for k in ("literatur", "verweis", "fundvorlage", "fund vorlage")):
         return "Literaturverweis"
-    if context_text and len(context_text.strip()) < 260 and re.search(r"\b(?:s\.\s*[ou]\.\s*S\.|siehe\s+[A-Z]|vgl\.\s+(?:oben|unten|Arch\.|Ausgr\.))", context_text, re.IGNORECASE):
-        if not re.search(r"\b(?:ausgrabung|grabung|begehung|baubeobachtung|fand(?:en)?\s+sich|kamen\s+zutage)\b", context_text, re.IGNORECASE):
+    ctx_strip = (context_text or "").strip()
+    if ctx_strip and len(ctx_strip) < 340 and re.search(
+        r"\b(?:s\.\s*[ou]\.\s*S\.|siehe\s+[A-Z]|vgl\.\s+(?:oben|unten|Arch\.|Ausgr\.)|Zu[mr]?\s+[^.]{3,240}?\b(?:vgl\.|siehe|s\.\s*[ou]\.)|vgl\.[^.]{0,120}(?:Arch\.\s*Rheinland|Ausgr\.\s*im\s*Rheinland|Bonner\s*Jahrb\.))",
+        ctx_strip,
+        re.IGNORECASE,
+    ):
+        if not re.search(r"\b(?:fand(?:en)?\s+sich|kamen\s+zutage|Verbleib:|Suchschnitt|Grabungsfl)\b", ctx_strip, re.IGNORECASE):
             return "Literaturverweis"
     if any(k in raw_low for k in ("luftbild", "geophysik", "geomagnetik", "georadar", "prospektion", "bohrung", "sondage", "feldsondierung", "sondierung")):
         return "Prospektion"
@@ -686,11 +691,13 @@ def normalize_massnahme_art(raw_art: str, context_text: str = "") -> str:
         return "Baubeobachtung"
     if any(k in raw_low for k in ("ausgrabung", "grabung", "rettungsgrabung", "notgrabung", "notbergung", "forschungsgrabung", "testgrabung", "untersuchung")):
         return "Ausgrabung"
-    if any(k in raw_low for k in ("zufallsfund", "einzelfund", "fundmeldung", "funderfassung")):
+    if any(k in raw_low for k in ("zufallsfund", "einzelfund")):
         return "Zufallsfund"
-    # Fallback to context-based detection mapped to 6-value vocabulary
+    if any(k in raw_low for k in ("unklar", "unbestimmt", "unbekannt")):
+        return "Unklar"
+    # Fallback to context-based detection mapped to controlled 7-value vocabulary (never guess Zufallsfund!)
     det = detect_massnahme_art(src)
-    map_6 = {
+    map_7 = {
         "Luftbildprospektion": "Prospektion",
         "Geophysik": "Prospektion",
         "Sondage": "Prospektion",
@@ -700,10 +707,10 @@ def normalize_massnahme_art(raw_art: str, context_text: str = "") -> str:
         "Baubeobachtung": "Baubeobachtung",
         "Feldbegehung": "Begehung",
         "Zufallsfund": "Zufallsfund",
-        "Fundmeldung": "Zufallsfund",
-        "Unbestimmt": "Zufallsfund",
+        "Fundmeldung": "Unklar",
+        "Unbestimmt": "Unklar",
     }
-    return map_6.get(det, "Zufallsfund")
+    return map_7.get(det, "Unklar")
 
 
 def expand_compound_phrases(text_value: str) -> list[str]:
@@ -1302,9 +1309,9 @@ class SkosVocabulary:
         b_list = final_b_list
 
         _EMPTY_PLACEHOLDERS = {
-            "keine angaben", "keine angabe", "ohne funde", "keine funde",
+            "keine angaben", "keine angabe", "ohne funde", "keine funde", "kein fund",
             "ohne datierende funde", "keine datierenden funde", "ohne befunde",
-            "keine befunde", "ohne befund", "unbekannt", "nicht angegeben", "n/a",
+            "keine befunde", "kein befund", "ohne befund", "unbekannt", "nicht angegeben", "n/a",
             "fund (objekt)", "fund", "befund", "flur",
         }
         raw_dat_low = str(item.get("datierung_roh", "") or "").lower()

@@ -56,6 +56,107 @@
             a.click();
         }
 
+        // Export active document as NFDI4Objects (N4O) RDF/Turtle (CIDOC-CRM + CRMarchaeo + GeoSPARQL + PROV-O + HECTOR URIs)
+        function exportN4oTurtle() {
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            if (!docData) return;
+            const rows = (currentAnnotationMode === 'manual' && (docData.manual_table_rows || []).length > 0)
+                ? docData.manual_table_rows
+                : (docData.table_rows || []);
+            const escLit = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\r?\n/g, ' ');
+            const slug = (s) => String(s || 'item').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 56) || 'item';
+            const lookupHectorUri = (term) => {
+                const key = String(term || '').replace(/\s*\(skos\)\s*$/i, '').trim().toLowerCase();
+                if (!key || typeof activeLocalVocab === 'undefined') return '';
+                for (const cat of Object.keys(activeLocalVocab || {})) {
+                    for (const it of (activeLocalVocab[cat] || [])) {
+                        if (String(it.term || '').toLowerCase() === key && it.uri) return it.uri;
+                        if (Array.isArray(it.alt) && it.alt.some(a => String(a || '').toLowerCase() === key) && it.uri) return it.uri;
+                    }
+                }
+                return '';
+            };
+            const splitTerms = (val) => {
+                const raw = Array.isArray(val) ? val.join(', ') : String(val || '');
+                return raw.split(/[,;|]+/).map(t => t.replace(/\s*\(skos\)\s*$/i, '').trim()).filter(t => t && t !== '-');
+            };
+
+            const docSlug = slug(activeDocKey);
+            const lines = [
+                '@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .',
+                '@prefix crmarchaeo: <http://www.cidoc-crm.org/extensions/crmarchaeo/> .',
+                '@prefix crmsci: <http://www.cidoc-crm.org/extensions/crmsci/> .',
+                '@prefix geo: <http://www.opengis.net/ont/geosparql#> .',
+                '@prefix prov: <http://www.w3.org/ns/prov#> .',
+                '@prefix dct: <http://purl.org/dc/terms/> .',
+                '@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .',
+                '@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .',
+                '@prefix bjb: <https://data.bcdh.uni-bonn.de/archaeoextract/bjb/> .',
+                '',
+                'bjb:agent_ArchaeoExtract a prov:SoftwareAgent ; rdfs:label "ArchaeoExtract Hybrid SKOS+Embedding Pipeline"@en .',
+                `bjb:source_${docSlug} a prov:Entity ; dct:title "${escLit(activeDocKey)}" .`,
+                ''
+            ];
+
+            rows.forEach((r, idx) => {
+                const i = idx + 1;
+                const ev = `bjb:event_${docSlug}_${i}`;
+                const pl = `bjb:place_${docSlug}_${i}`;
+                const ort = r.ort || '-';
+                const mid = r.massnahme || '-';
+                const mart = r.massnahme_art || 'Untersuchung';
+                const extraType = mart.toLowerCase() === 'ausgrabung' ? ', crmarchaeo:A1_Excavation_Process_Unit' : '';
+                lines.push(`${ev} a crmsci:S19_Encounter_Event${extraType} ;`);
+                lines.push(`    rdfs:label "${escLit(mid !== '-' ? `${ort} (${mid})` : ort)}"@de ;`);
+                lines.push(`    crm:P2_has_type "${escLit(mart)}"@de ;`);
+                lines.push(`    crm:P7_took_place_at ${pl} ;`);
+                lines.push(`    prov:wasDerivedFrom bjb:source_${docSlug} ;`);
+                lines.push(`    prov:wasAttributedTo bjb:agent_ArchaeoExtract ;`);
+                if (r.page && r.page !== '-') lines.push(`    dct:bibliographicCitation "${escLit(activeDocKey + ', S. ' + r.page)}" ;`);
+                if (r.verified) lines.push(`    bjb:verified true ;`);
+                if (r.has_uncertainty) lines.push(`    bjb:hasUncertainty true ;`);
+
+                const dats = splitTerms(r.datierung);
+                if (dats.length || r.start_year != null || r.end_year != null) {
+                    lines.push(`    crm:P4_has_time-span bjb:timespan_${docSlug}_${i} ;`);
+                }
+                const befs = splitTerms(r.befunde);
+                befs.forEach((b, bi) => lines.push(`    crmarchaeo:AP15_is_or_contains_remains_of bjb:feature_${docSlug}_${i}_${bi + 1} ;`));
+                const fnds = splitTerms(r.funde);
+                fnds.forEach((f, fi) => lines.push(`    crmsci:O19_has_found_object bjb:object_${docSlug}_${i}_${fi + 1} ;`));
+                lines[lines.length - 1] = lines[lines.length - 1].replace(/ ;$/, ' .');
+
+                lines.push(`${pl} a crm:E53_Place ; rdfs:label "${escLit(r.kreis && r.kreis !== '-' ? `${ort}, ${r.kreis}` : ort)}"@de` +
+                    (r.lat != null && r.lon != null && r.lat !== '' && r.lon !== ''
+                        ? ` ; geo:hasGeometry [ a geo:Geometry ; geo:asWKT "POINT(${Number(r.lon).toFixed(6)} ${Number(r.lat).toFixed(6)})"^^geo:wktLiteral ] .`
+                        : ' .'));
+
+                if (dats.length || r.start_year != null || r.end_year != null) {
+                    const tsParts = [`bjb:timespan_${docSlug}_${i} a crm:E52_Time-Span`];
+                    if (dats.length) tsParts.push(`rdfs:label "${escLit(dats.join(', '))}"@de`);
+                    if (r.start_year != null) tsParts.push(`crm:P82a_begin_of_the_begin ${parseInt(r.start_year, 10)}`);
+                    if (r.end_year != null) tsParts.push(`crm:P82b_end_of_the_end ${parseInt(r.end_year, 10)}`);
+                    dats.forEach(dt => { const u = lookupHectorUri(dt); if (u) tsParts.push(`crm:P2_has_type <${u}>`); });
+                    lines.push(tsParts.join(' ; ') + ' .');
+                }
+                befs.forEach((b, bi) => {
+                    const u = lookupHectorUri(b);
+                    lines.push(`bjb:feature_${docSlug}_${i}_${bi + 1} a crmarchaeo:A8_Stratigraphic_Unit ; rdfs:label "${escLit(b)}"@de` + (u ? ` ; crm:P2_has_type <${u}> .` : ' .'));
+                });
+                fnds.forEach((f, fi) => {
+                    const u = lookupHectorUri(f);
+                    lines.push(`bjb:object_${docSlug}_${i}_${fi + 1} a crm:E22_Human-Made_Object ; rdfs:label "${escLit(f)}"@de` + (u ? ` ; crm:P2_has_type <${u}> .` : ' .'));
+                });
+                lines.push('');
+            });
+
+            const blob = new Blob([lines.join('\n')], { type: 'text/turtle;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${docSlug}_n4o_kg.ttl`;
+            a.click();
+        }
+
         // Export Normalized Subcomplexes / Graves CSV (1 row per grave/complex with parent_massnahme_id)
         function exportSubcomplexesCSV() {
             const docData = EMBEDDED_DOCS[activeDocKey];

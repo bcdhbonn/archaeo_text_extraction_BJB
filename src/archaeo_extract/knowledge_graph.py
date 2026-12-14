@@ -266,3 +266,196 @@ Frage: {question}"""
             geojson_out = str(export_geojson(rows, export_geojson_path, name="ArchaeoKG_Query"))
 
         return {"question": question, "sql": sql, "count": len(rows), "rows": rows, "geojson": geojson_out}
+
+    def export_n4o_rdf(
+        self,
+        output_path: str | Path,
+        *,
+        vocab_path: str | Path | None = None,
+        fmt: str = "turtle",
+    ) -> dict[str, int]:
+        """Export all observations in the SQLite Knowledge Graph as NFDI4Objects-compliant RDF (CIDOC-CRM + CRMarchaeo + GeoSPARQL + PROV-O)."""
+        rows = self.query_sql("SELECT * FROM observations")
+        return export_records_to_n4o_rdf(rows, output_path, vocab_path=vocab_path, fmt=fmt)
+
+
+def _slugify_uri(text: str) -> str:
+    s = re.sub(r"[^a-zA-Z0-9_-]+", "_", (text or "item").strip()).strip("_")
+    return s[:64] or "item"
+
+
+def _split_clean_terms(val: Any) -> list[str]:
+    if not val:
+        return []
+    raw = ", ".join(str(x) for x in val) if isinstance(val, list) else str(val)
+    out: list[str] = []
+    for tok in re.split(r"[,;|]+", raw):
+        clean = re.sub(r"\s*\(skos\)\s*", "", tok, flags=re.IGNORECASE).strip()
+        if clean and clean not in ("-", "none", "nan", "None"):
+            out.append(clean)
+    return out
+
+
+def export_records_to_n4o_rdf(
+    records: list[dict[str, Any]],
+    output_path: str | Path,
+    *,
+    vocab_path: str | Path | None = None,
+    base_uri: str = "https://data.bcdh.uni-bonn.de/archaeoextract/bjb/",
+    fmt: str = "turtle",
+) -> dict[str, int]:
+    """Export BJB/CVA records into an NFDI4Objects-aligned RDF graph (CIDOC-CRM 7.1, CRMarchaeo, CRMsci, GeoSPARQL, PROV-O, HECTOR SKOS)."""
+    from rdflib import Graph, Literal, Namespace, RDF, RDFS, URIRef
+    from rdflib.namespace import DCTERMS, SKOS, XSD
+
+    from .config import get_vocab_json_path
+
+    CRM = Namespace("http://www.cidoc-crm.org/cidoc-crm/")
+    CRMARCH = Namespace("http://www.cidoc-crm.org/extensions/crmarchaeo/")
+    CRMSCI = Namespace("http://www.cidoc-crm.org/extensions/crmsci/")
+    GEO = Namespace("http://www.opengis.net/ont/geosparql#")
+    PROV = Namespace("http://www.w3.org/ns/prov#")
+    BJB = Namespace(base_uri)
+    HA = Namespace("http://vocabs.bcdh.uni-bonn.de/hector_heritage_assets/")
+    HEP = Namespace("http://vocabs.bcdh.uni-bonn.de/hector_epochs/")
+
+    # Build fast term -> official HECTOR URI lookup
+    vpath = Path(vocab_path) if vocab_path else get_vocab_json_path()
+    hector_uri_by_term: dict[str, str] = {}
+    if vpath.is_file():
+        vdata = json.loads(vpath.read_text(encoding="utf-8"))
+        for _cat, items in vdata.items():
+            for it in items:
+                u = str(it.get("uri") or "").strip()
+                t = str(it.get("term") or "").strip().lower()
+                if u and t:
+                    hector_uri_by_term.setdefault(t, u)
+                for a in it.get("alt") or []:
+                    al = str(a or "").strip().lower()
+                    if u and al:
+                        hector_uri_by_term.setdefault(al, u)
+
+    g = Graph()
+    g.bind("crm", CRM)
+    g.bind("crmarchaeo", CRMARCH)
+    g.bind("crmsci", CRMSCI)
+    g.bind("geo", GEO)
+    g.bind("prov", PROV)
+    g.bind("skos", SKOS)
+    g.bind("dct", DCTERMS)
+    g.bind("rdfs", RDFS)
+    g.bind("xsd", XSD)
+    g.bind("bjb", BJB)
+    g.bind("ha", HA)
+    g.bind("hep", HEP)
+
+    agent_uri = BJB["agent/ArchaeoExtract"]
+    g.add((agent_uri, RDF.type, PROV.SoftwareAgent))
+    g.add((agent_uri, RDFS.label, Literal("ArchaeoExtract Hybrid SKOS+Embedding Pipeline", lang="en")))
+
+    stats = {"records": 0, "hector_links": 0, "geometries": 0, "triples": 0}
+    seen_places: dict[str, URIRef] = {}
+
+    for idx, rec in enumerate(records, start=1):
+        source_doc = str(rec.get("source_doc") or "bjb_corpus").strip()
+        ort = str(rec.get("ort") or "-").strip()
+        kreis = str(rec.get("kreis") or "-").strip()
+        mid = str(rec.get("massnahme_id") or rec.get("massnahme") or f"m{idx}").strip()
+        mart = str(rec.get("massnahme_art") or "Untersuchung").strip()
+        page = str(rec.get("page") or rec.get("seitenzahl") or "-").strip()
+
+        ev_id = f"event/{_slugify_uri(source_doc)}_{idx}"
+        ev_uri = BJB[ev_id]
+        g.add((ev_uri, RDF.type, CRMSCI.S19_Encounter_Event))
+        if mart.lower() == "ausgrabung":
+            g.add((ev_uri, RDF.type, CRMARCH.A1_Excavation_Process_Unit))
+        g.add((ev_uri, RDFS.label, Literal(f"{ort} ({mid})" if mid != "-" else ort, lang="de")))
+        g.add((ev_uri, CRM.P2_has_type, Literal(mart, lang="de")))
+
+        if mid and mid != "-":
+            id_uri = BJB[f"identifier/{_slugify_uri(source_doc)}_{idx}"]
+            g.add((id_uri, RDF.type, CRM.E42_Identifier))
+            g.add((id_uri, RDFS.label, Literal(mid)))
+            g.add((ev_uri, CRM.P1_is_identified_by, id_uri))
+
+        place_key = f"{ort.lower()}|{kreis.lower()}"
+        if place_key not in seen_places:
+            p_uri = BJB[f"place/{_slugify_uri(ort)}_{len(seen_places) + 1}"]
+            seen_places[place_key] = p_uri
+            g.add((p_uri, RDF.type, CRM.E53_Place))
+            g.add((p_uri, RDFS.label, Literal(f"{ort}, {kreis}" if kreis != "-" else ort, lang="de")))
+            pleiades = rec.get("pleiades_uri")
+            if pleiades and str(pleiades).startswith("http"):
+                g.add((p_uri, SKOS.exactMatch, URIRef(str(pleiades))))
+            lat, lon = rec.get("lat"), rec.get("lon")
+            if lat not in (None, "") and lon not in (None, ""):
+                geom_uri = BJB[f"geometry/{_slugify_uri(ort)}_{len(seen_places)}"]
+                g.add((geom_uri, RDF.type, GEO.Geometry))
+                g.add((geom_uri, GEO.asWKT, Literal(f"POINT({float(lon):.6f} {float(lat):.6f})", datatype=GEO.wktLiteral)))
+                g.add((p_uri, GEO.hasGeometry, geom_uri))
+                stats["geometries"] += 1
+        g.add((ev_uri, CRM.P7_took_place_at, seen_places[place_key]))
+
+        dat_terms = _split_clean_terms(rec.get("datierung_norm") or rec.get("datierung"))
+        st_yr, en_yr = rec.get("start_year"), rec.get("end_year")
+        if st_yr is None and en_yr is None and dat_terms:
+            st_yr, en_yr = parse_chronology_span(", ".join(dat_terms))
+        if dat_terms or st_yr is not None or en_yr is not None:
+            ts_uri = BJB[f"timespan/{_slugify_uri(source_doc)}_{idx}"]
+            g.add((ts_uri, RDF.type, CRM.E52_Time_Span))
+            if dat_terms:
+                g.add((ts_uri, RDFS.label, Literal(", ".join(dat_terms), lang="de")))
+            if st_yr is not None:
+                g.add((ts_uri, CRM.P82a_begin_of_the_begin, Literal(int(st_yr), datatype=XSD.integer)))
+            if en_yr is not None:
+                g.add((ts_uri, CRM.P82b_end_of_the_end, Literal(int(en_yr), datatype=XSD.integer)))
+            for dt in dat_terms:
+                h_uri = hector_uri_by_term.get(dt.lower())
+                if h_uri:
+                    g.add((ts_uri, CRM.P2_has_type, URIRef(h_uri)))
+                    stats["hector_links"] += 1
+            g.add((ev_uri, CRM["P4_has_time-span"], ts_uri))
+
+        for bi, bt in enumerate(_split_clean_terms(rec.get("befunde_norm") or rec.get("befunde")), start=1):
+            b_uri = BJB[f"feature/{_slugify_uri(source_doc)}_{idx}_{bi}"]
+            g.add((b_uri, RDF.type, CRMARCH.A8_Stratigraphic_Unit))
+            g.add((b_uri, RDFS.label, Literal(bt, lang="de")))
+            h_uri = hector_uri_by_term.get(bt.lower())
+            if h_uri:
+                g.add((b_uri, CRM.P2_has_type, URIRef(h_uri)))
+                stats["hector_links"] += 1
+            g.add((ev_uri, CRMARCH.AP15_is_or_contains_remains_of, b_uri))
+
+        for fi, ft in enumerate(_split_clean_terms(rec.get("funde_norm") or rec.get("funde")), start=1):
+            f_uri = BJB[f"object/{_slugify_uri(source_doc)}_{idx}_{fi}"]
+            g.add((f_uri, RDF.type, CRM.E22_Human_Made_Object))
+            g.add((f_uri, RDFS.label, Literal(ft, lang="de")))
+            h_uri = hector_uri_by_term.get(ft.lower())
+            if h_uri:
+                g.add((f_uri, CRM.P2_has_type, URIRef(h_uri)))
+                stats["hector_links"] += 1
+            g.add((ev_uri, CRMSCI.O19_has_found_object, f_uri))
+
+        src_uri = BJB[f"source/{_slugify_uri(source_doc)}"]
+        g.add((src_uri, RDF.type, PROV.Entity))
+        g.add((src_uri, DCTERMS.title, Literal(source_doc)))
+        g.add((ev_uri, PROV.wasDerivedFrom, src_uri))
+        g.add((ev_uri, PROV.wasAttributedTo, agent_uri))
+        if page and page != "-":
+            g.add((ev_uri, DCTERMS.bibliographicCitation, Literal(f"{source_doc}, S. {page}")))
+        if rec.get("evidence_quote"):
+            g.add((ev_uri, DCTERMS.description, Literal(str(rec["evidence_quote"])[:400], lang="de")))
+        if rec.get("verified"):
+            g.add((ev_uri, BJB.verified, Literal(True, datatype=XSD.boolean)))
+        if rec.get("has_uncertainty"):
+            g.add((ev_uri, BJB.hasUncertainty, Literal(True, datatype=XSD.boolean)))
+        if rec.get("is_literature_reference"):
+            g.add((ev_uri, BJB.isLiteratureReference, Literal(True, datatype=XSD.boolean)))
+
+        stats["records"] += 1
+
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    g.serialize(destination=str(out), format=fmt)
+    stats["triples"] = len(g)
+    return stats

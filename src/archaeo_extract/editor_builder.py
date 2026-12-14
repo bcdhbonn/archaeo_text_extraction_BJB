@@ -19,7 +19,7 @@ from typing import Any
 
 import pandas as pd
 
-from .chronology import parse_chronology_span
+from .chronology import expand_century_ranges, parse_chronology_span
 from .complexes import parse_measure_complexes
 from .config import get_gazetteer_path, get_project_root, get_vocab_json_path
 from .cva_iconography import extract_cva_iconography, scan_cva_iconography_spans
@@ -429,23 +429,33 @@ def _process_bjb_document(
                 "skos": f"{pref_label} (SKOS)", "skos_type": "direct",
             })
 
-    # Pass 2b: Roman Ceramic Typology Series (Gose 320, Hofheim 50, Niederbieber 62a, Drag. 37, ...)
-    # & high-precision German archaeological compounds whose head noun is in HECTOR
-    _CERAMIC_TYPE_RE = re.compile(
-        r"\b(Alzei|Alzey|Niederbieber|Gose|Hofheim|Hofh\.|Dragendorff|Drag\.|Haltern|Arentsburg|Holdeurn|Chenet|Oelmann|Ludowici|Ritterling)\s+(\d+[a-zA-Z]?(?:\s*/\s*\d+[a-zA-Z]?)?|[A-Z]{2}[a-z]?)\b"
+    # Pass 2b: Roman Ceramic Typology Series — including coordinated multi-type lists!
+    # e.g. "Niederbieber 89, 104, 111 und 120" -> 4 separate spans/concepts (Niederbieber 89/104/111/120)
+    # e.g. "Alzey 27 und 28" -> Alzei 27 + Alzei 28
+    _CERAMIC_LIST_RE = re.compile(
+        r"\b(Alzei|Alzey|Niederbieber|Gose|Hofheim|Hofh\.|Dragendorff|Drag\.|Haltern|Arentsburg|Holdeurn|Chenet|Oelmann|Ludowici|Ritterling)\s+"
+        r"(\d+[a-zA-Z]?(?:(?:\s*,\s*|\s+(?:und|u\.|sowie)\s+|\s*/\s*)\d+[a-zA-Z]?)*|[A-Z]{2}[a-z]?)\b"
     )
-    for m in _CERAMIC_TYPE_RE.finditer(raw_text):
-        st, en = m.span()
-        if _is_negated_span(raw_text, st, en):
+    for m in _CERAMIC_LIST_RE.finditer(raw_text):
+        full_st, full_en = m.span()
+        if _is_negated_span(raw_text, full_st, full_en):
             continue
-        series = m.group(1).rstrip(".")
-        code = m.group(2)
-        canon = f"{'Alzei' if series == 'Alzey' else ('Hofheim' if series == 'Hofh' else ('Drag.' if series == 'Drag' else series))} {code}"
-        spans.append({
-            "start": st, "end": en, "category": "fund",
-            "text": raw_text[st:en], "row_id": "",
-            "skos": f"{canon} (SKOS)", "skos_type": "direct",
-        })
+        series_raw = m.group(1).rstrip(".")
+        series_canon = (
+            "Alzei" if series_raw == "Alzey"
+            else ("Hofheim" if series_raw == "Hofh" else ("Drag." if series_raw == "Drag" else series_raw))
+        )
+        codes_str = m.group(2)
+        codes_offset = m.start(2)
+        for ci, cm in enumerate(re.finditer(r"\d+[a-zA-Z]?|[A-Z]{2}[a-z]?", codes_str)):
+            code = cm.group(0)
+            c_st = full_st if ci == 0 else (codes_offset + cm.start())
+            c_en = codes_offset + cm.end()
+            spans.append({
+                "start": c_st, "end": c_en, "category": "fund",
+                "text": raw_text[c_st:c_en], "row_id": "",
+                "skos": f"{series_canon} {code} (SKOS)", "skos_type": "direct",
+            })
 
     _ARCH_COMPOUND_PATTERNS: tuple[tuple[str, str, str], ...] = (
         # Dating phrases
@@ -461,7 +471,7 @@ def _process_bjb_document(
         (r"\b(?:Bau)?trümmer(?:stelle(?:n)?|feld(?:er)?|fläche(?:n)?|komplex(?:e)?|stätte(?:n)?)\b", "befund", "Trümmerstelle (SKOS)"),
         (r"\bScheiterhaufen(?:s|rückstände(?:n)?)?\b", "befund", "Scheiterhaufen (SKOS)"),
         # Fund compounds & ceramic wares
-        (r"\b(?:rauhwandig|glattwandig|tongrundig|schwarzfirnis)(?:e[srnm]?)?\s+(?:Ware|Geschirr|Keramik)\b", "fund", "Gebrauchskeramik (SKOS)"),
+        (r"\b(?:rauhwandig|glattwandig|tongrundig|schwarzfirnis)(?:e[srnm]?)?\s+(?:Ware|Geschirr|Gebrauchsgeschirr|Keramik)\b", "fund", "Gebrauchskeramik (SKOS)"),
         (r"\b(?:mittel|süd|ost)gallisch(?:e[srnm]?)?(?:\s+(?:Ware|Sigillata|Terra\s+Sigillata))?\b", "fund", "Terra Sigillata (SKOS)"),
         (r"\b(?:Honig|Koch|Vorrats|Henkel|Stand)t(?:o|ö)pf(?:es|e|en|s)?\b", "fund", "Topf (Behälter) (SKOS)"),
         (r"\b(?:Einhenkel|Zweihenkel|Henkel|Stand)kr(?:u|ü)g(?:es|e|en|s)?\b", "fund", "Krug (SKOS)"),
@@ -548,7 +558,8 @@ def _process_bjb_document(
         s = re.sub(r"\s*\(Syn:[^)]*\)", "", s, flags=re.IGNORECASE)
         skip = {
             "fund (objekt)", "fund", "befund", "flur", "keine angaben", "keine angabe",
-            "ohne funde", "keine funde", "ohne datierende funde", "ohne befunde", "keine befunde",
+            "ohne funde", "keine funde", "kein fund", "ohne datierende funde",
+            "ohne befunde", "keine befunde", "kein befund", "ohne befund",
         }
         by_key: dict[str, str] = {}
         order: list[str] = []
@@ -567,6 +578,11 @@ def _process_bjb_document(
             if is_dating and t.lower().startswith("germanisch") and "german" not in sec_low:
                 continue
             ck = re.sub(r"\s*\(skos\)", "", t, flags=re.IGNORECASE).strip().lower()
+            # Never emit ethnonyms ("Römer", "Belgen") as dating chips from adjectives like "römisch" / "Belgische Ware"
+            if is_dating and ck == "römer":
+                continue
+            if is_dating and ck == "belgen" and "belgen" not in sec_low:
+                continue
             if not ck or ck in skip:
                 continue
             if ck not in by_key:
@@ -620,9 +636,17 @@ def _process_bjb_document(
                     skos_val = str(sp.get("skos") or "").strip()
                     skos_clean = re.sub(r"\s*\(skos\)", "", skos_val, flags=re.IGNORECASE).strip()
                     if sp.get("category") == "datierung":
-                        # Sync specific century / Von-Bis / year-range datings (e.g. "2.–3. Jahrhundert n. Chr.", "Mitte bis 2. Hälfte 2. Jh. n. Chr.")
-                        if skos_clean and re.search(r"\d+\.\s*(?:[-–]|bis|und|u\.)|\b(?:hälfte|viertel|drittel|jahrhundert|jh\.|niederbieberhorizont|flavisch|augusteisch)|\d{2,4}\s*[-–]\s*\d{2,4}", skos_clean, re.IGNORECASE):
-                            extra_d.append(skos_clean)
+                        # Sync specific century / Von-Bis / year-range datings (e.g. "1.-4. Jh." -> 1., 2., 3., 4. Jahrhundert n. Chr.)
+                        if skos_clean and re.search(r"\d+\.\s*(?:[-–]|bis|und|u\.|/)|\b(?:hälfte|viertel|drittel|jahrhundert|jh\.|niederbieberhorizont|flavisch|augusteisch)|\d{2,4}\s*[-–]\s*\d{2,4}", skos_clean, re.IGNORECASE):
+                            exp_c = expand_century_ranges(skos_clean) or expand_century_ranges(str(sp.get("text") or ""))
+                            if exp_c:
+                                extra_d.extend(exp_c)
+                            else:
+                                extra_d.append(skos_clean)
+                        else:
+                            exp_raw = expand_century_ranges(str(sp.get("text") or ""))
+                            if exp_raw:
+                                extra_d.extend(exp_raw)
                     elif skos_clean and _SYNC_SPAN_RE.match(skos_clean):
                         tagged = f"{skos_clean} (SKOS)"
                         if sp.get("category") == "befund":
@@ -630,9 +654,17 @@ def _process_bjb_document(
                         elif sp.get("category") == "fund":
                             extra_f.append(tagged)
 
+        # Also expand any century range already in sec_txt or dat_str (e.g. "1.-4. Jh.")
+        for exp_c in expand_century_ranges(dat_str) + expand_century_ranges(sec_txt):
+            if exp_c not in extra_d:
+                extra_d.append(exp_c)
+
         if extra_d and not (cx_data and cx_data.get("aggregated_dating")):
             dat_combined = ", ".join(([dat_str] if dat_str != "-" else []) + extra_d)
             dat_str = _dedup_norm_field(dat_combined, is_dating=True, sec_low=sec_low)
+            # Drop overly broad "1. Jahrtausend n. Chr." when explicit centuries are present
+            if re.search(r"\d+\.\s*Jahrhundert", dat_str):
+                dat_str = _dedup_norm_field(re.sub(r"\b1\.\s*Jahrtausend\s*n\.\s*Chr\.?\s*(?:\(SKOS\))?,?\s*", "", dat_str, flags=re.IGNORECASE), is_dating=True, sec_low=sec_low)
             # Recompute start_year / end_year preferring the most specific dating expression
             spec_st, spec_en = parse_chronology_span(", ".join(extra_d))
             if spec_st is not None and spec_en is not None:
