@@ -304,6 +304,7 @@
 
             for (let i = 0; i < spans.length; i++) {
                 const s = spans[i];
+                if (s._removed) continue;
                 if (s.start >= currPos || s.end > currPos) continue;
 
                 const after = escapeHtml(rawText.substring(s.end, currPos));
@@ -336,7 +337,7 @@
                         ? `${catLabel} · ${skosStatus} · Klick: Maßnahme aktivieren`
                         : `${catLabel} · ${skosStatus} · Klick: + SKOS-Export · Rechtsklick: Demarkieren`;
                     const matchCls = isEmbedding ? 'embedding-skos' : (hasSkos ? 'has-skos-direct' : 'missing-skos');
-                    tag = `<mark class="${cat} ${matchCls}" data-row="${s.row_id || ''}" id="mark_${i}" data-skos="${escapeHtml(s.skos || '')}" data-match-type="${escapeHtml(s.skos_type || '')}" title="${escapeHtml(tooltipText)}" onclick="handleMarkClick(event, 'mark_${i}')" oncontextmenu="handleMarkUnmark(event, 'mark_${i}')">${spanText}</mark>`;
+                    tag = `<mark class="${cat} ${matchCls}" data-row="${s.row_id || ''}" data-span-start="${s.start}" data-span-end="${s.end}" id="mark_${i}" data-skos="${escapeHtml(s.skos || '')}" data-match-type="${escapeHtml(s.skos_type || '')}" title="${escapeHtml(tooltipText)}" onclick="handleMarkClick(event, 'mark_${i}')" oncontextmenu="handleMarkUnmark(event, 'mark_${i}')">${spanText}</mark>`;
                 }
 
                 parts.push(after);
@@ -2035,28 +2036,69 @@
         }
 
         // Right-click (or Alt+Click) on any <mark> in the text -> unwrap mark & remove from enclosing measure
+        function findEnclosingMeasureRowId(el) {
+            if (!el) return currentActiveRowId;
+            const direct = el.getAttribute && el.getAttribute('data-row');
+            if (direct) return direct;
+            // Walk backwards across preceding measure banners in #textBody
+            const textBody = document.getElementById('textBody');
+            if (!textBody) return currentActiveRowId;
+            const banners = Array.from(textBody.querySelectorAll('.measure-divider-banner[data-row], .measure-banner[data-row], mark.aktivitaet[data-row]'));
+            let bestRow = currentActiveRowId;
+            for (const b of banners) {
+                const rel = b.compareDocumentPosition(el);
+                if (rel & Node.DOCUMENT_POSITION_FOLLOWING) {
+                    bestRow = b.getAttribute('data-row') || bestRow;
+                } else {
+                    break;
+                }
+            }
+            return bestRow;
+        }
+
         function handleMarkUnmark(evt, markId) {
             evt.preventDefault();
             evt.stopPropagation();
             const mark = document.getElementById(markId);
             if (!mark) return;
-            const label = (mark.getAttribute('data-skos') || mark.innerText || '').replace(/\s*\(SKOS\)/gi, '').trim();
+            const rawText = (mark.innerText || '').trim();
+            const skosLabel = (mark.getAttribute('data-skos') || rawText || '').replace(/\s*\(SKOS\)/gi, '').trim();
             const cat = mark.classList.contains('datierung') ? 'datierung'
                 : (mark.classList.contains('befund') ? 'befund' : 'fund');
-            let rowId = mark.getAttribute('data-row') || currentActiveRowId;
+            const rowId = findEnclosingMeasureRowId(mark);
 
-            // Unwrap this exact mark from DOM immediately
+            // 1. Permanently remove this span from docData.spans (by exact start/end) so re-renders never restore it
+            const docData = EMBEDDED_DOCS[activeDocKey];
+            const spStart = parseInt(mark.getAttribute('data-span-start') || '-1', 10);
+            const spEnd = parseInt(mark.getAttribute('data-span-end') || '-1', 10);
+            if (docData && Array.isArray(docData.spans) && spStart >= 0 && spEnd >= 0) {
+                for (const sp of docData.spans) {
+                    if (sp && sp.start === spStart && sp.end === spEnd) {
+                        sp._removed = true;
+                    }
+                }
+            }
+
+            // 2. Unwrap this exact mark from DOM immediately (keeping plain text intact)
             const parent = mark.parentNode;
             if (parent) {
                 while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
                 parent.removeChild(mark);
             }
 
-            // Also remove from the enclosing measure row if present
-            if (rowId && label) {
-                removeTermByLabel(rowId, cat, label);
-            } else if (typeof showToast === 'function') {
-                showToast(`✕ «${label}» im Text demarkiert`, 'info');
+            // 3. Remove BOTH the SKOS label and the raw text token from the enclosing measure card
+            let removedFromCard = false;
+            if (rowId) {
+                if (skosLabel && typeof removeTermByLabel === 'function') {
+                    removeTermByLabel(rowId, cat, skosLabel);
+                    removedFromCard = true;
+                }
+                if (rawText && rawText.toLowerCase() !== skosLabel.toLowerCase() && typeof removeTermByLabel === 'function') {
+                    removeTermByLabel(rowId, cat, rawText);
+                }
+            }
+            if (typeof showToast === 'function') {
+                showToast(`✕ «${skosLabel || rawText}» demarkiert${removedFromCard ? ' & aus Karte entfernt' : ''}`, 'info');
             }
         }
 

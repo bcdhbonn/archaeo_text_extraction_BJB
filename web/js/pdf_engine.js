@@ -691,17 +691,82 @@
             }
         }
 
-        function cleanBjbPageTextBrowser(txt) {
-            if (!txt) return '';
+        function cleanBjbPageTextBrowserWithStats(txt) {
+            if (!txt) return { text: '', fixes: 0 };
+            let fixes = 0;
+            const apply = (str, re, rep) => str.replace(re, (...args) => {
+                fixes++;
+                return typeof rep === 'function' ? rep(...args) : args[0].replace(re, rep);
+            });
+
+            // 1. Unicode NFKC (ligatures fi/fl/ff), soft hyphens, old-style PDF digits
             let s = txt.normalize('NFKC').replace(/\u00ad/g, '');
-            // Strip BJB running headers ("526 Römische Zeit", "Römische Zeit 599", "442 Ausgrabungen, Funde und Befunde 1997")
-            s = s.replace(/\b(?:R[öo]mische\s+Zeit\s+\d{1,4}|\d{1,4}\s+R[öo]mische\s+Zeit)\b/gi, '');
-            s = s.replace(/\b(?:\d{1,4}\s+)?Ausgrabungen,\s+Funde\s+und\s+Befunde\s+\d{4}(?:\s+\d{1,4})?\b/gi, '');
-            s = s.replace(/^\s*(?:\d{1,4}\s+)?(?:R[öo]mische\s+Zeit|Vorgeschichte|Mittelalter(?:\s+und\s+Neuzeit)?|Neuzeit)(?:\s+\d{1,4})?\s*$/gim, '');
-            // Normalize OCR-split LVR activity prefixes: "(n W2008/0342 )" -> "(nW2008/0342)"
-            s = s.replace(/\(\s*([nNoOpP])\s+([wWiIvVrR]\s*\d{2,4}\/\d{3,4})\s*\)/g, (_, a, b) => `(${a}${b.replace(/\s+/g, '')})`);
+            const oldDigits = { '': '1', '': '2', '': '3', '': '4', '': '5', '': '6', '': '7', '': '8', '': '9', '': '0' };
+            s = s.replace(/[\uf730-\uf739]/g, ch => { fixes++; return oldDigits[ch] || ch; });
+
+            // 2. Strip BJB running headers ("526 Römische Zeit", "Römische Zeit 599", "442 Ausgrabungen, Funde und Befunde 1997")
+            s = apply(s, /\b(?:R[öo]mische\s+Zeit\s+\d{1,4}|\d{1,4}\s+R[öo]mische\s+Zeit)\b/gi, '');
+            s = apply(s, /\b(?:\d{1,4}\s+)?Ausgrabungen,\s+Funde\s+und\s+Befunde\s+\d{4}(?:\s+\d{1,4})?\b/gi, '');
+            s = apply(s, /^\s*(?:\d{1,4}\s+)?(?:R[öo]mische\s+Zeit|Vorgeschichte|Mittelalter(?:\s+und\s+Neuzeit)?|Neuzeit)(?:\s+\d{1,4})?\s*$/gim, '');
+
+            // 3. General 1970s OCR umlaut restoration: consonant + "ii" + consonant -> "ü"
+            //    (preserves Latin -ii endings and Roman numerals II/III)
+            s = apply(s, /(?<=[bcdfghklmnpqrstvwxzBCDFGHKLMNPQRSTVWXZ])ii(?=[bcdfghklmnpqrstvwxz])/g, 'ü');
+
+            // 4. Systematic 1970s/1990s BJB OCR word & umlaut/ß restorations (mirrored 1:1 from ocr_cleaner.py)
+            const wordFixes = [
+                [/\b(des|im|ins|Anfang|Mitte|Ende|Viertel|Hälfte)\s+l\.(\s*(?:[-–/]\s*\d+\.\s*)?(?:Jhs?\.|Jahrh))/g, '$1 1.$2'],
+                [/\bGefa\s*(?:E|B|ß|fi|h)(es|e|en|bruchstück\w*|beigaben|form\w*|fragment\w*|scherbe\w*|typ\w*|rest\w*|keramik)?\b/g, 'Gefäß$1'],
+                [/\bAu\s*Eerdem\b/g, 'Außerdem'],
+                [/\bUmri\s*E\b/g, 'Umriß'],
+                [/\bFu\s*Estempel\b/g, 'Fußstempel'],
+                [/\bgro\s*B(e|en|er|es|em)?\b/g, 'groß$1'],
+                [/\bGro\s*B(e|en|er|es|em)?\b/g, 'Groß$1'],
+                [/\b(?:rbmisch|romisch)(e|er|es|em|en)?\b/g, 'römisch$1'],
+                [/\b(?:Rbmisch|Romisch)(e|er|es|em|en)?\b/g, 'Römisch$1'],
+                [/\bSpatr(?:o|ö|d)misch(e|en|er|es|em)?\b/g, 'Spätrömisch$1'],
+                [/\bspatr(?:o|ö|d)misch(e|en|er|es|em)?\b/g, 'spätrömisch$1'],
+                [/\b(Trass|Kalk|Ziegel|Kalktrass)?mortel(n|s|reste|resten|estrich|putz)?\b/g, '$1mörtel$2'],
+                [/\bM(?:b|o)rtel(n|s|reste|resten|estrich|putz)?\b/g, 'Mörtel$1'],
+                [/\b(Holz|Stein|Neben|Haupt|Wohn|Wirtschafts)?gebaude(s|n)?\b/g, '$1gebäude$2'],
+                [/\bGebaude(s|n)?\b/g, 'Gebäude$1'],
+                [/\bArchaolog(ie|isch\w*)\b/g, 'Archäolog$1'],
+                [/\barchaolog(ie|isch\w*)\b/g, 'archäolog$1'],
+                [/\bGraber(feld\w*|komplex\w*|gruppe\w*|n)?\b/g, 'Gräber$1'],
+                [/\bVerfarbung(en)?\b/g, 'Verfärbung$1'],
+                [/bruchst(?:u|tt|ti)ck(e|en|es|s)?\b/g, 'bruchstück$1'],
+                [/\bRauh\s+wand\s*ige(r|s|n|m)?\b/g, 'Rauhwandige$1'],
+                [/\brauh\s+wand\s*ige(r|s|n|m)?\b/g, 'rauhwandige$1'],
+                [/\bSchalchen(s)?\b/g, 'Schälchen$1'],
+                [/\bTopfer(ei|eien|s|n|stempel)?\b/g, 'Töpfer$1'],
+                [/\bMunz(e|en|fund\w*|schatz)?\b/g, 'Münz$1'],
+                [/\bSchussel(n)?\b/g, 'Schüssel$1'],
+                [/schussel(n)?\b/g, 'schüssel$1'],
+                [/\bfur\b/g, 'für'],
+                [/\buber\b/g, 'über'],
+                [/\bsudlich(e|en|er|es)?\b/g, 'südlich$1'],
+                [/\bostlich(e|en|er|es)?\b/g, 'östlich$1'],
+                [/\bnordlich(e|en|er|es)?\b/g, 'nördlich$1'],
+                [/\bHohe\b/g, 'Höhe'],
+                [/\bStarke\b/g, 'Stärke'],
+                [/\bTopfe(n)?\b/g, 'Töpfe$1'],
+                [/([a-zäöüß])flache(n)?\b/g, '$1fläche$2'],
+                [/([a-zäöüß])statte(n)?\b/g, '$1stätte$2'],
+                [/\bBurg\s*[-–]\s*altendor\s*f\b/g, 'Burgaltendorf'],
+                [/\bLangendor\s+f\b/g, 'Langendorf']
+            ];
+            for (const [re, rep] of wordFixes) {
+                s = apply(s, re, rep);
+            }
+
+            // 5. Normalize OCR-split LVR activity prefixes: "(n W2008/0342 )" -> "(nW2008/0342)"
+            s = apply(s, /\(\s*([nNoOpP])\s+([wWiIvVrR]\s*\d{2,4}\/\d{3,4})\s*\)/g, (_, a, b) => `(${a}${b.replace(/\s+/g, '')})`);
             s = s.replace(/[ \t]{2,}/g, ' ');
-            return s.trim();
+            return { text: s.trim(), fixes };
+        }
+
+        function cleanBjbPageTextBrowser(txt) {
+            return cleanBjbPageTextBrowserWithStats(txt).text;
         }
 
         // STEP 1: Load selected pages, apply layout, and clean text (strictly separated from SKOS & AI)
@@ -721,13 +786,15 @@
 
             try {
                 let fullDocText = "";
+                let totalOcrFixes = 0;
                 const pageMeta = [];
                 for (let idx = 0; idx < selectedPages.length; idx++) {
                     const pNum = selectedPages[idx];
                     const page = await currentPdfDoc.getPage(pNum);
                     const pageTextObj = await extractSinglePageFromPdf(page, pNum, colLayout, dehyphenate, detectBookPages);
-                    const cleanedPageText = cleanBjbPageTextBrowser(pageTextObj.text);
-                    fullDocText += `\n\n--- SEITE ${pageTextObj.label} ---\n\n` + cleanedPageText;
+                    const cleaned = cleanBjbPageTextBrowserWithStats(pageTextObj.text);
+                    totalOcrFixes += cleaned.fixes;
+                    fullDocText += `\n\n--- SEITE ${pageTextObj.label} ---\n\n` + cleaned.text;
                     pageMeta.push({ pdfPage: pNum, label: pageTextObj.label });
                 }
                 const docTitle = currentPdfFileName.replace(/\.pdf$/i, '');
@@ -741,13 +808,14 @@
                 }
 
                 const layoutLabel = colLayout === '2col' ? '2-spaltig' : (colLayout === '1col' ? '1-spaltig' : 'Auto');
+                const ocrTag = totalOcrFixes > 0 ? ` · ${totalOcrFixes} OCR-Fixes` : '';
                 updatePipelineStepper({
                     active: 2,
-                    s1Label: `✓ ${selectedPages.length} S. (${layoutLabel})`,
+                    s1Label: `✓ ${selectedPages.length} S. (${layoutLabel}${ocrTag})`,
                     s2Label: '⚡ SKOS Exact-Match',
                     s3Label: '🤖 An KI senden'
                 });
-                showToast(`✅ Schritt 1 fertig (${selectedPages.length} Seiten). Jetzt oben auf «2. ⚡ SKOS Exact-Match» klicken!`, 'success');
+                showToast(`✅ Schritt 1 fertig (${selectedPages.length} Seiten, ${totalOcrFixes} OCR-Fehler bereinigt). Jetzt oben auf «2. ⚡ SKOS Exact-Match» klicken!`, 'success');
             } catch(err) {
                 alert(`Fehler bei der PDF-Extraktion: ${err.message}`);
             }

@@ -92,6 +92,12 @@ def _compile_full_skos_scanners(vocab: SkosVocabulary) -> list[tuple[str, re.Pat
             pref = item.get("term", "").strip()
             if not pref:
                 continue
+            # Exclude Ancient Egyptian Pharaohs/Dynasties from Rhineland BJB dating scanner
+            # (prevents animal-named Pharaohs like "Vogel", "Krokodil", "Stier" from matching as datings!)
+            if vocab_cat == "Datierung":
+                p_list = item.get("path") or []
+                if isinstance(p_list, list) and any("altes ägypten" in str(px).lower() for px in p_list):
+                    continue
             candidates = [pref, re.sub(r"\s*\([^)]*\)", "", pref).strip()] + list(item.get("alt") or [])
             for cand in candidates:
                 c = cand.strip()
@@ -248,18 +254,25 @@ def _process_bjb_document(
                         return pos
 
         # Do NOT fall back to plain Ort name for numbered sub-measures >= 2 (prevents hijacking unrelated Ort mentions!)
+        def _is_museum_ctx(abs_pos: int) -> bool:
+            pre = raw_text[max(0, abs_pos - 45) : abs_pos]
+            pre_line = pre.rsplit("\n", 1)[-1]
+            return bool(re.search(r"\b(?:Verbleib|Mus\.|Museum|Sammlung|Inv\.)", pre_line, re.IGNORECASE))
+
         if has_ort and not is_sub_gt1:
             # Prefer Ort as a real report heading ("Elsdorf, Erftkreis", "Frechen, Erftkreis", "Bonn (TK", "Euskirchen 1.")
-            m_hdr = re.search(
+            for m_hdr in re.finditer(
                 r"(?<!Kr\.\s)(?<!Kreis\s)(?<!aus\s)(?<!bei\s)(?<!von\s)\b" + re.escape(ort_v) + r"\s*(?:,\s*(?:Kr\.|Kreis|Erftkreis|Rhein-|Oberberg|Stadt)|\(TK|\(\d|\.\s|\s+1\.)",
                 hay,
                 re.IGNORECASE,
-            )
-            if m_hdr and (start_from + m_hdr.start()) not in used_starts:
-                return start_from + m_hdr.start()
-            m_plain = re.search(r"(?<!Kr\.\s)(?<!Kreis\s)(?<!von\s)(?<!nach\s)\b" + re.escape(ort_v) + r"\b", hay, re.IGNORECASE)
-            if m_plain and (start_from + m_plain.start()) not in used_starts:
-                return start_from + m_plain.start()
+            ):
+                abs_p = start_from + m_hdr.start()
+                if abs_p not in used_starts and not _is_museum_ctx(abs_p):
+                    return abs_p
+            for m_plain in re.finditer(r"(?<!Kr\.\s)(?<!Kreis\s)(?<!von\s)(?<!nach\s)\b" + re.escape(ort_v) + r"\b", hay, re.IGNORECASE):
+                abs_p = start_from + m_plain.start()
+                if abs_p not in used_starts and not _is_museum_ctx(abs_p):
+                    return abs_p
         return -1
 
     for idx, row in df.iterrows():
@@ -662,8 +675,8 @@ def _process_bjb_document(
         if extra_d and not (cx_data and cx_data.get("aggregated_dating")):
             dat_combined = ", ".join(([dat_str] if dat_str != "-" else []) + extra_d)
             dat_str = _dedup_norm_field(dat_combined, is_dating=True, sec_low=sec_low)
-            # Drop overly broad "1. Jahrtausend n. Chr." when explicit centuries are present
-            if re.search(r"\d+\.\s*Jahrhundert", dat_str):
+            # Drop overly broad "1. Jahrtausend n. Chr." when explicit centuries or century-phrases are present
+            if re.search(r"\d+\.\s*(?:Jahrhundert|Jh\.|Jhs\.|Jahrh)", dat_str, re.IGNORECASE):
                 dat_str = _dedup_norm_field(re.sub(r"\b1\.\s*Jahrtausend\s*n\.\s*Chr\.?\s*(?:\(SKOS\))?,?\s*", "", dat_str, flags=re.IGNORECASE), is_dating=True, sec_low=sec_low)
             # Recompute start_year / end_year preferring the most specific dating expression
             spec_st, spec_en = parse_chronology_span(", ".join(extra_d))
